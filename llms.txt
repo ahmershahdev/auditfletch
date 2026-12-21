@@ -1,0 +1,10 @@
+# Auditfletch
+
+> Planned governance, risk and compliance evidence workflows. Current documentation describes intended features and verification.
+
+- [README](https://github.com/ahmershahdev/auditfletch/blob/main/README.md)
+- [Roadmap](https://github.com/ahmershahdev/auditfletch/blob/main/docs/ROADMAP.md)
+- [Architecture](https://github.com/ahmershahdev/auditfletch/blob/main/docs/ARCHITECTURE.md)
+- [Security](https://github.com/ahmershahdev/auditfletch/blob/main/docs/SECURITY-ENGINEERING.md)
+- [Quality](https://github.com/ahmershahdev/auditfletch/blob/main/docs/QUALITY.md)
+- [Design](https://github.com/ahmershahdev/auditfletch/blob/main/docs/DESIGN.md)

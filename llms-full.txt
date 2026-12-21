@@ -1,0 +1,307 @@
+# Auditfletch
+
+**Governance, risk and compliance evidence workflows**
+
+Django platform for evidence-driven internal governance, audit scheduling, policy controls and accountable review workflows with Python document processing.
+
+> Status: project foundation and planning. Implementation progress and measured verification results will be documented as milestones close.
+
+## Product capabilities
+
+- **Control framework and policy registry** — Organization/department structures, configurable control frameworks, policy versioning, scoped ownership, attestations and review cycles. Risk register, likelihood/impact rubric, control mapping, remediation actions, due dates and policy editor.
+- **Evidence collection and document processing** — Evidence requests, secure file quarantine, OCR/text extraction worker, metadata and provenance, evidence hashes/versioning. Typed rules check evidence completeness, link evidence/control/period, review/accept/reject, safe extraction and document search.
+- **Audit and remediation lifecycle** — Audit scope, plan, checklist, assignment, sampling workflow, findings, severity, review and signed approval. Remediation action tracking, exception and risk acceptance workflow, closure evidence, overdue notifications and immutable history.
+- **Reporting and team operations** — Dashboards, framework coverage, evidence expiry, issue aging, role-scoped export, report templates and auditor read-only modes. Configurable workflow approvals, external integration sandbox, retention, audit logging, manager review and secure notifications.
+- **Python document/rule automation and integrity** — OCR and structured field extraction with confidence/manual review, versioned rules, duplicate detection and deterministic workflow scheduling. File corruption and malicious content tests, permission-aware search, evidence chain integrity, large batch processing and recovery.
+
+## Users and technology
+
+Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
+
+Planned stack: Python, Django/DRF, Flask for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose.
+
+## Roadmap
+
+| Milestone | Scope |
+|---|---|
+| [M1](https://github.com/ahmershahdev/auditfletch/milestones) | Product research, domain architecture and delivery foundation |
+| [M2](https://github.com/ahmershahdev/auditfletch/milestones) | Secure platform, identity and test foundation |
+| [M3](https://github.com/ahmershahdev/auditfletch/milestones) | Control framework and policy registry |
+| [M4](https://github.com/ahmershahdev/auditfletch/milestones) | Evidence collection and document processing |
+| [M5](https://github.com/ahmershahdev/auditfletch/milestones) | Audit and remediation lifecycle |
+| [M6](https://github.com/ahmershahdev/auditfletch/milestones) | Reporting and team operations |
+| [M7](https://github.com/ahmershahdev/auditfletch/milestones) | Python document/rule automation and integrity |
+| [M8](https://github.com/ahmershahdev/auditfletch/milestones) | Design excellence, security and operational resilience |
+| [M9](https://github.com/ahmershahdev/auditfletch/milestones) | Full branch coverage, E2E, concurrent users and stress repair |
+| [M10](https://github.com/ahmershahdev/auditfletch/milestones) | Release validation, portfolio documentation and wiki |
+
+- [Detailed roadmap](docs/ROADMAP.md)
+- [GitHub milestones](https://github.com/ahmershahdev/auditfletch/milestones)
+- [Implementation issues](https://github.com/ahmershahdev/auditfletch/issues)
+- [Architecture and logical ERD](docs/ARCHITECTURE.md)
+- [Security engineering](docs/SECURITY-ENGINEERING.md)
+- [100% branch coverage, multi-user and stress verification](docs/QUALITY.md)
+- [Product design, accessibility and discoverability](docs/DESIGN.md)
+- [Wiki](https://github.com/ahmershahdev/auditfletch/wiki) · [Wiki publication source](docs/wiki/README.md)
+
+## Local development
+
+M1 sets up pinned toolchains, reproducible local services and deterministic seed fixtures. M2–M7 implement the platform and domain modules. M9/M10 publish measured test and performance results and verified clean-clone instructions, original logo, actual final architecture, ERD, screenshots and demo. Hosted deployment remains optional.
+
+## Contributing and license
+
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Apache-2.0](LICENSE)
+
+
+---
+
+# Auditfletch enterprise delivery roadmap
+
+All ten milestones are planned and tracked. Incrementally implement, test and verify each workstream. Dates remain open until estimated. Each milestone has one tracking issue with two detailed workstreams and explicit acceptance checks.
+
+## M1 - Product research, domain architecture and delivery foundation
+
+- [ ] Define product scope, roles, journeys, original design and accessibility targets. Analyze at least three relevant design/product references and meaningful industry workflows. Document role/action matrix, logical ERD, architecture, domain invariants, security threats, data licensing and local sandbox boundaries. Roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
+- [ ] Establish repository conventions, pinned toolchains, modular architecture, API contracts, fixtures, Compose plan, CI and test strategy. Planned stack: Python, Django/DRF, Flask for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M2 - Secure platform, identity and test foundation
+
+- [ ] Implement supported registration/invitation, verified normalized unique and non-disposable email policy, strong password authentication and MFA where accounts apply, scoped RBAC/tenancy, session/token lifecycle, admin bans/appeals and role/action tests.
+- [ ] Implement typed validation, protected API, CSRF and nonce CSP for browser surfaces, rate limits, authorization and safe projections, audit, quarantine scanning, signature/replay defense, secure local configuration, CI gates and baseline integration/smoke tests. Add framework and worker security controls.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M3 - Control framework and policy registry
+
+- [ ] Organization/department structures, configurable control frameworks, policy versioning, scoped ownership, attestations and review cycles.
+- [ ] Risk register, likelihood/impact rubric, control mapping, remediation actions, due dates and policy editor.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M4 - Evidence collection and document processing
+
+- [ ] Evidence requests, secure file quarantine, OCR/text extraction worker, metadata and provenance, evidence hashes/versioning.
+- [ ] Typed rules check evidence completeness, link evidence/control/period, review/accept/reject, safe extraction and document search.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M5 - Audit and remediation lifecycle
+
+- [ ] Audit scope, plan, checklist, assignment, sampling workflow, findings, severity, review and signed approval.
+- [ ] Remediation action tracking, exception and risk acceptance workflow, closure evidence, overdue notifications and immutable history.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M6 - Reporting and team operations
+
+- [ ] Dashboards, framework coverage, evidence expiry, issue aging, role-scoped export, report templates and auditor read-only modes.
+- [ ] Configurable workflow approvals, external integration sandbox, retention, audit logging, manager review and secure notifications.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M7 - Python document/rule automation and integrity
+
+- [ ] OCR and structured field extraction with confidence/manual review, versioned rules, duplicate detection and deterministic workflow scheduling.
+- [ ] File corruption and malicious content tests, permission-aware search, evidence chain integrity, large batch processing and recovery.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M8 - Design excellence, security and operational resilience
+
+- [ ] Complete purposeful mobile/web interfaces and all loading, empty, errors, offline/reconnect, accessibility, dark/light/system themes and responsive workflows. Add public-page SEO, structured data, breadcrumbs, clean URLs, gzip/Brotli, safe caching/invalidation, 404, public-only llms.txt and performance/visual reviews where relevant.
+- [ ] Verify threat model, injection, access/tenant checks, signatures and audit, replay/races, abuse controls, resource/PDoS, malicious/corrupt file quarantine and scanner failure, secret/dependency/container scans, data retention, backup/restore, observability and safe recovery. Regulatory/employee records, forged evidence, unauthorized document access, rule changes, malicious uploads or extracted instructions, false compliance claims; demonstrate configurable controls, not legal certification.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M9 - Full branch coverage, E2E, concurrent users and stress repair
+
+- [ ] Require 100% scoped first-party project-wide branch coverage with module gates and documented generated/vendor exclusions only. Build role/action-to-test matrix. Exercise every supported task, failure, retry and denied action with unit, integration, contract, E2E and specific regression tests. pytest unit/integration with deterministic fixtures, Django ORM/database transactions and Flask process/API contracts, Celery worker integration, failure and retry/replay, parser/adversarial edge cases and explicit worker concurrency. Benchmark memory/runtime and throughput on seeded batch/stream workloads.
+- [ ] Run local Docker-backed smoke and complete workflows with 5 then 10 independent concurrent users or clients across roles, including race barriers. Use native E2E for mobile and Playwright for browser surfaces; run k6 load/stress/spike/soak on local environment, container restarts, faults, backup/restore, security and usability. Record failures, repair bugs, add regressions and rerun.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+## M10 - Release validation, portfolio documentation and wiki
+
+- [ ] Reproduce clean clone build and seed, run full CI/coverage, E2E and 5/10-user scenarios, load/stress, security, data integrity and stack-specific evaluation. Fix release blockers and retest. Publish measured reports, reproducible commands, limitations, SBOM, local Docker demo and release tag. Hosted deployment optional.
+- [ ] Create original logo, actual architecture/ERD and stack diagrams (Mermaid), accurate setup, demo, API/user guides, model cards where appropriate, real screenshot grid (2x2 or 3x3) with alt text and aligned formatting. Update accurate public llms.txt/llms-full.txt and GitHub wiki/sidebar. Verify links and real evidence.
+
+**Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
+
+
+---
+
+# Proposed architecture and logical data model
+
+Django platform for evidence-driven internal governance, audit scheduling, policy controls and accountable review workflows with Python document processing.
+
+The design is initially a modular application with purposeful service boundaries. Validate at M1, document decisions, and update at M10 to represent implemented services. Local Docker Compose provides deterministic backend/data/worker environments, while native clients run on supported device/emulator build profiles if relevant.
+
+```mermaid
+flowchart TD
+    U["Accessible operations and user web console"] --> A["Django domain, authorization and workflow services"]
+    A --> P["DRF API plus scoped Flask processing API"]
+    P --> D[Domain authorization and business invariants]
+    D --> B["PostgreSQL, Redis and controlled object storage"]
+    D --> W["Celery and Python processing workers"]
+    W --> D
+    D --> Q[Quarantined uploads and scanned artifacts]
+    D --> O[Structured audit, metrics and traces]
+    W --> O
+```
+
+## Logical ERD
+
+```mermaid
+erDiagram
+    ORG ||--o{ CONTROL : owns
+    CONTROL ||--o{ EVIDENCE_REQUEST : requires
+    CONTROL ||--o{ EVIDENCE : supports
+    AUDIT ||--o{ FINDING : records
+    FINDING ||--o{ REMEDIATION : resolves
+    POLICY ||--o{ POLICY_VERSION : versions
+    RISK ||--o{ CONTROL : mitigated_by
+```
+
+## Planned technology
+
+| Layer | Approach |
+|---|---|
+| Stack | Python, Django/DRF, Flask for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose |
+| Domain specialization | Django DRF, Flask document-processing adapter, OCR, Celery, rule engine, PostgreSQL. |
+| Quality | pytest, coverage.py branch measurement, Django tests, Flask test client, contract/integration tests, Playwright, k6, Docker Compose |
+| Operations | Docker Compose, GitHub Actions, local seeded environments, health checks and observability |
+
+## Design and ownership
+
+- Separate presentation, domain behavior, application services, adapter/repository contracts, persistence and controlled workers. Choose data modeling, validation and transactions based on integrity requirements. Avoid unnecessary microservices and dependencies.
+- Keep authoritative state in authorized application services, with scoped identifiers and ownership. Document job isolation, APIs, event schemas, signatures, replay, retry and concurrency. Mobile clients use versioned local state and reconnect reconciliation, while backend services validate permissions/invariants.
+- Maintain API schema, migration/seed, integration simulator, model/data licensing where relevant, accessibility and documentation. No hardcoded credentials, sensitive sample records or real payment/medical/financial actions in demo environments.
+- Define roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator. Establish an access matrix and data/field restrictions, audit history and deletion/retention behavior before implementing modules.
+- In M1 pin toolchains and dependency versions, establish local run/test commands and meaningful ADRs. In M10 update diagrams and include final screenshots and verified build/test evidence.
+
+
+---
+
+# User experience, visual research and discoverability
+
+## Project design direction
+
+Auditfletch — Governance, risk and compliance evidence workflows.
+
+Django platform for evidence-driven internal governance, audit scheduling, policy controls and accountable review workflows with Python document processing.
+
+Use a purpose-designed product console with clear workflow navigation, accessible tables/forms, meaningful visualization, data provenance, and explicit loading and failure state. Public pages explain the implemented product and provide navigation. Avoid unnecessary effects in dense workflows.
+
+Roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
+
+- Research at least three relevant Awwwards/product examples and domain workflows in M1, document inspiration and decisions, create original identity, information architecture, states, typography, spacing, tokens and accessible prototype. Use realistic assets where appropriate with licensing and attribution. Prioritize user task completion and originality.
+- Build responsive light/dark/system themes, keyboard-friendly controls, appropriate touch target sizes, visible focus, color-independent status and screen reader semantics. Use motion with purpose and reduced-motion alternatives. Add Three.js/3D or Lenis-style scroll only if it meaningfully communicates product behavior and respects accessibility/device capability. Do not place ornamental motion in critical transactions/tasks.
+- Design loading, empty, validation, permission denied, 404, error, offline and reconnect behavior. Cache safe shell/public content, protect private data, distinguish pending offline drafts from confirmed server mutations, reconcile versioned updates and revalidate permissions, prices, deadlines, capacity and transaction state.
+- Public web surfaces use meaningful headings, stable clean slugs, breadcrumbs where appropriate, real 404 status, canonical URLs, title/description, OG metadata, sitemap/robots and JSON-LD that matches visible content. Restrict private pages with authorization and noindex. Generate public-only llms.txt/llms-full.txt from accurate documentation.
+- Use public/private cache headers, fingerprinted assets, ETags, negotiated gzip/Brotli, compression of images, byte budgets, pagination/virtualized lists where needed, scoped cache keys and invalidation after writes. Native apps measure launch and resource use; web measures Core Web Vitals and slow/network-failure states. Avoid shared cache leaks.
+- At release capture actual consistent viewport screenshot grids in 2x2/3x3 layout for key role workflows, alt text, polished original logo, diagrams and setup. Include UI screenshots in README and wiki alongside actual test/benchmark evidence.
+
+## Sources
+
+- [Awwwards performance and usability guidance](https://www.awwwards.com/mobile-excellence-guidelines.pdf)
+- [Awwwards offline PWA design](https://pwa-book.awwwards.com/chapter-6)
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- [Core Web Vitals](https://web.dev/articles/vitals)
+
+
+---
+
+# Security engineering and threat model
+
+Status: planned controls and release requirements. Implement and verify controls during each milestone, starting with identity and request boundaries in M2.
+
+## Security baseline
+
+- Use OWASP ASVS 5.0 Level 2 as a traceable control baseline. Maintain a threat model with assets, trust boundaries, abuse cases, controls, residual risk, security test identifiers and evidence. Review OWASP API, web and generative-AI risks.
+- Validate requests at every boundary with typed schemas, field allowlists, strict size/depth limits and safe output encoding. Reject MongoDB operator injection, SQL injection if SQL is introduced, mass assignment, prototype pollution, template/command injection, path traversal, unsafe redirects, SSRF, XXE, XSS, CRLF, request smuggling and insecure deserialization. Allowlist query filters and projections to prevent overfetching private fields. Use parameterized queries and safe driver APIs.
+- Authenticate with verified, normalized, unique email and email ownership checks; disposable-domain detection with maintained policy/list, typo feedback and review path for false positives. Strong passwords (length, breached-password blocklist, no arbitrary forced rotation), Argon2id or an appropriately configured vetted password hasher, MFA and recovery codes, hashed expiring one-time verification/reset tokens, session revocation, secure HttpOnly SameSite cookies, rotation and replay defense. Avoid enumeration, brute-force lockout abuse and credential stuffing. Recovery and invite flows receive equal protection.
+- Enforce RBAC, tenant/object/field-level authorization and least privilege for services, owners and admins. Reject IDOR/BOLA, privilege escalation, stale access, cross-tenant query/cache leaks, and unauthorized GraphQL/API projections if applicable. Re-check permissions for every sensitive action.
+- Apply CSRF tokens and origin checking for cookie-authenticated mutations, nonce-based CSP (fresh per HTML response, no unsafe-inline/eval), HSTS when HTTPS is active, restrictive framing, MIME sniffing and referrer/permissions policy, CORS allowlists, HTTPS and secure cookie settings. Test headers and session handling. Local development has an explicitly isolated configuration.
+- Rate limits and throttling per IP/account/tenant/route, auth and sensitive operation quotas, payload/connection/request timeouts, concurrency and queue caps, slow-client protection, resource ceilings, backpressure and graceful 429/503; guard DoS, application-layer flooding and permanent denial-of-service (PDoS) scenarios such as destructive state changes or resource exhaustion. Never claim full DDoS immunity.
+- Record suspicious activity, temporary cooldowns/suspensions, reviewed permanent bans and scoped blocklists for accounts, tokens and abusive sources. Include reason, actor, duration, expiration, revocation and appeal/unban. Prevent evasion without collecting unnecessary PII. Enforce at API, sockets, background jobs and AI action boundaries.
+- Audit security and business events with actor, tenant, request ID, action, outcome, timestamp, policy decision and redacted before/after fields as appropriate. Tamper-evident append-only audit records; hash chain or signature with verification and restricted keys where integrity requirements warrant. Keep secrets and raw sensitive prompts out of logs.
+- Store secrets only in environment/secret stores, never in Git, images, frontend bundles or model artifacts. Use key rotation, short-lived scoped service credentials, secure random tokens and encryption in transit/at rest according to data risk. Verify HMAC or asymmetric digital signatures for webhooks and signed business artifacts, validate timestamps, prevent replay and use constant-time verification through established libraries.
+- Apply transactions, unique constraints, atomic conditional updates, optimistic versions, idempotency keys, outbox/inbox deduplication, lease expiry, and retry policies to preserve invariants under duplicate/out-of-order events, race conditions, timeouts and concurrent requests. Validate stale edits and compensation paths.
+- Keep public media and private objects separate. Upload to quarantine, allowlist extensions and MIME/magic bytes, enforce per-file/user/tenant quotas and decompression limits, reject truncated/corrupt/polyglot/malformed content, sanitize names, re-encode images when appropriate, parse documents in constrained workers, isolate untrusted content, verify content hashes and scan with ClamAV using updated signatures. Scanner outage fails closed or leaves in quarantine. Serve screened files only with access control and safe Content-Disposition. Test with harmless EICAR fixture, malformed files, archive bombs simulated safely, oversized uploads, and path traversal cases.
+- Maintain privacy-by-design, data minimization, retention and deletion rules, consent where needed, account export, backup/restore tests, secure logs, scoped access and safe demo data. Never use real customer records in test fixtures or model training without authorization.
+- CI/CD: dependency/lockfile review, SAST (CodeQL or equivalent), dependency audits, secret scanning (Gitleaks), SBOM, container and IaC scan (Trivy), minimal workflow permissions, pinned action SHAs, isolated PR jobs, no untrusted PR secret exposure, reproducible artifacts, image digest pins and provenance/signatures where supported. No automatic hosted deployment without authorization. Patch cadence and security reporting in SECURITY.md.
+
+## AI action and adversarial security
+
+- Treat prompts, uploaded files, retrieved documents, OCR, URLs, chat history, model responses and tool results as untrusted. Enforce access checks before retrieval, use source provenance, isolate tenant embeddings, constrain egress and block unsafe remote fetches.
+- Keep authoritative conversation state and permissions on the server. Do not accept forged system/tool roles, approvals, tool results or policy changes from users. Never put secrets inside model instructions.
+- Separate parsing/retrieval from privileged execution. Require typed allowlisted tools, strict argument/output schemas, permission and invariant checks in the Node domain API, action-specific approval for high-risk effects, idempotency, dry-run previews, timeouts and budgets. Confirm changed plans again. No arbitrary shell, SQL, file access, URL or code execution from model output.
+- Test direct and indirect prompt injection, hidden text in PDFs/images, instruction overrides, forged conversation/tool messages, encoded and multilingual payloads, data exfiltration, cross-tenant retrieval, malicious tool parameters, model denial-of-service, poisoning, answer leakage, hallucination and unauthorized action. Use benign fixtures and simulated tooling. Record legitimate task success, attack success rate, false positives and refusals separately.
+- Track data provenance/licenses, train/test splits, drift, model/data versions, uncertainty, baseline comparisons and rollback. Restrict model artifacts, verify checksums, avoid unsafe pickle or untrusted deserialization, and review high-impact decisions before execution.
+
+- For predictive/classification/speech/vision workloads, protect datasets, training configurations and model artifacts with checksums/versions, restricted access and safe loading. Validate lineage, data splits, poisoning/corruption, false positives, drift, calibration and resource limits. Model input and generated/extracted text remain untrusted. Apply prompt injection and action-tool tests if language-model actions are included in scope.
+
+## Project-specific abuse and failure cases
+
+Regulatory/employee records, forged evidence, unauthorized document access, rule changes, malicious uploads or extracted instructions, false compliance claims; demonstrate configurable controls, not legal certification.
+
+Validate the complete journey using authorized/synthetic accounts and local fixtures. Record user/role, request IDs, expected/observed state, and actual remediation/retest evidence.
+
+Control owner creates evidence request, contributor uploads synthetic document, extraction creates metadata, auditor reviews evidence, creates finding, reviewer approves remediation, signed audit export verified.
+
+## Release evidence
+
+Maintain a control-to-test matrix. Release gates include authorization, data integrity, malware quarantine, resource limits, secrets/dependency scans, and project-specific adversarial cases. Fix release-blocking defects and document actual results, incident response, recovery and residual issues.
+
+## References
+
+- [OWASP ASVS](https://asvs.owasp.org/)
+- [OWASP MASVS](https://mas.owasp.org/)
+- [OWASP File Upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+- [OWASP LLM prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+
+
+---
+
+# Verification, benchmarking and release plan
+
+## Tests throughout development
+
+- Maintain a role/task/endpoint-to-test traceability matrix covering every supported user workflow, permitted/forbidden operation, domain invariant, device permission, worker job, integration, schema and error state. Test with seeded synthetic fixtures and isolated local services.
+- Require **100% project-wide first-party branch coverage** in M9 and M10. Gate each authored module/language and aggregate where meaningful, transparently exclude only generated/vendor fixtures, measure line/function metrics and exception paths too, and add behavioral assertions and mutation/property-based tests for critical invariants. Verify chosen coverage tooling and collect native/Dart VM branch data where needed rather than claiming line coverage is branch coverage. Record instrumented E2E coverage where supported and explicit tests for SQL stored logic/native paths.
+- Planned tooling: pytest, coverage.py branch measurement, Django tests, Flask test client, contract/integration tests, Playwright, k6, Docker Compose.
+- pytest unit/integration with deterministic fixtures, Django ORM/database transactions and Flask process/API contracts, Celery worker integration, failure and retry/replay, parser/adversarial edge cases and explicit worker concurrency. Benchmark memory/runtime and throughput on seeded batch/stream workloads.
+- Test concurrency with barriers, retries, abort and timeouts, duplicate/out-of-order events, stale versions, idempotency, state reconciliation and race conditions. Verify no cross-tenant or unauthorized actions. Test corrupt and oversized files, XSS/injection, auth/session/CSRF/CSP, throttling, bans, secret handling and resource exhaustion. Use EICAR and harmless synthetic malicious-input fixtures, with scanner unavailable/quarantine path.
+- Use accessibility (automated and manual keyboard/screen reader checks), visual regression, responsive design, loading/empty/error/offline states and controlled network failure. Native mobile flows run on supported devices/emulators and public/companion web surfaces use Playwright Chromium/Firefox/WebKit.
+- Use Docker Compose and isolated test services for backend, API, data stores and workers. Test clean build, seed, readiness/health, container restart, service failure, resource ceilings, queue replay, recovery, migration compatibility and backup/restore. Native emulator/device runs can use the same local containerized APIs; do not misrepresent isolated API clients as emulators or iOS support.
+
+## Multi-user and performance gates
+
+- Run smoke, then five independent role-based clients and ten concurrent clients through the complete workflow matrix, with distinct users, role scopes, shared operations and deterministic seed. Run real UI device/browser scenarios as available and concurrent local API clients for backend contention. If emulator capacity is limited, record device batching and combined API assertions separately.
+- Reproduce each break using request IDs, console logs, network traces, screenshots, seed, error and affected invariants. Fix defects and add regression tests. Rerun affected and full suite after repair.
+- Run k6 or equivalent smoke/baseline/load 5/10 users, ramped stress/breakpoint, spike and soak workloads on the isolated stack. Record p50/p95/p99, throughput, memory/CPU, queue lag, DB query performance and failure rate, with explicit per-workload budgets and environmental limits. Test overload behavior and recovery rather than treating stress as a pass when errors occur.
+- For native apps measure launch, scroll/frame, battery/CPU/storage, image/media memory and reconnect timing with representative fixtures. For data/ML workloads track training reproducibility, accuracy/quality baselines, drift, inference latency/resource and pipeline integrity separate from software coverage. For SQL Server validate actual dialect, execution plans, constraints and reconciliation.
+- Publish actual logs, report artifacts, branch coverage numbers, security/adversarial findings, benchmark charts, and evidence of final rerun. Record unverified device or optional deployment limits honestly.
+
+## Project-specific journey and abuse cases
+
+Control owner creates evidence request, contributor uploads synthetic document, extraction creates metadata, auditor reviews evidence, creates finding, reviewer approves remediation, signed audit export verified.
+
+Regulatory/employee records, forged evidence, unauthorized document access, rule changes, malicious uploads or extracted instructions, false compliance claims; demonstrate configurable controls, not legal certification.
+
+Include each M3–M7 subworkflow from ROADMAP.md in the test matrix. Roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
+
+## Final completion (M10)
+
+Verify a clean clone, install/build/seed, all test gates, final 5/10-user scenarios, benchmark and security reports, restore drill, actual screenshots and architecture, public documentation, SBOM and version release. Hosted deployment is optional.
+
+## References
+
+- [Stack-specific official testing or operational documentation](https://docs.djangoproject.com/en/dev/howto/deployment/checklist/)
+- [Playwright](https://playwright.dev/)
+- [Grafana k6 scenarios](https://grafana.com/docs/k6/latest/using-k6/scenarios/)
+- [OWASP ASVS](https://asvs.owasp.org/)
+- [OWASP MASVS](https://mas.owasp.org/)
