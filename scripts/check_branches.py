@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-report = json.loads(Path(sys.argv[1]).read_bytes())
+report = json.loads(Path("runtime/coverage.json").read_bytes())
 if not report["meta"]["branch_coverage"] or not report["totals"]["num_branches"]:
     sys.exit("Enable branch measurement before running the coverage gate.")
 misses = {path: data["missing_branches"] for path, data in report["files"].items() if data["missing_branches"]}
