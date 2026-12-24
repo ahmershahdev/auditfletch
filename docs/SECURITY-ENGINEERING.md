@@ -1,8 +1,27 @@
 # Security engineering and threat model
 
-Status: planned controls and release requirements. Implement and verify controls during each milestone, starting with identity and request boundaries in M2.
+Status: implemented application control baseline and enterprise security roadmap. The current product uses an organization-scoped Django monolith, PostgreSQL, Redis and bounded evidence processing.
 
-## Security baseline
+## Implemented controls and verification
+
+| Boundary | Control |
+|---|---|
+| Identity | Normalized unique account identifiers, production email ownership verification, ten-minute keyed, one-time email confirmation and reset codes, expiring hashed invitation tokens, Django password validators and password recovery |
+| Authentication | Django password hashing, encrypted TOTP seeds, time-window and replay checks, single-use hashed recovery codes, password reauthentication for enrollment and disabling |
+| Authorization | Organization filters at every record/API endpoint, role-specific creation/edit/transition permissions, scoped user and relationship choices, admin-managed member access and session revision checks |
+| Browser | Fresh request CSP nonce, restrictive script/style/resource policy, Django CSRF tokens and trusted origins, frame denial, MIME sniffing protection, secure cookies, same-site policy, HTTPS redirect and HSTS in production |
+| Abuse | Redis-backed atomic per-IP and authenticated write limits, normalized account and challenge quotas, bounded request fields and size, trusted proxy client IP validation |
+| Persistence | Parameterized Django ORM, database constraints, organization locks, current membership checks, optimistic version conflict handling and closure invariants |
+| Evidence | Quarantine and inspection in Compose, bounded text and image handling, organization and digest validation, immutable file association, per-request duplicate protection, manual OCR review, authorized attachment download and retention |
+| History | Application-signed snapshots with actor, version, timestamp and previous signature; signed history export verifies snapshots and chain continuity |
+| Cache | Private no-store, fingerprinted compressed static files, public content-derived ETags, live authoritative reads after mutations |
+| Operations | Environment-supplied production secrets, local generated demo credentials, non-root app container, internal PostgreSQL and Redis, SMTP and HTTPS production requirements |
+
+The administrator role can manage the single-organization workflow and make review decisions. Reviewer access provides independent review for other creators. Administrators can change non-admin roles and revoke access. Production Resend credentials and the stable signing/encryption secret are supplied by the deployment environment.
+
+Compose uses queued inspection, stream scanning and OCR. See [operations](OPERATIONS.md#inspection-and-recovery) and the [local evidence](QUALIFICATION.md).
+
+## Enterprise security baseline and remaining release requirements
 
 - Use OWASP ASVS 5.0 Level 2 as a traceable control baseline. Maintain a threat model with assets, trust boundaries, abuse cases, controls, residual risk, security test identifiers and evidence. Review OWASP API, web and generative-AI risks.
 - Validate requests at every boundary with typed schemas, field allowlists, strict size/depth limits and safe output encoding. Reject MongoDB operator injection, SQL injection if SQL is introduced, mass assignment, prototype pollution, template/command injection, path traversal, unsafe redirects, SSRF, XXE, XSS, CRLF, request smuggling and insecure deserialization. Allowlist query filters and projections to prevent overfetching private fields. Use parameterized queries and safe driver APIs.
@@ -46,3 +65,16 @@ Maintain a control-to-test matrix. Release gates include authorization, data int
 - [OWASP MASVS](https://mas.owasp.org/)
 - [OWASP File Upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
 - [OWASP LLM prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+
+## Local qualification, asset boundaries and residual risk
+
+| Boundary | Mechanism | Exercise or evidence |
+|---|---|---|
+| Browsers and membership | Organization scope, role checks, CSRF, version comparison, independent review and session revision | WorkflowTests, BoundaryTests and reader denials |
+| Suspended membership | Reason and actor in team history, password check and one appeal per suspension, explicit reinstatement | Team and appeal tests, suspension and email verification checks |
+| Queue and files | Durable database eligibility, limited retries, duplicate suppression, signed hashes, bounded reads, scanner and extractor container limits | OperationsTests, isolated service contracts, worker retry and [batch observations](QUALIFICATION.md) |
+| History | Organization lock, signed snapshots, ordered signature links and versioned approval notes | Signed chain test and [restore verification](../scripts/verify_restore.py) |
+| Processor output | JSON field types, nonempty key length, text limits, confidence and manual note below 85 | Processor and contract tests, low-confidence reviewer decision |
+| Third-party builds | Pinned direct Python requirements, image dependency consistency and validated Python inventories | [App BOM](app.cdx.json) and [processor BOM](processor.cdx.json) |
+
+Use the console on loopback for local qualification. A shared host, database administrator or broker operator holds privileges beyond the browser role boundary. Manage backup custody, signing keys, scanner definitions and host access separately. Independent image, dependency, secret and accessibility checks still need current release reports. The sandbox is a local count preview. Any system authorized to send workspace information externally needs its own destination, data-owner and failure-handling review.
