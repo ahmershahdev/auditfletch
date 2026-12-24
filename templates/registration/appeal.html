@@ -9,5 +9,5 @@
 <div class="form-field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" maxlength="150" required></div>
 <div class="form-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
 <div class="form-field"><label for="appeal">Why should your access be restored?</label><textarea id="appeal" name="appeal" required maxlength="500"></textarea></div>
-{% include "captcha.html" %}<button class="button primary">Request review</button>
+{% include "captcha.html" %}<button type="submit" class="button primary full">Request review</button>
 </form></div></main>{% endblock %}

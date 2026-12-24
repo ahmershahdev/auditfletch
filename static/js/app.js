@@ -202,44 +202,79 @@ document.querySelectorAll('[data-captcha-mode="v3"]').forEach(box => {
   const tokenField = box.querySelector('[name="g-recaptcha-response"]');
   const error = box.querySelector(".captcha-error");
   if (!form || !tokenField) return;
-  let pending = false;
-  let verified = false;
+  let currentCheck;
+  let submitting = false;
   form.addEventListener("submit", event => {
-    if (verified) {
-      verified = false;
-      return;
-    }
+    if (submitting) return;
     event.preventDefault();
-    if (pending) return;
-    pending = true;
+    if (currentCheck) return;
+    tokenField.value = "";
+    const check = {};
+    currentCheck = check;
+    const deadline = setTimeout(fail, 12000);
     error.textContent = "";
     const button = form.querySelector('[type="submit"]');
     if (button) button.disabled = true;
     function fail() {
-      pending = false;
+      clearTimeout(deadline);
+      if (currentCheck !== check) return;
+      currentCheck = null;
       if (button) button.disabled = false;
       error.textContent = "The security check could not load. Please try again.";
     }
     if (!window.grecaptcha || !window.grecaptcha.ready) { fail(); return; }
     window.grecaptcha.ready(() => {
+      if (currentCheck !== check) return;
       window.grecaptcha.execute(box.dataset.captchaKey, {action: box.dataset.captchaAction}).then(token => {
-        tokenField.value = token;
-        verified = true;
-        pending = false;
-        if (button) button.disabled = false;
-        form.requestSubmit();
+        // Defer until the original submit event has finished, even with a cached response.
+        setTimeout(() => {
+          if (currentCheck !== check) return;
+          clearTimeout(deadline);
+          tokenField.value = token;
+          submitting = true;
+          if (button) button.disabled = false;
+          currentCheck = null;
+          form.requestSubmit();
+          submitting = false;
+        }, 0);
       }).catch(fail);
     });
   });
 });
 
 window.auditfletchCaptchaReady = function () {
-  document.querySelectorAll("[data-captcha-widget]").forEach(widget => {
-    window.grecaptcha.render(widget, {
-      sitekey: widget.dataset.sitekey,
-      size: widget.parentElement.clientWidth < 304 ? "compact" : "normal",
-      theme: "light",
-    });
+  document.querySelectorAll("[data-captcha-widget]").forEach(slot => {
+    const message = slot.nextElementSibling;
+    let renderedSize;
+    let widgetId;
+
+    function fitCheckbox() {
+      const size = slot.clientWidth < 304 ? "compact" : "normal";
+      if (size === renderedSize) return;
+      if (renderedSize) window.grecaptcha.reset(widgetId);
+      renderedSize = size;
+      const target = document.createElement("div");
+      slot.replaceChildren(target);
+      function setMessage(text) {
+        if (slot.firstElementChild === target) message.textContent = text;
+      }
+      setMessage("");
+      widgetId = window.grecaptcha.render(target, {
+        sitekey: slot.dataset.sitekey,
+        size,
+        theme: "light",
+        "error-callback": () => {
+          setMessage("The security check could not load. Reload this page to try again.");
+        },
+        "expired-callback": () => {
+          setMessage("The check expired. Please tick the box again.");
+        },
+        callback: () => setMessage(""),
+      });
+    }
+
+    fitCheckbox();
+    new ResizeObserver(fitCheckbox).observe(slot);
   });
 };
 
