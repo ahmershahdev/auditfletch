@@ -229,7 +229,13 @@ class BrowserReview(StaticLiveServerTestCase):
                 page.context.close()
 
     def audit_page(self, page, axe):
-        page.evaluate("document.fonts.ready")
+        page.evaluate("""async () => {
+            await document.fonts.ready;
+            // Capture the final text contrast after finite page entrances and theme changes.
+            const transitions = document.getAnimations().filter(animation =>
+                Number.isFinite(animation.effect.getComputedTiming().endTime));
+            await Promise.allSettled(transitions.map(animation => animation.finished));
+        }""")
         page.evaluate(axe)
         result = page.evaluate("""async () => {
             const report = await axe.run(document, {
