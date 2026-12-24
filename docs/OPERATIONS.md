@@ -120,6 +120,15 @@ For a restore, keep the web service, schedulers and workers offline. Use the ded
 
 ## Updating the container dependencies
 
+The inspection service uses headless OpenCV to decode JPEG and PNG files after ClamAV accepts the upload. It checks the file signature against the extension, limits decoding to six million pixels and sends a fresh three-channel PNG to Tesseract. The image libraries belong to the processor and test environments. Rebuild the processor and restart it when its lock changes.
+
 The release builds target Linux x86-64 with CPython 3.12. The web and inspection builds verify their own `requirements-linux.txt` against the selected wheels. CI verifies `requirements-ci.txt` and checks the development inputs offline. After changing a requirement, resolve each environment in a clean Python 3.12 Linux container. Use `python -m pip install --ignore-installed --dry-run --only-binary=:all: --report report.json -r requirements.txt` in each service context. Repeat at the root with `requirements-dev.txt` for CI. Review every resolved version and origin. Copy each selected wheel's SHA-256 digest into the corresponding lock and rebuild both images.
+
+Regenerate both CycloneDX 1.6 inventories with CycloneDX-Python 7.2.1 after changing the locks.
+
+```sh
+cyclonedx-py requirements requirements-linux.txt --sv 1.6 --output-reproducible --validate -o docs/app.cdx.json
+cyclonedx-py requirements processor/requirements-linux.txt --sv 1.6 --output-reproducible --validate -o docs/processor.cdx.json
+```
 
 The web code and templates belong to root in the image. The service account writes generated assets and demo state under `/app/runtime`. The internal inspection endpoint accepts only keyed worker uploads. It rejects requests carrying a browser origin or cookies before reading the body.

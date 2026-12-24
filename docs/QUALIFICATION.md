@@ -6,7 +6,7 @@ Scope: local application, loopback browser and synthetic Docker Compose project.
 
 Django development profile, loopback virtual network, synthetic data, PostgreSQL 17, Redis 7, ClamAV 1.5.5 (database revision 28210), Tesseract 5.5.0 and k6 1.4.2. ClamAV had initialized when the file batch began. The app, worker, scanner, processor, PostgreSQL and Redis all reported healthy in a separate build with empty database volumes. The new demo migrated through 0009, seeded, and the homepage and health route returned 200. The demo CSV reached clean state. The project source was copied to a separate directory excluding Git internals, ignored runtime and environment files. Migration, static collection, seed, configuration and release checks succeeded using the installed interpreter. These original measurements preceded the committed clone check below.
 
-- [Application dependency inventory](app.cdx.json) and [processor dependency inventory](processor.cdx.json) contain the installed Python dependencies of the two images.
+- The [application inventory](app.cdx.json) and [processor inventory](processor.cdx.json) list the Python wheels pinned for the two service images. Each includes the SHA-256 digests from the corresponding Linux lock.
 - [Local acceptance evidence](qualification.json) contains the measured module totals, browser sizes, sign-in scenarios and the five-minute sample. This aggregate omits job data, test account material and secrets.
 - [Desktop workspace rules](screenshots/chromium-1440-settings.png) and [narrow reports](screenshots/chromium-390-reports.png) show the seeded release. The repeated Firefox and WebKit checks verified the page layout and interactions. The two screenshots were captured on Chromium.
 
@@ -140,4 +140,4 @@ A separate clean checkout of [the browser and workflow revision](https://github.
 
 ## Release sign-off
 
-Record the exact source tree, container digests, dependencies and scanner definition version when cutting a release. The [application](app.cdx.json) and [processor](processor.cdx.json) manifests cover installed Python packages in the local images. OS libraries, scanner signatures and hosted services have independent inventories. Check the released revision against repository CI and record any independent sign-off separately. See the [milestone ledger](ROADMAP.md).
+Record the exact source tree, container digests, dependencies and scanner definition version when cutting a release. The [application](app.cdx.json) and [processor](processor.cdx.json) manifests cover the locked Python dependencies. Compare the installed packages in each new image with its manifest before release. OS libraries, scanner signatures and hosted services have independent inventories. Check the released revision against repository CI and record any independent sign-off separately. See the [milestone ledger](ROADMAP.md).
