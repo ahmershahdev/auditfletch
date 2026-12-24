@@ -465,7 +465,11 @@ def check_choices(page):
     target.press("Enter")
     page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
     assert target.get_attribute("aria-expanded") == "true"
-    target.press("Escape")
+    page.evaluate("window.dispatchEvent(new Event('scroll'))")
+    page.evaluate("document.dispatchEvent(new Event('scroll'))")
+    assert target.get_attribute("aria-expanded") == "true"
+    page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+    page.wait_for_function("!document.querySelector('.choice-panel:popover-open')")
 
 
 def collect(page, counts):

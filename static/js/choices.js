@@ -66,6 +66,7 @@ function alpineSelect(select, index) {
     // Finish focus scrolling before anchoring the panel to the trigger.
     button.scrollIntoView({block: "nearest", behavior: "instant"});
     const bounds = button.getBoundingClientRect();
+    panel.dataset.anchorY = bounds.top;
     const gap = 9;
     const below = innerHeight - bounds.bottom - gap;
     const above = bounds.top - gap;
@@ -162,6 +163,8 @@ if (HTMLElement.prototype.showPopover) {
   function closeChoices(event) {
     const panel = document.querySelector(".choice-panel:popover-open");
     if (!panel || (event.target !== window && panel.parentElement.contains(event.target))) return;
+    // A queued focus scroll can arrive after opening without moving the anchor.
+    if (event.type === "scroll" && panel.previousElementSibling.getBoundingClientRect().top === Number(panel.dataset.anchorY)) return;
     panel.hidePopover();
   }
   window.addEventListener("resize", closeChoices);
