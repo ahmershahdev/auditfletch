@@ -5,7 +5,20 @@ import secrets
 from django.conf import settings
 from django.contrib.auth import logout
 from django.core.cache import cache
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseNotFound
+
+
+def debug_not_found(get_response):
+    from .views import not_found
+
+    def middleware(request):
+        response = get_response(request)
+        # Django skips handler404 in debug mode for both unmatched routes and Http404.
+        if settings.DEBUG and isinstance(response, HttpResponseNotFound):
+            return not_found(request)
+        return response
+
+    return middleware
 
 
 def rate_count(namespace, identity, duration):

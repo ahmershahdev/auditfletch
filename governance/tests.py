@@ -121,7 +121,11 @@ class WorkflowTests(TestCase):
     def test_scoped_records_and_form_choices(self):
         control = self.create_record("controls", "Private control")
         self.client.force_login(self.outsider.user)
-        self.assertEqual(self.client.get(reverse("record_detail", args=[control.pk])).status_code, 404)
+        with override_settings(DEBUG=False):
+            missing = self.client.get(reverse("record_detail", args=[control.pk]))
+        self.assertContains(missing, f'href="{reverse("dashboard")}"', status_code=404)
+        self.assertNotContains(missing, "Private control", status_code=404)
+        self.assertNotContains(missing, str(control.pk), status_code=404)
         self.assertEqual(self.client.post(reverse("transition", args=[control.pk]), {"status": "active", "version": 1}).status_code, 404)
         response = self.client.post(reverse("record_new", args=["requests"]), {"title": "Cross tenant", "owner": self.outsider.user_id, "related": control.pk})
         self.assertContains(response, "Select a valid choice")
@@ -369,7 +373,10 @@ class WorkflowTests(TestCase):
         self.assertEqual(self.client.get(reverse("api_records"), {"kind": "invalid"}).status_code, 400)
         self.assertEqual(self.client.get(reverse("api_record", args=[control.pk])).json()["title"], "Missing evidence")
         self.client.force_login(self.outsider.user)
-        self.assertEqual(self.client.get(reverse("api_record", args=[control.pk])).status_code, 404)
+        with override_settings(DEBUG=True):
+            missing_record = self.client.get(reverse("api_record", args=[control.pk]))
+        self.assertEqual(missing_record.status_code, 404)
+        self.assertEqual(missing_record.json(), {"error": "Record not found."})
         self.assertEqual(self.client.get(reverse("api_records")).json()["total"], 0)
         self.client.logout()
         self.assertEqual(self.client.get(reverse("api_records")).status_code, 401)
@@ -475,9 +482,27 @@ class PublicTests(TestCase):
         for _ in range(10):
             self.assertEqual(self.client.post(reverse("login"), {"username": "unknown@example.test", "password": "bad"}).status_code, 200)
         self.assertEqual(self.client.post(reverse("login"), {}).status_code, 429)
-        with override_settings(DEBUG=False):
-            self.assertEqual(self.client.get("/missing/").status_code, 404)
         self.assertEqual(self.client.get("/health/").json(), {"status": "ok"})
+
+    def test_missing_page(self):
+        for debug in (True, False):
+            for url in ("/33/", "/no/such/path/", reverse("not_found")):
+                with self.subTest(debug=debug, url=url), override_settings(DEBUG=debug):
+                    response = self.client.get(url)
+                    self.assertTemplateUsed(response, "404.html")
+                    self.assertContains(response, "Page not found", status_code=404)
+                    self.assertContains(response, 'name="robots" content="noindex,nofollow"', status_code=404)
+                    self.assertNotContains(response, url, status_code=404)
+                    for route in ("home", "guide", "login"):
+                        self.assertContains(response, f'href="{reverse(route)}"', status_code=404)
+                    self.assertEqual(response["Cache-Control"], "private, no-store")
+
+    @override_settings(DEBUG=True)
+    def test_missing_page_suggests_only_known_destinations(self):
+        typo = self.client.get("/gudie/")
+        self.assertContains(typo, 'Did you mean <a href="/guide/">/guide/</a>?', status_code=404)
+        self.assertNotContains(self.client.get("/33/"), "Did you mean", status_code=404)
+        self.assertRedirects(self.client.get("/guide"), "/guide/", status_code=301)
 
     def test_security_headers_and_request_bounds(self):
         response = self.client.get("/", secure=True)
