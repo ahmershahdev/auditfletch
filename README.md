@@ -121,7 +121,7 @@ python manage.py seed_demo
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Open [the local login page](http://127.0.0.1:8000/account/login/). Use the synthetic account in `runtime/demo-account.txt`. The seeder generates a random password. Keep that file private. To try registration, use the one-time code printed in the local development console.
+Open [the local login page](http://127.0.0.1:8000/account/login/). Use the synthetic account in `runtime/demo-account.txt`. The seeder generates a random password. Keep that file private. For local signup and recovery, open the latest message in the private `runtime/mailbox/` directory. See [Resend and adaptive reCAPTCHA setup](docs/OPERATIONS.md#account-email-and-bot-protection).
 
 ### Start the inspection stack
 
