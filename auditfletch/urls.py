@@ -6,7 +6,6 @@ from governance import api, views, identity, public
 
 urlpatterns = [
     path("", views.home, name="home"),
-    path("404/", views.not_found, name="not_found"),
     path("guide/", views.guide, name="guide"),
     path("favicon.ico", views.favicon, name="favicon"),
     path("health/", views.health, name="health"),

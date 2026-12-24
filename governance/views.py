@@ -567,7 +567,7 @@ def csrf_failure(request, reason=""):
     return render(request, "error.html", {"code": 403, "heading": "Session verification failed", "detail": "Reload the page and submit your form again."}, status=403)
 
 
-def not_found(request, exception=None):
+def not_found(request, exception):
     from .public import public_paths
 
     destinations = [*public_paths(), reverse("login"), reverse("signup")]

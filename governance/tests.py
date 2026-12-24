@@ -486,7 +486,7 @@ class PublicTests(TestCase):
 
     def test_missing_page(self):
         for debug in (True, False):
-            for url in ("/33/", "/no/such/path/", reverse("not_found")):
+            for url in ("/33/", "/no/such/path/", "/404/"):
                 with self.subTest(debug=debug, url=url), override_settings(DEBUG=debug):
                     response = self.client.get(url)
                     self.assertTemplateUsed(response, "404.html")

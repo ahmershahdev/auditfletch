@@ -15,7 +15,7 @@ def debug_not_found(get_response):
         response = get_response(request)
         # Django skips handler404 in debug mode for both unmatched routes and Http404.
         if settings.DEBUG and isinstance(response, HttpResponseNotFound):
-            return not_found(request)
+            return not_found(request, exception=None)
         return response
 
     return middleware
