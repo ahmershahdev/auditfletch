@@ -4,19 +4,61 @@
     <details class="nav-dropdown">
       <summary><span>Product</span>{% include "nav_chevron.html" %}</summary>
       <div class="dropdown-panel">
-        <a href="{% url 'public_page' 'platform' %}"><strong>Platform overview</strong><small>Connected governance workflows</small></a>
-        <a href="{% url 'public_page' 'controls' %}">Controls &amp; policies</a>
-        <a href="{% url 'public_page' 'risks' %}">Risk management</a>
-        <a href="{% url 'public_page' 'evidence' %}">Evidence</a>
-        <a href="{% url 'public_page' 'audits' %}">Audits &amp; remediation</a>
-        <a href="{% url 'public_page' 'reporting' %}">Reporting</a>
+        {% include "ridge_guide.html" %}
+        <a href="{% url 'public_page' 'platform' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4h7v8H3zM14 4h7v5h-7zM3 16h7v4H3zM14 13h7v7h-7z"/>
+          </svg>
+          <span><strong>Platform overview</strong><small>Connected governance workflows</small></span>
+        </a>
+        <a href="{% url 'public_page' 'controls' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 4 6v5q0 6.5 8 10 8-3.5 8-10V6L12 3ZM8 12l2.7 2.7L16 9"/>
+          </svg>
+          <span>Controls &amp; policies</span>
+        </a>
+        <a href="{% url 'public_page' 'risks' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 19 10.5 5a1.7 1.7 0 0 1 3 0L21 19a1.3 1.3 0 0 1-1 1.8H4A1.3 1.3 0 0 1 3 19Zm9-10v5m0 3v.1"/>
+          </svg>
+          <span>Risk management</span>
+        </a>
+        <a href="{% url 'public_page' 'evidence' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4a1 1 0 0 1 1-1h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1ZM14 3v6h5m-10 4h6m-6 4h4"/>
+          </svg>
+          <span>Evidence</span>
+        </a>
+        <a href="{% url 'public_page' 'audits' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 5H5v16h14V5h-3M9 3h6v4H9zm0 10 2 2 4-4"/>
+          </svg>
+          <span>Audits &amp; remediation</span>
+        </a>
+        <a href="{% url 'public_page' 'reporting' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4v16h17M9 15v-4m5 4V6m5 9v-6"/>
+          </svg>
+          <span>Reporting</span>
+        </a>
       </div>
     </details>
     <details class="nav-dropdown">
       <summary><span>Resources</span>{% include "nav_chevron.html" %}</summary>
       <div class="dropdown-panel narrow">
-        <a href="{% url 'guide' %}">Workspace guide</a>
-        <a href="{% url 'public_page' 'faq' %}">FAQ</a>
+        {% include "ridge_guide.html" %}
+        <a href="{% url 'guide' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 7Q7 4 3 5v14q5-1 9 2 4-3 9-2V5q-4-1-9 2Zm0 0v14"/>
+          </svg>
+          <span>Workspace guide</span>
+        </a>
+        <a href="{% url 'public_page' 'faq' %}">
+          <svg class="trail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11a9 9 0 0 1-10 9l-7 1 1-5a9 9 0 1 1 16-5ZM9 9a3 3 0 1 1 5 2l-2 1.6V14m0 2.5v.1"/>
+          </svg>
+          <span>FAQ</span>
+        </a>
       </div>
     </details>
     <a href="{% url 'public_page' 'security' %}">Trust center</a>

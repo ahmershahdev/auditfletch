@@ -7,15 +7,22 @@ from playwright.sync_api import sync_playwright
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "static/js/app.js"
-SOURCE = subprocess.check_output(
-    ["node", "-e", """
-        const {createInstrumenter} = require('istanbul-lib-instrument');
-        const file = 'static/js/app.js';
-        const source = require('node:fs').readFileSync(file, 'utf8');
-        process.stdout.write(createInstrumenter().instrumentSync(source, file));
-    """],
-    cwd=SCRIPT.parents[2], text=True, encoding="utf-8",
-)
+
+
+def instrument(path):
+    return subprocess.check_output(
+        ["node", "-e", """
+            const {createInstrumenter} = require('istanbul-lib-instrument');
+            const file = process.argv[1];
+            const source = require('node:fs').readFileSync(file, 'utf8');
+            process.stdout.write(createInstrumenter().instrumentSync(source, file));
+        """, path],
+        cwd=SCRIPT.parents[2], text=True, encoding="utf-8",
+    )
+
+
+SOURCE = instrument("static/js/app.js")
+CHOICES = instrument("static/js/choices.js")
 
 
 def check_forms(page):
@@ -106,7 +113,7 @@ def check_navigation(page):
     page.set_content("""
         <button class="menu-button">Menu</button>
         <aside class="sidebar"><a href="#local">Workspace</a></aside>
-        <button data-theme-toggle><span></span></button>
+        <button data-theme-toggle><span class="sky-disc"></span></button>
         <button class="public-menu-button">Navigation</button>
         <nav class="public-nav">
           <details class="nav-dropdown"><summary>Product</summary><a href="#local">View</a></details>
@@ -119,10 +126,39 @@ def check_navigation(page):
           <div data-kind="one">Example</div><div data-kind="two">Another</div>
         </div>
     """)
+    page.evaluate("""Object.defineProperty(window, 'localStorage', {
+        value: {setItem: (key, mode) => { window.choice = mode; }}
+    })""")
     page.add_script_tag(content=SOURCE)
-    for theme in ("light", "dark", "system"):
-        page.locator("[data-theme-toggle]").click()
-        assert page.locator("html").get_attribute("data-theme") == theme
+    switch = page.locator("[data-theme-toggle]")
+    assert switch.get_attribute("aria-checked") == "false"
+    switch.click()
+    page.wait_for_selector('html[data-theme="dark"]')
+    assert switch.get_attribute("aria-checked") == "true"
+    assert page.evaluate("window.choice") == "dark"
+    page.emulate_media(reduced_motion="reduce")
+    switch.press("Space")
+    assert page.locator("html").get_attribute("data-theme") == "light"
+    assert switch.get_attribute("aria-checked") == "false"
+    assert page.evaluate("window.choice") == "light"
+
+    def swipe(x, y, fingers=1):
+        switch.evaluate("""(button, [x, y, fingers]) => {
+            const start = new Touch({identifier: 0, target: button, clientX: 80, clientY: 80});
+            const end = new Touch({identifier: 0, target: button, clientX: 80+x, clientY: 80+y});
+            button.dispatchEvent(new TouchEvent("touchstart", {touches: Array(fingers).fill(start)}));
+            button.dispatchEvent(new TouchEvent("touchend", {changedTouches: [end], cancelable: true}));
+        }""", [x, y, fingers])
+
+    swipe(10, 0)
+    swipe(22, 39)
+    swipe(38, 5, fingers=2)
+    assert switch.get_attribute("aria-checked") == "false"
+    swipe(40, 4)
+    assert switch.get_attribute("aria-checked") == "true"
+    swipe(0, 0)
+    assert switch.get_attribute("aria-checked") == "false"
+    page.emulate_media(reduced_motion="no-preference")
     menu = page.locator(".menu-button")
     menu.click()
     assert page.locator(".sidebar a").evaluate("link => link === document.activeElement")
@@ -181,7 +217,7 @@ def check_navigation(page):
 
 def check_preferences(page):
     page.set_content("""
-        <button data-theme-toggle><span></span></button>
+        <button data-theme-toggle><span class="sky-disc"></span></button>
         <form target="output" method="post" action="about:blank">
           <div data-captcha-mode="v3">
             <span class="captcha-error"></span>
@@ -197,7 +233,7 @@ def check_preferences(page):
         document.body.style.height = '2100px';
     }""")
     page.add_script_tag(content=SOURCE)
-    assert page.locator("html").get_attribute("data-theme") == "system"
+    assert page.locator("html").get_attribute("data-theme") == "light"
     page.evaluate("document.forms[0].requestSubmit()")
     assert page.locator(".captcha-error").inner_text()
     page.evaluate("""() => {
@@ -265,18 +301,22 @@ def check_recovery(page):
         <div id="connection" hidden></div>
         <form method="post" target="output" action="about:blank"></form>
         <iframe name="output"></iframe>
-        <button data-theme-toggle><span></span></button>
+        <button data-theme-toggle><span class="sky-disc"></span></button>
         <div style="width: 280px"><div data-captcha-widget></div></div>
         <div style="width: 340px"><div data-captcha-widget></div></div>
         <form><div data-captcha-mode="v3"></div></form>
     """)
     page.evaluate("""() => {
-        Object.defineProperty(window, "localStorage", {value: {getItem: () => "dark"}});
+        document.documentElement.dataset.theme = "dark";
+        Object.defineProperty(document, "startViewTransition", {value: undefined});
+        Object.defineProperty(window, "localStorage", {value: {setItem: () => {}}});
         window.sizes = [];
         window.grecaptcha = {render: (widget, options) => window.sizes.push(options.size)};
     }""")
     page.add_script_tag(content=SOURCE)
     assert page.locator("html").get_attribute("data-theme") == "dark"
+    page.locator("[data-theme-toggle]").click()
+    assert page.locator("html").get_attribute("data-theme") == "light"
     assert page.locator("#connection").is_visible()
     page.evaluate("""() => {
         window.auditfletchCaptchaReady();
@@ -291,15 +331,111 @@ def check_recovery(page):
     assert page.locator("form").first.get_attribute("aria-busy") is None
 
 
+def check_choices(page):
+    page.clock.install()
+    page.set_content("""
+        <template id="ridge-guide"><svg aria-hidden="true"><path/></svg></template>
+        <form>
+          <label for="search">Status</label>
+          <select id="search" name="status" aria-describedby="hint" required>
+            <option value="">---------</option>
+            <option value="active">Active</option>
+            <option value="retired" disabled>Retired</option>
+            <option value="review">Review</option>
+          </select>
+          <span id="hint">Filter this list</span>
+          <select aria-label="Owner" disabled><option>Owner</option></select>
+          <input name="notes">
+          <select aria-label="Severity"><option>Low</option><option>Medium</option></select>
+        </form>
+        <button id="outside">Outside</button>
+    """)
+    page.locator('form').evaluate("""form => {
+        form.insertAdjacentHTML("beforeend", "<select><option>Unlabelled</option></select>");
+    }""")
+    page.evaluate("""() => {
+        window.nativeShow = HTMLElement.prototype.showPopover;
+        HTMLElement.prototype.showPopover = undefined;
+    }""")
+    page.add_script_tag(content=CHOICES)
+    assert not page.locator(".choice-field").count()
+    page.evaluate("() => { HTMLElement.prototype.showPopover = window.nativeShow; }")
+    page.add_script_tag(content=CHOICES)
+    page.locator("select").first.evaluate("""select => {
+        window.selected = [];
+        select.addEventListener('change', () => selected.push(select.value));
+    }""")
+    trigger = page.get_by_role("combobox", name="Status")
+    assert page.get_by_role("combobox", name="Owner").is_disabled()
+    assert trigger.get_attribute("aria-required") == "true"
+    assert trigger.get_attribute("aria-describedby") == "hint"
+    page.locator("form").evaluate("form => form.requestSubmit()")
+    assert trigger.get_attribute("aria-invalid") == "true"
+    assert trigger.get_attribute("aria-expanded") == "true"
+    trigger.press("ArrowDown")
+    trigger.press("ArrowDown")
+    trigger.press("ArrowDown")
+    trigger.press("Enter")
+    assert trigger.inner_text() == "Review"
+    trigger.click()
+    page.get_by_role("option", name="Retired").evaluate("option => option.click()")
+    assert trigger.get_attribute("aria-expanded") == "true"
+    page.get_by_role("option", name="Active", exact=True).click()
+    assert page.evaluate('new FormData(document.forms[0]).get("status")') == "active"
+    assert page.evaluate("selected") == ["review", "active"]
+    trigger.press("ArrowUp")
+    trigger.press("End")
+    trigger.press("Home")
+    page.clock.fast_forward(700)
+    trigger.press("z")
+    trigger.press("Escape")
+    assert trigger.inner_text() == "Active"
+    trigger.evaluate("""button => {
+        for (const key of ["r", "e"]) button.dispatchEvent(new KeyboardEvent("keydown", {key}));
+    }""")
+    trigger.press("Space")
+    assert trigger.inner_text() == "Review"
+    trigger.click()
+    trigger.click()
+    page.locator("#search").focus()
+    trigger.press("Enter")
+    trigger.press("Enter")
+    assert page.evaluate("selected") == ["review", "active", "review"]
+    trigger.press("Control+a")
+    trigger.press("Meta+b")
+    trigger.press("Alt+x")
+    trigger.press("F4")
+    trigger.click()
+    trigger.press("Tab")
+    assert trigger.get_attribute("aria-expanded") == "false"
+    page.locator("form").evaluate("form => form.reset()")
+    assert trigger.inner_text() == "No selection"
+    trigger.click()
+    page.locator(".choice-panel:popover-open").dispatch_event("click")
+    page.locator(".choice-panel:popover-open").dispatch_event("scroll")
+    assert trigger.get_attribute("aria-expanded") == "true"
+    page.locator("#outside").click()
+    assert trigger.get_attribute("aria-expanded") == "false"
+    target = page.get_by_role("combobox", name="Severity")
+    target.evaluate("button => button.style.marginTop = '550px'")
+    target.click()
+    page.set_viewport_size({"width": 332, "height": 580})
+    page.wait_for_selector('.choice-panel:popover-open', state="hidden")
+    assert not page.locator(".choice-panel:popover-open").count()
+    target.click()
+    page.evaluate("window.dispatchEvent(new Event('resize'))")
+    assert target.get_attribute("aria-expanded") == "false"
+
+
 def collect(page, counts):
-    coverage = page.evaluate("window.__coverage__['static/js/app.js']")
+    coverage = page.evaluate("Object.values(window.__coverage__)[0]")
     for metric in ("s", "f", "b"):
         for key, value in coverage[metric].items():
             hits = value if isinstance(value, list) else [value]
             line = coverage[{"s": "statementMap", "f": "fnMap", "b": "branchMap"}[metric]][key]
             start = (line.get("loc") or line)["start"]["line"]
             for index, hit in enumerate(hits):
-                entry = (metric, start, key, index)
+                entry = (metric, coverage["path"], start, key, index)
                 counts[entry] = counts.get(entry, 0) + hit
 
 
@@ -308,7 +444,7 @@ if __name__ == "__main__":
     with sync_playwright() as runner:
         browser = runner.chromium.launch()
         try:
-            for check in (check_forms, check_connection, check_navigation, check_workflow, check_recovery, check_preferences):
+            for check in (check_forms, check_connection, check_navigation, check_workflow, check_recovery, check_preferences, check_choices):
                 page = browser.new_page(viewport={"width": 390, "height": 850})
                 page.set_default_timeout(4500)
                 errors = []

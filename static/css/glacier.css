@@ -261,11 +261,10 @@ select option { color: var(--text); background-color: var(--surface); }
 .verification-code { font-family: var(--display); font-size: 21px; letter-spacing: .22em; text-align: center; font-weight: 700; }.verification-code::placeholder { letter-spacing: .18em; }
 .terms-note { font-size: 12px; color: #5c7390; margin: 8px 0 17px; }.terms-note a { text-decoration: underline; font-weight: 650; }
 .inline-legal { color:#255eaa;text-decoration:underline;text-underline-offset:2px; }.checkbox-field label { line-height:1.6; }.checkbox-field input{flex:none;margin-top:3px}
-[data-theme="dark"] { color-scheme: dark; --bg:#101a2c; --surface:#18273d; --text:#edf4ff; --muted:#a9bdd8; --line:#324663; --soft:#233851; --primary:#78adee; --shadow:0 10px 24px -20px #0008; }
+:root[data-theme="dark"] { color-scheme: dark; --bg:#101a2c; --surface:#18273d; --text:#edf4ff; --muted:#a9bdd8; --line:#324663; --soft:#233851; --primary:#78adee; --shadow:0 10px 24px -20px #0008; }
 [data-theme="dark"] .app-shell { --bg:#101a2c; }[data-theme="dark"] .primary { color:#102444; background:linear-gradient(#c8e2ff,#8bb9f2); border-color:#78a9e8; }[data-theme="dark"] .primary:hover { color:#0d2140; background:#d6eaff; }
 [data-theme="dark"] .side-nav a[aria-current="page"] { background:#294464;color:#c6e1ff; }
 [data-theme="dark"] .task-icon,[data-theme="dark"] .org-avatar { color:#b7d4fc; }
-@media(prefers-color-scheme:dark){:root[data-theme="system"] { color-scheme:dark; --bg:#101a2c; --surface:#18273d; --text:#edf4ff; --muted:#a9bdd8; --line:#324663; --soft:#233851; --primary:#78adee; --shadow:0 10px 24px -20px #0008; }:root[data-theme="system"] .app-shell{--bg:#101a2c}:root[data-theme="system"] .primary{background:linear-gradient(#c8e2ff,#8bb9f2);color:#102444}:root[data-theme="system"] .side-nav a[aria-current="page"]{background:#294464;color:#c6e1ff}}
 @media(max-width:1100px) {
   .editorial-layout { gap: 35px; grid-template-columns: 190px minmax(0,1fr); }.editorial-hero{padding:35px}
 }
