@@ -39,35 +39,50 @@ def digest(token):
 
 
 def code_hash(user, purpose, code):
-    return salted_hmac("auditfletch.email-code.v1", f"{user.pk}:{purpose}:{user.password}:{code}", algorithm="sha256").hexdigest()
+    return salted_hmac("auditfletch.email-code.v1", f"{user.pk}:{purpose}:{user.email}:{user.password}:{code}", algorithm="sha256").hexdigest()
 
 
 def send_code(user, purpose):
+    requested_at = timezone.now()
     model = EmailActivation if purpose == "activate" else PasswordRecovery
     if rate_count(f"email-{purpose}", user.email.lower(), 600) > 4:
         return False
     with transaction.atomic():
         locked = User.objects.select_for_update().get(pk=user.pk)
-        if locked.is_active != (purpose == "reset"):
+        if locked.is_active != (purpose == "reset") or locked.email != user.email or locked.password != user.password:
             return False
-        old = model.objects.filter(user=locked).first()
+        old = model.objects.select_for_update().filter(user=locked).first()
+        now = timezone.now()
+        # Coalesce overlapping resends without holding database locks while contacting Resend.
+        if old and (old.issued_at > requested_at or old.delivery_pending_until and old.delivery_pending_until > now):
+            return False
         code = f"{secrets.randbelow(1000000):06d}"
         while old and constant_time_compare(old.token_hash, code_hash(locked, purpose, code)):
             code = f"{secrets.randbelow(1000000):06d}"
-        now = timezone.now()
-        model.objects.update_or_create(user=locked, defaults={
+        challenge, _ = model.objects.update_or_create(user=locked, defaults={
             "token_hash": code_hash(locked, purpose, code), "expires_at": now + timedelta(minutes=10),
-            "issued_at": now, "attempts": 0,
+            "issued_at": now, "attempts": 0, "delivery_pending_until": now + timedelta(seconds=30),
         })
     subject = "Verify your Auditfletch email" if purpose == "activate" else "Reset your Auditfletch password"
+    # A late provider response belongs only to the exact issuance that created it.
+    issued = model.objects.filter(
+        pk=challenge.pk, token_hash=challenge.token_hash, issued_at=challenge.issued_at,
+        delivery_pending_until=challenge.delivery_pending_until,
+    )
     try:
-        body = f"Your Auditfletch verification code is {code}.\n\nThis code expires in 10 minutes and can be used once. If you did not request it, you can ignore this message."
-        html = render_to_string("registration/code_email.html", {"code": code, "subject": subject})
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email], html_message=html)
-        return True
-    except Exception:
+        purpose_label = "verify your email" if purpose == "activate" else "reset your password"
+        body = (
+            f"Your Auditfletch verification code is {code}.\n\n"
+            f"Use it to {purpose_label}. Only the newest code works, once, for 10 minutes.\n"
+            "Never share your code. If you did not request it, you can ignore this email."
+        )
+        html = render_to_string("registration/code_email.html", {"code": code, "subject": subject, "purpose_label": purpose_label})
+        if send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [locked.email], html_message=html) == 1:
+            return issued.update(delivery_pending_until=None) == 1
+    except OSError:
         logger.warning("Transactional email delivery failed.")
-        return False
+    issued.update(delivery_pending_until=None, expires_at=timezone.now())
+    return False
 
 
 def send_activation(user):
@@ -77,7 +92,7 @@ def send_activation(user):
 def locked_code(user, purpose, code):
     model = EmailActivation if purpose == "activate" else PasswordRecovery
     challenge = model.objects.select_for_update().filter(user=user).first()
-    if not challenge or challenge.expires_at <= timezone.now() or challenge.attempts >= 5:
+    if not challenge or challenge.delivery_pending_until or challenge.expires_at <= timezone.now() or challenge.attempts >= 5:
         return None
     if len(code) != 6 or not code.isascii() or not code.isdecimal() or not constant_time_compare(challenge.token_hash, code_hash(user, purpose, code)):
         challenge.attempts += 1
@@ -91,47 +106,52 @@ def activate(request, token=None):
     if token:
         return redirect("resend_activation")
     email = request.session.get("verification_email", "")
-    error = None
+    error = request.session.pop("delivery_error", None)
+    if error:
+        return render(request, "registration/resend_activation.html", {**captcha_context("resend"), "email": email, "error": error}, status=503)
     if request.method == "POST":
-        email = request.POST.get("email", "").strip().lower()[:150]
-        code = request.POST.get("code", "").strip()
-        if rate_count("verify-email", email, 600) > 15:
-            return HttpResponse("Too many verification attempts. Please try again later.", status=429)
-        with transaction.atomic():
-            user = User.objects.select_for_update().filter(username=email, is_active=False).first()
-            activation = locked_code(user, "activate", code) if user else None
-            from .models import Suspension
-            if activation and not Suspension.objects.filter(member__user=user).exists():
-                user.is_active = True
-                user.save(update_fields=["is_active"])
-                activation.delete()
-                request.session.pop("verification_email", None)
-                messages.success(request, "Email verified. Sign in to your workspace.")
-                return redirect("login")
-        error = "Please enter a valid, unused code. Request a new code if it has expired."
-    return render(request, "registration/activate.html", {"email": email, "error": error}, status=400 if error else 200)
+        if not human_check(request, "verify_email"):
+            error = "Please complete the security check and try again."
+        else:
+            email = request.POST.get("email", "").strip().lower()[:150]
+            code = request.POST.get("code", "").strip()
+            if rate_count("verify-email", email, 600) > 15:
+                return HttpResponse("Too many verification attempts. Please try again later.", status=429)
+            with transaction.atomic():
+                user = User.objects.select_for_update().filter(username=email, is_active=False).first()
+                activation = locked_code(user, "activate", code) if user else None
+                from .models import Suspension
+                if activation and not Suspension.objects.filter(member__user=user).exists():
+                    user.is_active = True
+                    user.save(update_fields=["is_active"])
+                    activation.delete()
+                    request.session.pop("verification_email", None)
+                    messages.success(request, "Email verified. Sign in to your workspace.")
+                    return redirect("login")
+            error = "Please enter a valid, unused code. Request a new code if it has expired."
+    return render(request, "registration/activate.html", {**captcha_context("verify_email"), "email": email, "error": error}, status=400 if error else 200)
 
 
 @require_http_methods(["GET", "POST"])
 def resend_activation(request):
     if request.method == "POST":
-        if not human_check(request, "resend"):
-            return render(request, "registration/resend_activation.html", {**captcha_context("resend"), "error": "Please complete the security check."}, status=400)
         email = request.POST.get("email", "").strip().lower()[:150]
+        if not human_check(request, "resend"):
+            return render(request, "registration/resend_activation.html", {**captcha_context("resend"), "email": email, "error": "Please complete the security check."}, status=400)
         user = User.objects.filter(username=email, is_active=False, emailactivation__isnull=False).first()
         if user:
             send_activation(user)
         request.session["verification_email"] = email
         return redirect("activate")
-    return render(request, "registration/resend_activation.html", captcha_context("resend"))
+    return render(request, "registration/resend_activation.html", {**captcha_context("resend"), "email": request.session.get("verification_email", "")})
 
 
 @require_http_methods(["GET", "POST"])
 def password_reset(request):
     if request.method == "POST":
-        if not human_check(request, "password_reset"):
-            return render(request, "registration/password_reset_form.html", {**captcha_context("password_reset"), "error": "Please complete the security check."}, status=400)
         email = request.POST.get("email", "").strip().lower()[:150]
+        if not human_check(request, "password_reset"):
+            return render(request, "registration/password_reset_form.html", {**captcha_context("password_reset"), "email": email, "error": "Please complete the security check."}, status=400)
         user = User.objects.filter(username=email, is_active=True).first()
         if user and user.has_usable_password():
             send_code(user, "reset")
@@ -148,22 +168,25 @@ def password_reset_confirm(request, uidb64=None, token=None):
     error = None
     form = None
     if request.method == "POST":
-        email = request.POST.get("email", "").strip().lower()[:150]
-        if rate_count("verify-reset", email, 600) > 15:
-            return HttpResponse("Too many verification attempts. Please try again later.", status=429)
-        with transaction.atomic():
-            user = User.objects.select_for_update().filter(username=email, is_active=True).first()
-            recovery = locked_code(user, "reset", request.POST.get("code", "").strip()) if user else None
-            if recovery:
-                form = SetPasswordForm(user, request.POST)
-                if form.is_valid():
-                    form.save()
-                    recovery.delete()
-                    request.session.pop("recovery_email", None)
-                    return redirect("password_reset_complete")
-            else:
-                error = "Please enter a valid, unused code. Request a new code if it has expired."
-    return render(request, "registration/password_reset_confirm.html", {"email": email, "error": error, "form": form}, status=400 if error or form and form.errors else 200)
+        if not human_check(request, "verify_reset"):
+            error = "Please complete the security check and try again."
+        else:
+            email = request.POST.get("email", "").strip().lower()[:150]
+            if rate_count("verify-reset", email, 600) > 15:
+                return HttpResponse("Too many verification attempts. Please try again later.", status=429)
+            with transaction.atomic():
+                user = User.objects.select_for_update().filter(username=email, is_active=True).first()
+                recovery = locked_code(user, "reset", request.POST.get("code", "").strip()) if user else None
+                if recovery:
+                    form = SetPasswordForm(user, request.POST)
+                    if form.is_valid():
+                        form.save()
+                        recovery.delete()
+                        request.session.pop("recovery_email", None)
+                        return redirect("password_reset_complete")
+                else:
+                    error = "Please enter a valid, unused code. Request a new code if it has expired."
+    return render(request, "registration/password_reset_confirm.html", {**captcha_context("verify_reset"), "email": email, "error": error, "form": form}, status=400 if error or form and form.errors else 200)
 
 
 def cipher():
@@ -226,15 +249,15 @@ def challenge(request):
     if request.method == "POST":
         if rate_count("mfa", str(user.pk), 600) > 10:
             return HttpResponse("Too many verification attempts. Please try again later.", status=429, headers={"Retry-After": "600"})
-        if consume_code(user, request.POST.get("code", "")):
+        if human_check(request, "mfa") and consume_code(user, request.POST.get("code", "")):
             request.session.pop("mfa_challenge", None)
             login(request, user, backend=pending["backend"])
             target = pending["target"]
             if url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
                 return redirect(target)
             return redirect("dashboard")
-        return render(request, "registration/challenge.html", {"error": "Invalid or used code. Try another code."}, status=400)
-    return render(request, "registration/challenge.html")
+        return render(request, "registration/challenge.html", {**captcha_context("mfa"), "error": "Invalid or used code. Try another code."}, status=400)
+    return render(request, "registration/challenge.html", captcha_context("mfa"))
 
 
 @login_required

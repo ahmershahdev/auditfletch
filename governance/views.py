@@ -159,8 +159,9 @@ def signup(request, token=None):
                 team_event(org, user, "Joined workspace" if invitation else "Created workspace", {"role": role, "terms_accepted": "2026-12-23"})
             if not user.is_active:
                 from .identity import send_activation
-                send_activation(user)
                 request.session["verification_email"] = user.email
+                if not send_activation(user):
+                    request.session["delivery_error"] = "We couldn't send your code. Request a new one below."
                 return redirect("activate")
             login(request, user)
             return redirect("dashboard")
