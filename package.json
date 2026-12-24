@@ -1,0 +1,10 @@
+{
+  "name": "workspace-browser-tests",
+  "devDependencies": {
+    "istanbul-lib-instrument": "6.0.3"
+  },
+  "private": true,
+  "scripts": {
+    "test": "python scripts/browser_interactions.py"
+  }
+}
