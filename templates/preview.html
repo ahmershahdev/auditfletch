@@ -1,0 +1,23 @@
+<section class="preview wrap" aria-labelledby="preview-heading">
+  <div>
+    <span class="eyebrow">Workspace preview</span>
+    <h2 id="preview-heading">Spot the gaps before an audit.</h2>
+    <p>Find controls that lack accepted evidence, overdue tasks, and risks with high exposure. Open a report to see which records need a closer look.</p>
+    <a class="card-link" href="{% url 'public_page' 'reporting' %}">Explore reporting ↗</a>
+  </div>
+  <div class="sample">
+    <div class="sample-title"><h3>Completeness checks</h3><small>Sample data</small></div>
+    <div class="sample-filters" role="group" aria-label="Filter sample records" hidden>
+      <button type="button" aria-pressed="true" data-check="all">All</button>
+      <button type="button" aria-pressed="false" data-check="controls">Controls</button>
+      <button type="button" aria-pressed="false" data-check="actions">Actions</button>
+      <button type="button" aria-pressed="false" data-check="risks">Risks</button>
+    </div>
+    <ul aria-live="polite">
+      <li data-kind="controls"><div>Quarterly access review<small>IT operations</small></div><span class="status review">Missing evidence</span></li>
+      <li data-kind="actions"><div>Remove inactive accounts<small>Identity team</small></div><span class="status rejected">Overdue</span></li>
+      <li data-kind="risks"><div>Shared administrator logins<small>Security</small></div><span class="status rejected">High exposure</span></li>
+      <li data-kind="controls"><div>Backup restoration test<small>Infrastructure</small></div><span class="status review">Missing evidence</span></li>
+    </ul>
+  </div>
+</section>

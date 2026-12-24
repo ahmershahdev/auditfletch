@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+{% include "public_header.html" %}
+<main id="main" class="public-main">
+  <section class="summit" aria-labelledby="summit-heading">
+    <div class="terrain">
+      <img src="{% static 'brand/summit-1983.webp' %}"
+           srcset="{% static 'brand/summit-960.webp' %} 960w, {% static 'brand/summit-1983.webp' %} 1983w"
+           sizes="(max-width: 760px) 155vw, 100vw" width="1983" height="793" alt="" fetchpriority="high">
+      <div class="trail">
+        <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M487 403 Q510 381 550 363 T604 329 Q613 314 581 312 T560 290 Q578 268 656 248 T703 211 Q685 194 714 163 T765 57"/>
+        </svg>
+        <a class="checkpoint controls" href="{% url 'public_page' 'controls' %}">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg>Controls</span>
+        </a>
+        <a class="checkpoint evidence" href="{% url 'public_page' 'evidence' %}">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H5v18h14V9l-6-6v6h6M9 14h6m-6 3h4"/></svg>Evidence</span>
+        </a>
+        <a class="checkpoint review" href="{% url 'public_page' 'audits' %}">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4q4-3 8 0t8 0v11q-4 3-8 0t-8 0"/></svg>Audit review</span>
+        </a>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="summit-copy">
+        <div class="kicker">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg>
+          Governance, risk &amp; compliance
+        </div>
+        <h1 id="summit-heading">Make every<br>control <em>count.</em></h1>
+        <p>Manage risks, collect evidence and track audit decisions in one workspace. See who owns each control and what still needs review.</p>
+        <div class="summit-actions">
+          {% include "start.html" %}
+        </div>
+      </div>
+    </div>
+  </section>
+  <nav class="directory wrap" aria-label="Explore products">
+    <a href="{% url 'public_page' 'controls' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg>Controls & policies</a>
+    <a href="{% url 'public_page' 'risks' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 12 3l10 17ZM12 10v4m0 3v.2"/></svg>Risk management</a>
+    <a href="{% url 'public_page' 'evidence' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 3h9v12H3ZM3 11h18"/></svg>Evidence</a>
+    <a href="{% url 'public_page' 'audits' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v18h14V4h-4M9 2h6v5H9ZM8 14l3 3 5-6"/></svg>Audits</a>
+    <a href="{% url 'public_page' 'reporting' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h19M8 16v-5m5 5V4m5 12V8"/></svg>Reporting</a>
+  </nav>
+  <section class="walkthrough wrap" id="workflow" aria-labelledby="workflow-heading">
+    <div class="review-intro">
+      <span class="eyebrow">How it works</span>
+      <h2 id="workflow-heading">Follow a control<br>to <em>sign-off.</em></h2>
+      <p>Walk through a quarterly access review, from assigning an owner to removing a former employee’s access.</p>
+      <a class="card-link" href="{% url 'guide' %}">Read the workspace guide ↗</a>
+    </div>
+    <div class="review-tour">
+      <div class="review-stages" aria-label="Access review steps">
+        <a href="#assign"><span>01</span>Assign</a>
+        <a href="#collect"><span>02</span>Collect</a>
+        <a href="#decide"><span>03</span>Decide</a>
+        <a href="#verify"><span>04</span>Verify</a>
+      </div>
+      <div class="review-desk">
+        <article id="assign">
+          <div class="review-scene">
+            <div class="review-document">
+              <div class="paper-heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg>
+                <span>Control · AC-04</span>
+              </div>
+              <strong>Quarterly access review</strong>
+              <dl>
+                <div><dt>Owner</dt><dd>IT lead</dd></div>
+                <div><dt>Due date</dt><dd>31 March</dd></div>
+                <div><dt>Status</dt><dd class="stage-state">Assigned</dd></div>
+              </dl>
+            </div>
+          </div>
+          <h3>Assign the control</h3>
+          <p>The IT lead sets a deadline and defines the rule. Each administrator must have a current business reason for access.</p>
+        </article>
+        <article id="collect">
+          <div class="review-scene">
+            <div class="review-document">
+              <div class="paper-heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7ZM14 2v6h5M9 13h6m-6 4h4"/></svg>
+                <span>Evidence · AC-04</span>
+              </div>
+              <strong>Admin accounts.csv</strong>
+              <dl>
+                <div><dt>Accounts</dt><dd>24</dd></div>
+                <div><dt>File digest</dt><dd>Recorded</dd></div>
+                <div><dt>Status</dt><dd class="stage-state">In review</dd></div>
+              </dl>
+            </div>
+          </div>
+          <h3>Collect the evidence</h3>
+          <p>IT uploads a list of privileged accounts. The workspace links it to the control and records a file digest for later verification.</p>
+        </article>
+        <article id="decide">
+          <div class="review-scene">
+            <div class="review-document">
+              <div class="paper-heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20ZM12 10v4m0 3v.2"/></svg>
+                <span>Finding · AC-04</span>
+              </div>
+              <strong>Former employee access</strong>
+              <dl>
+                <div><dt>Listed</dt><dd>24 accounts</dd></div>
+                <div><dt>Authorized</dt><dd>23 accounts</dd></div>
+                <div><dt>Status</dt><dd class="stage-state">Fix required</dd></div>
+              </dl>
+            </div>
+          </div>
+          <h3>Record a decision</h3>
+          <p>The reviewer finds a former employee on the list, rejects the evidence and assigns IT the task of removing access.</p>
+        </article>
+        <article id="verify">
+          <div class="review-scene">
+            <div class="review-document">
+              <div class="paper-heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+                <span>Follow-up · AC-04</span>
+              </div>
+              <strong>Access removal verified</strong>
+              <dl>
+                <div><dt>Listed</dt><dd>23 accounts</dd></div>
+                <div><dt>Exceptions</dt><dd>None</dd></div>
+                <div><dt>Status</dt><dd class="stage-state">Closed</dd></div>
+              </dl>
+            </div>
+          </div>
+          <h3>Verify the fix</h3>
+          <p>IT uploads a fresh export. The reviewer confirms that only the 23 approved accounts remain and closes the corrective action.</p>
+        </article>
+      </div>
+      <div class="review-controls" hidden>
+        <span role="status" aria-atomic="true"></span>
+        <button type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
+        <button type="button" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="assurance">
+    <div class="wrap">
+      <span class="eyebrow">Trust center</span>
+      <h2>What backs each decision?</h2>
+      <div class="safeguards">
+        <article><h3>Role-based access</h3><p>Give contributors, owners, and reviewers the permissions they need within their organization.</p></article>
+        <article><h3>File verification</h3><p>Compare an uploaded file with its recorded SHA-256 digest to check whether its contents have changed.</p></article>
+        <article><h3>Activity history</h3><p>Trace record changes back to an actor and a time with signed activity entries.</p></article>
+      </div>
+      <a class="card-link" href="{% url 'public_page' 'security' %}">Explore security controls ↗</a>
+    </div>
+  </section>
+  {% include "preview.html" %}
+</main>
+{% include "public_footer.html" %}
+{% endblock %}

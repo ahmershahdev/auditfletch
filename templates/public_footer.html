@@ -1,0 +1,36 @@
+<section class="closing" aria-labelledby="closing-heading">
+  <div class="wrap">
+    <h2 id="closing-heading">Ready for your<br>next <em>audit?</em></h2>
+    {% include "start.html" %}
+  </div>
+</section>
+<footer class="public-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      {% include "brand.html" %}
+      <p>One workspace for controls, evidence and audit decisions.</p>
+    </div>
+    <div><h3>Product</h3><a href="{% url 'public_page' 'platform' %}">Platform</a><a href="{% url 'public_page' 'controls' %}">Controls &amp; policies</a><a href="{% url 'public_page' 'risks' %}">Risk management</a><a href="{% url 'public_page' 'evidence' %}">Evidence</a><a href="{% url 'public_page' 'audits' %}">Audits &amp; remediation</a><a href="{% url 'public_page' 'reporting' %}">Reporting</a></div>
+    <div><h3>Resources</h3><a href="{% url 'guide' %}">Workspace guide</a><a href="{% url 'public_page' 'faq' %}">FAQ</a><a href="{% url 'public_page' 'security' %}">Trust center</a><a href="{% url 'public_page' 'about' %}">About</a></div>
+    <div><h3>Legal</h3><a href="{% url 'public_page' 'terms' %}">Terms of service</a><a href="{% url 'public_page' 'privacy' %}">Privacy policy</a></div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© {% now "Y" %} Auditfletch</span>
+    <a href="{% url 'public_page' 'security' %}">Report a security concern ↗</a>
+  </div>
+</footer>
+<a class="return-top" href="#top" aria-label="Back to top" hidden>
+  <span class="running-lane" aria-hidden="true">
+    <span class="runner">
+      <svg viewBox="0 0 32 32">
+        <circle cx="21.7" cy="4.7" r="3"/>
+        <path class="far-arm" d="m17 11 5 6 6-4"/>
+        <path class="far-leg" d="m13 19 7 2-1 8"/>
+        <path class="torso" d="m13 19 5-9"/>
+        <path class="near-arm" d="m18 10-7-1-5 6"/>
+        <path class="near-leg" d="m13 19-4 6-7-1"/>
+      </svg>
+    </span>
+  </span>
+  <svg class="up-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+</a>
