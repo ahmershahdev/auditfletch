@@ -1,0 +1,910 @@
+{
+  "scope": "Local synthetic records. Runtime Python and inspection service, excluding migrations and tests.",
+  "suites": [
+    {
+      "database": "SQLite",
+      "passed": 74,
+      "subtests": 21,
+      "elapsedSeconds": 205.63
+    },
+    {
+      "database": "PostgreSQL",
+      "passed": 74,
+      "subtests": 21,
+      "elapsedSeconds": 722.76
+    }
+  ],
+  "branches": {
+    "auditfletch/__init__.py": {
+      "num_statements": 0,
+      "covered_lines": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "auditfletch/jobs.py": {
+      "num_statements": 23,
+      "covered_lines": 23,
+      "missing_lines": 0,
+      "num_branches": 4,
+      "covered_branches": 4,
+      "missing_branches": 0
+    },
+    "auditfletch/settings.py": {
+      "num_statements": 103,
+      "covered_lines": 103,
+      "missing_lines": 0,
+      "num_branches": 24,
+      "covered_branches": 24,
+      "missing_branches": 0
+    },
+    "auditfletch/urls.py": {
+      "num_statements": 8,
+      "covered_lines": 8,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "auditfletch/wsgi.py": {
+      "num_statements": 4,
+      "covered_lines": 4,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/__init__.py": {
+      "num_statements": 0,
+      "covered_lines": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/antibot.py": {
+      "num_statements": 30,
+      "covered_lines": 30,
+      "missing_lines": 0,
+      "num_branches": 12,
+      "covered_branches": 12,
+      "missing_branches": 0
+    },
+    "governance/api.py": {
+      "num_statements": 41,
+      "covered_lines": 41,
+      "missing_lines": 0,
+      "num_branches": 12,
+      "covered_branches": 12,
+      "missing_branches": 0
+    },
+    "governance/apps.py": {
+      "num_statements": 6,
+      "covered_lines": 6,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/context.py": {
+      "num_statements": 3,
+      "covered_lines": 3,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/forms.py": {
+      "num_statements": 182,
+      "covered_lines": 182,
+      "missing_lines": 0,
+      "num_branches": 78,
+      "covered_branches": 78,
+      "missing_branches": 0
+    },
+    "governance/identity.py": {
+      "num_statements": 253,
+      "covered_lines": 253,
+      "missing_lines": 0,
+      "num_branches": 92,
+      "covered_branches": 92,
+      "missing_branches": 0
+    },
+    "governance/inspection.py": {
+      "num_statements": 56,
+      "covered_lines": 56,
+      "missing_lines": 0,
+      "num_branches": 14,
+      "covered_branches": 14,
+      "missing_branches": 0
+    },
+    "governance/mail.py": {
+      "num_statements": 31,
+      "covered_lines": 31,
+      "missing_lines": 0,
+      "num_branches": 18,
+      "covered_branches": 18,
+      "missing_branches": 0
+    },
+    "governance/management/__init__.py": {
+      "num_statements": 0,
+      "covered_lines": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/management/commands/__init__.py": {
+      "num_statements": 0,
+      "covered_lines": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/management/commands/maintain_workspace.py": {
+      "num_statements": 8,
+      "covered_lines": 8,
+      "missing_lines": 0,
+      "num_branches": 2,
+      "covered_branches": 2,
+      "missing_branches": 0
+    },
+    "governance/management/commands/sandbox_report.py": {
+      "num_statements": 76,
+      "covered_lines": 76,
+      "missing_lines": 0,
+      "num_branches": 18,
+      "covered_branches": 18,
+      "missing_branches": 0
+    },
+    "governance/management/commands/seed_demo.py": {
+      "num_statements": 58,
+      "covered_lines": 58,
+      "missing_lines": 0,
+      "num_branches": 6,
+      "covered_branches": 6,
+      "missing_branches": 0
+    },
+    "governance/middleware.py": {
+      "num_statements": 75,
+      "covered_lines": 75,
+      "missing_lines": 0,
+      "num_branches": 22,
+      "covered_branches": 22,
+      "missing_branches": 0
+    },
+    "governance/models.py": {
+      "num_statements": 165,
+      "covered_lines": 165,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/operations.py": {
+      "num_statements": 72,
+      "covered_lines": 72,
+      "missing_lines": 0,
+      "num_branches": 40,
+      "covered_branches": 40,
+      "missing_branches": 0
+    },
+    "governance/public.py": {
+      "num_statements": 21,
+      "covered_lines": 21,
+      "missing_lines": 0,
+      "num_branches": 4,
+      "covered_branches": 4,
+      "missing_branches": 0
+    },
+    "governance/rules.py": {
+      "num_statements": 26,
+      "covered_lines": 26,
+      "missing_lines": 0,
+      "num_branches": 8,
+      "covered_branches": 8,
+      "missing_branches": 0
+    },
+    "governance/signals.py": {
+      "num_statements": 8,
+      "covered_lines": 8,
+      "missing_lines": 0,
+      "num_branches": 2,
+      "covered_branches": 2,
+      "missing_branches": 0
+    },
+    "governance/templatetags/__init__.py": {
+      "num_statements": 0,
+      "covered_lines": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/templatetags/workflow_display.py": {
+      "num_statements": 5,
+      "covered_lines": 5,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "governance/views.py": {
+      "num_statements": 526,
+      "covered_lines": 526,
+      "missing_lines": 0,
+      "num_branches": 192,
+      "covered_branches": 192,
+      "missing_branches": 0
+    },
+    "governance/workflows.py": {
+      "num_statements": 53,
+      "covered_lines": 53,
+      "missing_lines": 0,
+      "num_branches": 14,
+      "covered_branches": 14,
+      "missing_branches": 0
+    },
+    "processor/__init__.py": {
+      "num_statements": 0,
+      "covered_lines": 0,
+      "missing_lines": 0,
+      "num_branches": 0,
+      "covered_branches": 0,
+      "missing_branches": 0
+    },
+    "processor/server.py": {
+      "num_statements": 86,
+      "covered_lines": 86,
+      "missing_lines": 0,
+      "num_branches": 40,
+      "covered_branches": 40,
+      "missing_branches": 0
+    }
+  },
+  "coverage": {
+    "num_statements": 1919,
+    "covered_lines": 1919,
+    "missing_lines": 0,
+    "num_branches": 602,
+    "covered_branches": 602,
+    "missing_branches": 0
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "result": "pass"
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "result": "pass"
+    },
+    {
+      "engine": "firefox",
+      "width": 1440,
+      "result": "pass"
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "result": "pass"
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "result": "pass"
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "result": "pass"
+    }
+  ],
+  "accessibility": [
+    {
+      "page": "/workspace/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": []
+    },
+    {
+      "page": "/workspace/settings/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 2,
+      "violations": []
+    },
+    {
+      "page": "/workspace/team/",
+      "width": 390,
+      "passes": 21,
+      "incomplete": 1,
+      "violations": []
+    },
+    {
+      "page": "/workspace/reports/",
+      "width": 390,
+      "passes": 23,
+      "incomplete": 1,
+      "violations": []
+    },
+    {
+      "page": "/workspace/controls/new/",
+      "width": 390,
+      "passes": 21,
+      "incomplete": 2,
+      "violations": []
+    },
+    {
+      "page": "/workspace/audits/new/",
+      "width": 390,
+      "passes": 21,
+      "incomplete": 2,
+      "violations": []
+    },
+    {
+      "page": "/workspace/exceptions/new/",
+      "width": 390,
+      "passes": 21,
+      "incomplete": 1,
+      "violations": []
+    },
+    {
+      "page": "/workspace/",
+      "width": 1440,
+      "passes": 22,
+      "incomplete": 1,
+      "violations": []
+    },
+    {
+      "page": "/workspace/settings/",
+      "width": 1440,
+      "passes": 22,
+      "incomplete": 2,
+      "violations": []
+    },
+    {
+      "page": "/workspace/team/",
+      "width": 1440,
+      "passes": 23,
+      "incomplete": 1,
+      "violations": []
+    },
+    {
+      "page": "/workspace/reports/",
+      "width": 1440,
+      "passes": 25,
+      "incomplete": 1,
+      "violations": []
+    },
+    {
+      "page": "/workspace/controls/new/",
+      "width": 1440,
+      "passes": 23,
+      "incomplete": 2,
+      "violations": []
+    },
+    {
+      "page": "/workspace/audits/new/",
+      "width": 1440,
+      "passes": 23,
+      "incomplete": 2,
+      "violations": []
+    },
+    {
+      "page": "/workspace/exceptions/new/",
+      "width": 1440,
+      "passes": 23,
+      "incomplete": 1,
+      "violations": []
+    }
+  ],
+  "k6": [
+    {
+      "profile": "smoke",
+      "requests": 10,
+      "failed": 0,
+      "p95": "2.25s",
+      "p99": "3.2s",
+      "checksFailed": 0
+    },
+    {
+      "profile": "baseline",
+      "requests": 166,
+      "failed": 0,
+      "p95": "3.21s",
+      "p99": "4.67s",
+      "checksFailed": 0
+    },
+    {
+      "profile": "stress",
+      "requests": 1152,
+      "failed": 652,
+      "p95": "495.73ms",
+      "p99": "2.3s",
+      "checksFailed": 797
+    },
+    {
+      "profile": "spike",
+      "requests": 270,
+      "failed": 45,
+      "p95": "6.35s",
+      "p99": "7.21s",
+      "checksFailed": 135
+    },
+    {
+      "profile": "soak",
+      "requests": 844,
+      "failed": 93,
+      "p95": "268.6ms",
+      "p99": "419.6ms",
+      "checksFailed": 369
+    },
+    {
+      "profile": "pacedBaseline",
+      "requests": 90,
+      "failed": 0,
+      "p95": "3.15s",
+      "p99": "3.71s",
+      "checksFailed": 0
+    },
+    {
+      "profile": "pacedSoak",
+      "requests": 248,
+      "failed": 0,
+      "p95": "331.63ms",
+      "p99": "2.72s",
+      "checksFailed": 0
+    },
+    {
+      "profile": "sessionStress",
+      "requests": 1022,
+      "failed": 0,
+      "p95": "297.77ms",
+      "p99": "2.05s",
+      "checksFailed": 0
+    },
+    {
+      "profile": "sessionSpike",
+      "requests": 246,
+      "failed": 0,
+      "p95": "1.56s",
+      "p99": "2.47s",
+      "checksFailed": 0
+    }
+  ],
+  "restore": {
+    "records": 114,
+    "events": 206,
+    "digests": 52
+  },
+  "inspection": {
+    "n": 50,
+    "clean": 49,
+    "invalid": 1,
+    "seconds": 18.83,
+    "confidence": 90,
+    "workerRecovery": [
+      "retry",
+      "clean"
+    ]
+  },
+  "redesign": {
+    "metadataPages": 13,
+    "chromiumWidths": [
+      320,
+      390,
+      820,
+      1440
+    ],
+    "keyboardReturn": true,
+    "accessibility": [
+      {
+        "page": "/workspace/",
+        "width": 390,
+        "passes": 20,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/",
+        "width": 390,
+        "passes": 26,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/controls/",
+        "width": 390,
+        "passes": 20,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/guide/",
+        "width": 390,
+        "passes": 20,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/account/login/",
+        "width": 390,
+        "passes": 20,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/workspace/",
+        "width": 1440,
+        "passes": 22,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/",
+        "width": 1440,
+        "passes": 26,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/controls/",
+        "width": 1440,
+        "passes": 20,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/guide/",
+        "width": 1440,
+        "passes": 20,
+        "incomplete": 1,
+        "violations": []
+      },
+      {
+        "page": "/account/login/",
+        "width": 1440,
+        "passes": 22,
+        "incomplete": 1,
+        "violations": []
+      }
+    ],
+    "publicPageLinkPairs": 281,
+    "privateLinksNoindex": 2,
+    "waypointAndTop": [
+      {
+        "engine": "chromium",
+        "width": 390,
+        "passed": true
+      },
+      {
+        "engine": "chromium",
+        "width": 1440,
+        "passed": true
+      },
+      {
+        "engine": "firefox",
+        "width": 390,
+        "passed": true
+      },
+      {
+        "engine": "firefox",
+        "width": 1440,
+        "passed": true
+      },
+      {
+        "engine": "webkit",
+        "width": 390,
+        "passed": true
+      },
+      {
+        "engine": "webkit",
+        "width": 1440,
+        "passed": true
+      }
+    ],
+    "interactiveReview": {
+      "chromium": [
+        320,
+        390,
+        1440
+      ],
+      "firefox": [
+        390,
+        1440
+      ],
+      "webkit": [
+        390,
+        1440
+      ],
+      "chromiumReducedMotion": [
+        320,
+        390,
+        1440
+      ]
+    }
+  },
+  "browserScript": {
+    "file": "static/js/app.js",
+    "statements": 319,
+    "functions": 52,
+    "branches": 141,
+    "missed": 0
+  },
+  "publicAccessibility": [
+    {
+      "path": "/",
+      "width": 390,
+      "passes": 29,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/guide/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/platform/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/controls/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/risks/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/evidence/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/audits/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/reporting/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/security/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/about/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/faq/",
+      "width": 390,
+      "passes": 21,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/terms/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/privacy/",
+      "width": 390,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "passes": 30,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/guide/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/platform/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/controls/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/risks/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/evidence/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/audits/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/reporting/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/security/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/about/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/faq/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/terms/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    },
+    {
+      "path": "/privacy/",
+      "width": 1440,
+      "passes": 20,
+      "incomplete": 1,
+      "violations": [],
+      "duplicateIds": false,
+      "overflow": false
+    }
+  ],
+  "reviewRoles": [
+    "auditor",
+    "owner",
+    "reviewer",
+    "contributor",
+    "policy",
+    "observer"
+  ],
+  "sessionSoak": {
+    "authenticated": 25,
+    "holdSeconds": 600,
+    "httpRequests": 2898,
+    "failedRequests": 0,
+    "checks": 2873,
+    "medianMs": 199.73,
+    "p95Ms": 1880,
+    "p99Ms": 4250,
+    "maxMs": 15460
+  },
+  "inspection500": {
+    "documents": 500,
+    "clean": 499,
+    "invalid": 1,
+    "seconds": 323.09,
+    "peakProducerBytes": 8567249,
+    "ocrConfidence": 90
+  },
+  "sandbox": {
+    "delivered": true,
+    "verified": true,
+    "events": 49,
+    "engine": 1,
+    "thresholdRevision": 0
+  }
+}
