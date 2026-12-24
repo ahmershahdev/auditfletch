@@ -142,15 +142,19 @@ TRUSTED_PROXY_IPS = {value.strip() for value in os.getenv("TRUSTED_PROXY_IPS", "
 EMAIL_BACKEND = "governance.mail.ResendBackend" if RESEND_API_KEY else "django.core.mail.backends.filebased.EmailBackend"
 if not DEBUG and not RESEND_API_KEY:
     raise ImproperlyConfigured("RESEND_API_KEY is required for production email delivery.")
-RECAPTCHA_MODE = os.getenv("RECAPTCHA_MODE", "off").lower()
-RECAPTCHA_SITE_KEY = os.getenv("RECAPTCHA_SITE_KEY", "")
-RECAPTCHA_SECRET_KEY = os.getenv("RECAPTCHA_SECRET_KEY", "")
+RECAPTCHA_MODE = os.getenv("RECAPTCHA_MODE", "off").strip().lower()
+RECAPTCHA_SITE_KEY = os.getenv("RECAPTCHA_SITE_KEY", "").strip()
+RECAPTCHA_SECRET_KEY = os.getenv("RECAPTCHA_SECRET_KEY", "").strip()
+RECAPTCHA_V2_SITE_KEY = os.getenv("RECAPTCHA_V2_SITE_KEY", "").strip()
+RECAPTCHA_V2_SECRET_KEY = os.getenv("RECAPTCHA_V2_SECRET_KEY", "").strip()
 RECAPTCHA_MIN_SCORE = float(os.getenv("RECAPTCHA_MIN_SCORE", "0.5"))
 RECAPTCHA_HOSTS = {host.strip().lower() for host in os.getenv("RECAPTCHA_HOSTS", urlsplit(SITE_URL).hostname or "").split(",") if host.strip()}
-if RECAPTCHA_MODE not in {"off", "v2", "v3"} or not 0 <= RECAPTCHA_MIN_SCORE <= 1:
+if RECAPTCHA_MODE not in {"off", "v2", "v3", "adaptive"} or not 0 <= RECAPTCHA_MIN_SCORE <= 1:
     raise ImproperlyConfigured("Invalid reCAPTCHA mode or score.")
 if RECAPTCHA_MODE != "off" and not (RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY):
     raise ImproperlyConfigured("Configured reCAPTCHA requires both keys.")
+if RECAPTCHA_MODE == "adaptive" and not (RECAPTCHA_V2_SITE_KEY and RECAPTCHA_V2_SECRET_KEY):
+    raise ImproperlyConfigured("Adaptive reCAPTCHA requires a second pair of v2 keys.")
 if os.getenv("TRUST_HTTPS_PROXY") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 

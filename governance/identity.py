@@ -108,7 +108,7 @@ def activate(request, token=None):
     email = request.session.get("verification_email", "")
     error = request.session.pop("delivery_error", None)
     if error:
-        return render(request, "registration/resend_activation.html", {**captcha_context("resend"), "email": email, "error": error}, status=503)
+        return render(request, "registration/resend_activation.html", {**captcha_context("resend", request), "email": email, "error": error}, status=503)
     if request.method == "POST":
         if not human_check(request, "verify_email"):
             error = "Please complete the security check and try again."
@@ -129,7 +129,7 @@ def activate(request, token=None):
                     messages.success(request, "Email verified. Sign in to your workspace.")
                     return redirect("login")
             error = "Please enter a valid, unused code. Request a new code if it has expired."
-    return render(request, "registration/activate.html", {**captcha_context("verify_email"), "email": email, "error": error}, status=400 if error else 200)
+    return render(request, "registration/activate.html", {**captcha_context("verify_email", request), "email": email, "error": error}, status=400 if error else 200)
 
 
 @require_http_methods(["GET", "POST"])
@@ -137,13 +137,13 @@ def resend_activation(request):
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()[:150]
         if not human_check(request, "resend"):
-            return render(request, "registration/resend_activation.html", {**captcha_context("resend"), "email": email, "error": "Please complete the security check."}, status=400)
+            return render(request, "registration/resend_activation.html", {**captcha_context("resend", request), "email": email, "error": "Please complete the security check."}, status=400)
         user = User.objects.filter(username=email, is_active=False, emailactivation__isnull=False).first()
         if user:
             send_activation(user)
         request.session["verification_email"] = email
         return redirect("activate")
-    return render(request, "registration/resend_activation.html", {**captcha_context("resend"), "email": request.session.get("verification_email", "")})
+    return render(request, "registration/resend_activation.html", {**captcha_context("resend", request), "email": request.session.get("verification_email", "")})
 
 
 @require_http_methods(["GET", "POST"])
@@ -151,13 +151,13 @@ def password_reset(request):
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()[:150]
         if not human_check(request, "password_reset"):
-            return render(request, "registration/password_reset_form.html", {**captcha_context("password_reset"), "email": email, "error": "Please complete the security check."}, status=400)
+            return render(request, "registration/password_reset_form.html", {**captcha_context("password_reset", request), "email": email, "error": "Please complete the security check."}, status=400)
         user = User.objects.filter(username=email, is_active=True).first()
         if user and user.has_usable_password():
             send_code(user, "reset")
         request.session["recovery_email"] = email
         return redirect("password_reset_confirm")
-    return render(request, "registration/password_reset_form.html", captcha_context("password_reset"))
+    return render(request, "registration/password_reset_form.html", captcha_context("password_reset", request))
 
 
 @require_http_methods(["GET", "POST"])
@@ -186,7 +186,7 @@ def password_reset_confirm(request, uidb64=None, token=None):
                         return redirect("password_reset_complete")
                 else:
                     error = "Please enter a valid, unused code. Request a new code if it has expired."
-    return render(request, "registration/password_reset_confirm.html", {**captcha_context("verify_reset"), "email": email, "error": error, "form": form}, status=400 if error or form and form.errors else 200)
+    return render(request, "registration/password_reset_confirm.html", {**captcha_context("verify_reset", request), "email": email, "error": error, "form": form}, status=400 if error or form and form.errors else 200)
 
 
 def cipher():
@@ -256,8 +256,8 @@ def challenge(request):
             if url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
                 return redirect(target)
             return redirect("dashboard")
-        return render(request, "registration/challenge.html", {**captcha_context("mfa"), "error": "Invalid or used code. Try another code."}, status=400)
-    return render(request, "registration/challenge.html", captcha_context("mfa"))
+        return render(request, "registration/challenge.html", {**captcha_context("mfa", request), "error": "Invalid or used code. Try another code."}, status=400)
+    return render(request, "registration/challenge.html", captcha_context("mfa", request))
 
 
 @login_required
