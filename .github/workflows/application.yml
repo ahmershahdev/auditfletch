@@ -1,0 +1,61 @@
+name: Application checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DJANGO_DEBUG: "1"
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_DB: auditfletch
+      POSTGRES_USER: auditfletch
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Generate a database key for this run
+        run: |
+          set -euo pipefail
+          db_key=$(openssl rand -hex 32)
+          echo "::add-mask::$db_key"
+          printf '%s=%s\n' POSTGRES_PASSWORD "$db_key" >> "$GITHUB_ENV"
+      - name: Wait for PostgreSQL on loopback
+        run: |
+          docker run -d --name test-db -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_DB -e POSTGRES_USER -e POSTGRES_PASSWORD \
+            --health-cmd "pg_isready -U $POSTGRES_USER" --health-interval 3s \
+            --health-timeout 3s --health-retries 10 postgres:17-alpine
+          timeout 50 bash -c 'until docker exec test-db pg_isready -h 127.0.0.1 -U "$POSTGRES_USER"; do sleep 2; done'
+      - name: Install pinned Python wheels
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r requirements-ci.txt
+          python -m pip install --only-binary=:all: --require-hashes --dry-run --no-index -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.19.0"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit
+      - run: python scripts/browser_interactions.py
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py collectstatic --noinput
+      - run: python -m pytest -q scripts/browser_review.py
+      - run: python -m ruff check governance auditfletch processor scripts
+      - run: python -m pip check
+      - run: coverage run --branch --source=governance,auditfletch,processor -m pytest -q
+      - run: coverage report --omit="*/migrations/*,*/tests.py,*/test_*.py" --show-missing --precision=2 --fail-under=100
+      - run: coverage json --omit="*/migrations/*,*/tests.py,*/test_*.py" -o runtime/coverage.json
+      - run: python scripts/check_branches.py

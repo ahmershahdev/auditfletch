@@ -1,0 +1,327 @@
+"""Run the console script in isolated Chromium documents, without submitting account data."""
+
+import subprocess
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "static/js/app.js"
+SOURCE = subprocess.check_output(
+    ["node", "-e", """
+        const {createInstrumenter} = require('istanbul-lib-instrument');
+        const file = 'static/js/app.js';
+        const source = require('node:fs').readFileSync(file, 'utf8');
+        process.stdout.write(createInstrumenter().instrumentSync(source, file));
+    """],
+    cwd=SCRIPT.parents[2], text=True, encoding="utf-8",
+)
+
+
+def check_forms(page):
+    page.set_content("""
+        <div id="connection" hidden></div>
+        <form method="post" target="output" action="about:blank">
+          <input type="password" name="password1">
+          <input type="password" name="password2">
+          <div data-captcha-mode="v3" data-captcha-action="signup">
+            <input type="hidden" name="g-recaptcha-response">
+            <span class="captcha-error"></span>
+          </div>
+          <button type="submit">Register</button>
+        </form>
+        <iframe name="output"></iframe>
+        <form method="get" target="output" action="about:blank"></form>
+    """)
+    page.add_script_tag(content=SOURCE)
+    password = page.locator("input[name=password1]")
+    for value, status in (("", "Enter a password"), ("short", "Too short"),
+                          ("sample text here!", "Fair"), ("Synthetic-Test-123", "Strong")):
+        password.fill(value)
+        assert page.locator(".strength-state").inner_text() == status
+    toggle = page.locator(".password-toggle").first
+    for field_type in ("text", "password"):
+        toggle.click()
+        assert password.get_attribute("type") == field_type
+
+    page.evaluate("""() => {
+        window.postCount = 0;
+        document.addEventListener("submit", event => {
+            if (event.target.method === "post" && !event.defaultPrevented) window.postCount++;
+        });
+        document.forms[1].requestSubmit();
+    }""")
+    form = page.locator("form").first
+    submit = form.locator("button[type=submit]")
+    submit.click()
+    assert page.locator(".captcha-error").inner_text()
+    assert submit.is_enabled() and form.get_attribute("aria-busy") is None
+
+    # Simulate only the provider callback lifecycle in an isolated document.
+    page.evaluate("""() => {
+        window.grecaptcha = {
+            ready: callback => callback(),
+            execute: () => new Promise((resolve, reject) => {
+                window.completeCheck = resolve;
+                window.failCheck = reject;
+            })
+        };
+        document.forms[0].requestSubmit();
+        document.forms[0].requestSubmit();
+    }""")
+    assert submit.is_disabled()
+    page.evaluate("window.failCheck()")
+    assert submit.is_enabled() and form.get_attribute("aria-busy") is None
+    submit.click()
+    page.evaluate("window.completeCheck('fixture')")
+    assert page.evaluate("window.postCount") == 1
+    assert form.get_attribute("aria-busy") == "true"
+    page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+    assert form.get_attribute("aria-busy") is None
+
+
+
+def check_connection(page):
+    page.set_content("""
+        <div id="connection" hidden></div>
+        <form method="post" action="about:blank" target="output"></form>
+        <iframe name="output"></iframe>
+    """)
+    page.add_script_tag(content=SOURCE)
+    page.context.set_offline(True)
+    page.locator("#connection").wait_for(state="visible")
+    page.evaluate("document.forms[0].requestSubmit()")
+    assert page.locator("form").get_attribute("aria-busy") is None
+    page.context.set_offline(False)
+    page.wait_for_function("document.querySelector('#connection').textContent.includes('online')")
+    assert page.evaluate("""() => {
+        const target = document.forms[0];
+        target.requestSubmit();
+        const duplicate = new SubmitEvent('submit', {bubbles: true, cancelable: true});
+        return !target.dispatchEvent(duplicate);
+    }""")
+
+
+def check_navigation(page):
+    page.set_content("""
+        <button class="menu-button">Menu</button>
+        <aside class="sidebar"><a href="#local">Workspace</a></aside>
+        <button data-theme-toggle><span></span></button>
+        <button class="public-menu-button">Navigation</button>
+        <nav class="public-nav">
+          <details class="nav-dropdown"><summary>Product</summary><a href="#local">View</a></details>
+          <details class="nav-dropdown"><summary>Help</summary></details>
+        </nav>
+        <a href="#top" style="position:fixed;bottom:12px;right:12px" hidden class="return-top">Top</a>
+
+        <div class="sample">
+          <div class="sample-filters" hidden><button data-check="one">One</button><button data-check="all">All</button></div>
+          <div data-kind="one">Example</div><div data-kind="two">Another</div>
+        </div>
+    """)
+    page.add_script_tag(content=SOURCE)
+    for theme in ("light", "dark", "system"):
+        page.locator("[data-theme-toggle]").click()
+        assert page.locator("html").get_attribute("data-theme") == theme
+    menu = page.locator(".menu-button")
+    menu.click()
+    assert page.locator(".sidebar a").evaluate("link => link === document.activeElement")
+    page.keyboard.press("Escape")
+    assert menu.get_attribute("aria-expanded") == "false"
+    menu.click()
+    menu.click()
+    page.keyboard.press("Tab")
+    public = page.locator(".public-menu-button")
+    public.click()
+    page.locator("summary").first.click()
+    page.locator("summary").first.click()
+    page.locator("summary").first.click()
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
+    assert public.get_attribute("aria-expanded") == "false"
+    public.click()
+    public.click()
+    public.click()
+    page.locator("summary").first.click()
+    page.locator("summary").last.focus()
+    page.locator("body").evaluate("node => node.click()")
+    assert public.evaluate("node => node === document.activeElement")
+    page.locator("[data-check=one]").click()
+    assert page.locator("[data-kind=two]").is_hidden()
+    page.locator("[data-check=all]").click()
+    assert page.locator("[data-kind=two]").is_visible()
+    page.evaluate("""() => {
+        document.documentElement.id = 'top';
+        document.body.style.height = '1800px';
+        window.scrollTo(0, 0);
+    }""")
+    top = page.locator(".return-top")
+    assert top.is_hidden()
+    page.evaluate("window.scrollTo(0, 800)")
+    top.wait_for(state="visible")
+    page.evaluate("""() => {
+        const tracker = document.querySelector('.return-top');
+        tracker.addEventListener("click", event => event.preventDefault(), {once: true});
+        tracker.click();
+    }""")
+    page.wait_for_selector(".return-top.climbing")
+    page.wait_for_selector(".return-top:not(.climbing)")
+    assert top.is_visible()
+    page.evaluate("""() => {
+        const link = document.querySelector('.return-top');
+        link.addEventListener('click', e => e.preventDefault(), {once: true});
+        link.click();
+        window.scrollTo(0, 650);
+    }""")
+    page.wait_for_function("scrollY === 650")
+    page.evaluate("document.querySelector('.return-top').click()")
+    top.wait_for(state="hidden")
+    page.wait_for_function("window.scrollY === 0")
+
+
+def check_preferences(page):
+    page.set_content("""
+        <button data-theme-toggle><span></span></button>
+        <form target="output" method="post" action="about:blank">
+          <div data-captcha-mode="v3">
+            <span class="captcha-error"></span>
+            <input type="hidden" name="g-recaptcha-response">
+          </div>
+        </form>
+        <iframe name="output"></iframe>
+        <a class="return-top" style="position:fixed;bottom:16px" hidden href="#top">Top</a>
+    """)
+    page.evaluate("""() => {
+        Object.defineProperty(window, 'localStorage', {value: {getItem: () => 'obsolete'}});
+        document.documentElement.id = 'top';
+        document.body.style.height = '2100px';
+    }""")
+    page.add_script_tag(content=SOURCE)
+    assert page.locator("html").get_attribute("data-theme") == "system"
+    page.evaluate("document.forms[0].requestSubmit()")
+    assert page.locator(".captcha-error").inner_text()
+    page.evaluate("""() => {
+        window.grecaptcha = {ready: cb => cb(), execute: () => Promise.resolve("fixture")};
+        document.forms[0].requestSubmit();
+    }""")
+    assert page.locator('input[type=hidden]').input_value() == "fixture"
+    page.evaluate("""() => {
+        const link = document.querySelector('.return-top');
+        link.addEventListener('click', event => event.preventDefault());
+        link.dispatchEvent(new MouseEvent("click", {ctrlKey: true, cancelable: true}));
+        link.click();
+    }""")
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("scrollTo(0, 850)")
+    page.locator(".return-top").wait_for(state="visible")
+    page.evaluate("document.querySelector('.return-top').click()")
+    assert not page.locator(".climbing").count()
+
+
+def check_workflow(page):
+    page.set_content("""
+        <div class="review-tour">
+          <div class="review-stages"><a href="#first">Assign</a><a href="#last">Verify</a></div>
+          <div class="review-desk">
+            <article id="first"><h3>Owner</h3></article>
+            <article id="last"><h3>Closed</h3></article>
+          </div>
+          <div class="review-controls" hidden>
+            <span role="status"></span><button>Previous</button><button>Next</button>
+          </div>
+        </div>
+    """)
+    page.add_script_tag(content=SOURCE)
+    first, last = page.get_by_role("tab").all()
+    assert first.get_attribute("aria-selected") == "true"
+    first.focus()
+    for key, expected in [("End", last), ("ArrowRight", first), ("ArrowLeft", last), ("Home", first)]:
+        page.keyboard.press(key)
+        assert expected.evaluate("element => element === document.activeElement")
+        assert expected.get_attribute("aria-selected") == "true"
+    page.keyboard.press("Tab")
+    first.focus()
+    page.keyboard.press("Space")
+    last.click()
+    assert page.get_by_role("tabpanel").inner_text() == "Closed"
+    page.get_by_text("Previous", exact=True).click()
+    assert page.get_by_role("tabpanel").inner_text() == "Owner"
+    page.get_by_text("Next", exact=True).click()
+    assert page.get_by_role("status").inner_text() == "Step 2 of 2"
+    desk = page.locator(".review-desk")
+    desk.hover()
+    assert page.locator(".review-tour").evaluate("t => t.style.getPropertyValue('--turn')")
+    page.mouse.move(1, 1)
+    assert not page.locator(".review-tour").evaluate("t => t.style.getPropertyValue('--turn')")
+    page.emulate_media(reduced_motion="reduce")
+    desk.hover()
+    assert not page.locator(".review-tour").evaluate("t => t.style.getPropertyValue('--turn')")
+
+
+def check_recovery(page):
+    page.clock.install()
+    page.context.set_offline(True)
+    page.set_content("""
+        <div id="connection" hidden></div>
+        <form method="post" target="output" action="about:blank"></form>
+        <iframe name="output"></iframe>
+        <button data-theme-toggle><span></span></button>
+        <div style="width: 280px"><div data-captcha-widget></div></div>
+        <div style="width: 340px"><div data-captcha-widget></div></div>
+        <form><div data-captcha-mode="v3"></div></form>
+    """)
+    page.evaluate("""() => {
+        Object.defineProperty(window, "localStorage", {value: {getItem: () => "dark"}});
+        window.sizes = [];
+        window.grecaptcha = {render: (widget, options) => window.sizes.push(options.size)};
+    }""")
+    page.add_script_tag(content=SOURCE)
+    assert page.locator("html").get_attribute("data-theme") == "dark"
+    assert page.locator("#connection").is_visible()
+    page.evaluate("""() => {
+        window.auditfletchCaptchaReady();
+    }""")
+    assert page.evaluate("window.sizes") == ["compact", "normal"]
+    page.context.set_offline(False)
+    page.wait_for_function("document.querySelector('#connection').textContent.includes('online')")
+    page.evaluate("document.forms[0].requestSubmit()")
+    assert page.locator("form").first.get_attribute("aria-busy") == "true"
+    page.clock.fast_forward(31000)
+    assert page.locator("#connection").is_hidden()
+    assert page.locator("form").first.get_attribute("aria-busy") is None
+
+
+def collect(page, counts):
+    coverage = page.evaluate("window.__coverage__['static/js/app.js']")
+    for metric in ("s", "f", "b"):
+        for key, value in coverage[metric].items():
+            hits = value if isinstance(value, list) else [value]
+            line = coverage[{"s": "statementMap", "f": "fnMap", "b": "branchMap"}[metric]][key]
+            start = (line.get("loc") or line)["start"]["line"]
+            for index, hit in enumerate(hits):
+                entry = (metric, start, key, index)
+                counts[entry] = counts.get(entry, 0) + hit
+
+
+if __name__ == "__main__":
+    totals = {}
+    with sync_playwright() as runner:
+        browser = runner.chromium.launch()
+        try:
+            for check in (check_forms, check_connection, check_navigation, check_workflow, check_recovery, check_preferences):
+                page = browser.new_page(viewport={"width": 390, "height": 850})
+                page.set_default_timeout(4500)
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                check(page)
+                collect(page, totals)
+                assert not errors, errors
+                page.close()
+                print(check.__name__, "passed")
+        finally:
+            browser.close()
+    for key in ("s", "f", "b"):
+        entries = [entry for entry in totals if entry[0] == key]
+        print(key, len(entries), "missing", [entry[1:] for entry in entries if not totals[entry]])
+    assert {entry[0] for entry in totals} == {"s", "f", "b"}
+    assert all(totals.values()), "Incomplete application script coverage"
