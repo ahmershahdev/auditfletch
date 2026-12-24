@@ -458,6 +458,15 @@ def check_choices(page):
     page.evaluate("window.dispatchEvent(new Event('resize'))")
     assert target.get_attribute("aria-expanded") == "false"
 
+    page.add_style_tag(content="html { scroll-behavior: smooth; }")
+    page.locator("#outside").focus()
+    target.evaluate("button => button.style.marginTop = '1200px'")
+    target.focus()
+    target.press("Enter")
+    page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    assert target.get_attribute("aria-expanded") == "true"
+    target.press("Escape")
+
 
 def collect(page, counts):
     coverage = page.evaluate("Object.values(window.__coverage__)[0]")

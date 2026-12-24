@@ -59,10 +59,12 @@ function alpineSelect(select, index) {
     const active = options[cursor];
     active.classList.add("highlight");
     button.setAttribute("aria-activedescendant", active.id);
-    active.scrollIntoView({block: "nearest"});
+    active.scrollIntoView({block: "nearest", behavior: "instant"});
   }
 
   function open() {
+    // Finish focus scrolling before anchoring the panel to the trigger.
+    button.scrollIntoView({block: "nearest", behavior: "instant"});
     const bounds = button.getBoundingClientRect();
     const gap = 9;
     const below = innerHeight - bounds.bottom - gap;

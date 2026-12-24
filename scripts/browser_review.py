@@ -60,7 +60,8 @@ class BrowserReview(StaticLiveServerTestCase):
         return record
 
     def login(self, browser, role):
-        page = browser.new_page(base_url=self.live_server_url, viewport={"width": self.width, "height": 900})
+        context = browser.new_context(base_url=self.live_server_url, viewport={"width": self.width, "height": 900})
+        page = context.new_page()
         page.set_default_timeout(15000)
         page.goto(reverse("login"))
         page.locator("input[name=username]").fill(self.people[role].email)
@@ -159,6 +160,35 @@ class BrowserReview(StaticLiveServerTestCase):
             self.assertEqual(provider.call_count, 3)
         user.refresh_from_db()
         self.assertTrue(user.is_active)
+
+    def test_mobile_conflict_and_keyboard_recovery(self):
+        self.width = 390
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            page = self.login(browser, "auditor")
+            menu = page.get_by_role("button", name="Open navigation")
+            menu.press("Enter")
+            self.assertEqual(menu.get_attribute("aria-expanded"), "true")
+            page.keyboard.press("Escape")
+            self.assertTrue(menu.evaluate("element => document.activeElement === element"))
+
+            url = reverse("record_detail", args=[self.audit.pk])
+            page.goto(url)
+            second = page.context.new_page()
+            second.goto(url)
+            for tab, expected in ((page, 302), (second, 409)):
+                form = tab.locator("form.transition-form")
+                submit = form.locator("button[type=submit]")
+                with tab.expect_response(lambda response: response.request.method == "POST") as sent:
+                    submit.click()
+                self.assertEqual(sent.value.status, expected)
+            self.assertIn("Record updated", second.locator("main h1").inner_text())
+            second.get_by_role("link", name="Return to record").press("Enter")
+            second.wait_for_url("**" + url)
+            self.assertEqual(second.locator("form.transition-form input[name=version]").input_value(), "2")
+            self.assertTrue(second.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        self.audit.refresh_from_db()
+        self.assertEqual(self.audit.version, 2)
+        self.assertEqual(self.audit.status, "in_progress")
 
     def test_guest_error_recovery(self):
         with sync_playwright() as runner, runner.chromium.launch() as browser:
