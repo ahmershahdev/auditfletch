@@ -1,0 +1,16 @@
+{% extends "workspace.html" %}
+{% load workflow_display %}
+{% block title %}{{ section.0 }} · Auditfletch{% endblock %}
+{% block crumb %}{{ section.0 }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Governance</span><h1>{{ section.0 }}<span class="brand-dot">.</span></h1><p>{{ section.1 }}</p></div>{% if can_create %}<a class="button primary" href="{% url 'record_new' kind %}">+ New {{ section.2|lower }}</a>{% endif %}</div>
+<section class="panel">
+<form class="filter-bar" method="get"><label class="search-field"><span aria-hidden="true">⌕</span><input name="q" value="{{ search }}" type="search" placeholder="Search {{ section.0|lower }}…" aria-label="Search records"></label><label class="sr-only" for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>{% for option in section.3 %}<option value="{{ option }}" {% if status == option %}selected{% endif %}>{{ option|status_name }}</option>{% endfor %}</select><button type="submit" class="button secondary">Filter</button>{% if search or status %}<a href="{% url 'record_list' kind %}" class="text-link">Clear</a>{% endif %}</form>
+{% if page.object_list %}
+<div class="table-scroll"><table><thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Owner</th><th scope="col">Due date</th><th scope="col">Updated</th></tr></thead><tbody>
+{% for record in page %}<tr><td><a class="record-link" href="{% url 'record_detail' record.pk %}">{{ record.title }} <span aria-hidden="true">↗</span></a><small>{{ record.reference|default:record.get_kind_display }}</small></td><td><span class="status {{ record.status }}">{{ record.status_label }}</span></td><td>{{ record.owner.username }}</td><td>{% if record.overdue %}<span class="danger-text">{{ record.due_date|date:"M j, Y" }}</span>{% else %}{{ record.due_date|date:"M j, Y"|default:"—" }}{% endif %}</td><td>{{ record.updated_at|date:"M j, Y" }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="pagination"><span>{{ page.paginator.count }} record{{ page.paginator.count|pluralize }} · Page {{ page.number }} of {{ page.paginator.num_pages }}</span><div>{% if page.has_previous %}<a class="button secondary" href="?q={{ search|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}{% if page.has_next %}<a class="button secondary" href="?q={{ search|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</div></div>
+{% else %}<div class="empty"><span>▤</span><h2>{% if search or status %}No matching records{% else %}No {{ section.0|lower }} yet{% endif %}</h2><p>{% if search or status %}Try another search or status.{% else %}Your team's records will appear here when created.{% endif %}</p>{% if can_create and not search and not status %}<a href="{% url 'record_new' kind %}" class="button primary">Create {{ section.2|lower }}</a>{% endif %}</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "workspace.html" %}
+{% block title %}{{ heading }} · Auditfletch{% endblock %}
+{% block crumb %}Workflow status{% endblock %}
+{% block content %}<section class="panel empty"><span aria-hidden="true">◇</span><h1>{{ heading }}<span class="brand-dot">.</span></h1><p>{{ detail }}</p><a class="button primary" href="{% if record %}{% url 'record_detail' record.pk %}{% else %}{% url 'dashboard' %}{% endif %}">{% if record %}Return to record{% else %}Return to workspace{% endif %} →</a></section>{% endblock %}
