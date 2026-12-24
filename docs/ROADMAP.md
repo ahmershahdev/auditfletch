@@ -13,7 +13,7 @@ The release target is a loopback-only Compose demonstration. Use the [workspace 
 | M7 | [Rule replay](OPERATIONS.md) with signed facts, revision and business date, 500-file worker run, OCR, integrity and recovery. | Validate resource ceilings for the complete worker and scanner stack and exercise the supported rule history on restored records. |
 | M8 | [26 public accessibility observations](QUALIFICATION.md), responsive workspace, theme, keyboard, backup quarantine and scanner checks. | Finish manual accessibility and independent security, dependency, repository and image review. |
 | M9 | 100% measured branch coverage for application Python and app.js, six-role audit, concurrent client checks, and a 25-session ten-minute soak. | Close the remaining browser failure-path matrix and shared-IP login burst gates, including the original spike latency target. |
-| M10 | Local builds, migration and seed, restore verification, guide, wiki sources, diagrams, two Python SBOMs | Reproduce from approved Git tree, satisfy remaining release gates and obtain approval for a local tag |
+| M10 | Local builds, migration and seed, restore verification, guide, wiki sources, diagrams, two Python SBOMs | Verify the final main revision and reconcile the outstanding acceptance work before stable release |
 
 The detailed criteria below preserve the original acceptance standards. See [verification](VERIFICATION.md) for previous checkpoints.
 

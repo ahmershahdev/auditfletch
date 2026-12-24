@@ -4,7 +4,7 @@ Scope: local application, loopback browser and synthetic Docker Compose project.
 
 ## Environment and evidence
 
-Django development profile, loopback virtual network, synthetic data, PostgreSQL 17, Redis 7, ClamAV 1.5.5 (database revision 28210), Tesseract 5.5.0 and k6 1.4.2. ClamAV had initialized when the file batch began. The app, worker, scanner, processor, PostgreSQL and Redis all reported healthy in a separate build with empty database volumes. The new demo migrated through 0009, seeded, and the homepage and health route returned 200. The demo CSV reached clean state. The project source was copied to a separate directory excluding Git internals, ignored runtime and environment files. Migration, static collection, seed, configuration and release checks succeeded using the installed interpreter. The candidate uses uncommitted local sources. A true clean Git clone still requires a reviewed commit.
+Django development profile, loopback virtual network, synthetic data, PostgreSQL 17, Redis 7, ClamAV 1.5.5 (database revision 28210), Tesseract 5.5.0 and k6 1.4.2. ClamAV had initialized when the file batch began. The app, worker, scanner, processor, PostgreSQL and Redis all reported healthy in a separate build with empty database volumes. The new demo migrated through 0009, seeded, and the homepage and health route returned 200. The demo CSV reached clean state. The project source was copied to a separate directory excluding Git internals, ignored runtime and environment files. Migration, static collection, seed, configuration and release checks succeeded using the installed interpreter. These original measurements preceded the committed clone check below.
 
 - [Application dependency inventory](app.cdx.json) and [processor dependency inventory](processor.cdx.json) contain the installed Python dependencies of the two images.
 - [Local acceptance evidence](qualification.json) contains the measured module totals, browser sizes, sign-in scenarios and the five-minute sample. This aggregate omits job data, test account material and secrets.
@@ -75,7 +75,7 @@ python -m ruff check governance auditfletch processor scripts
 python -m coverage run --branch --source=governance,auditfletch,processor -m pytest -q
 python -m coverage report --omit="*/migrations/*,*/tests.py,*/test_*.py" --precision=2 --show-missing --fail-under=100
 python -m coverage json --omit="*/migrations/*,*/tests.py,*/test_*.py" -o runtime/coverage.json
-python scripts/check_branches.py runtime/coverage.json
+python scripts/check_branches.py
 ```
 
 ## Inspection and recovery details
@@ -97,7 +97,8 @@ The loopback demo has a development HTTP configuration. After the rebuild all si
 - [x] Verify a separate PostgreSQL restore with the original signing key, compare evidence digests and inspect the history chain.
 - [x] Measure signed-in clients using multiple roles, the concurrency barrier, extraction, outage recovery, real browser engines and paced load. Record the failing burst profiles alongside their reruns.
 - [x] Generate Python component inventories, check dependency consistency and prepare wiki sources and local user documentation.
-- [ ] Run a clean clone after approval of the complete source revision. Verify GitHub checks on that exact revision.
+- [x] Repeat installation, seed and smoke checks in a clean clone of the local candidate.
+- [ ] Verify GitHub checks on the exact release revision.
 - [ ] Close review gaps in the [roadmap](ROADMAP.md), including the shared-IP login burst, complete browser task matrix, human accessibility review and independent security assessment.
 - [ ] Obtain explicit approval for the release commit and local tag. Wiki publication and hosted deployment are separate operations.
 
@@ -125,6 +126,18 @@ The workspace overview uses one organization-scoped aggregate for workstream cou
 - The expanded worker run used 500 inputs over 323.09 s, or 1.548 items/s. There were 499 clean files and one deliberately invalid JSON file. At the last poll zero items were queued, retrying, blocked, scanning or failed. The image result contained the expected review marker and had confidence 90. Python's producer allocation peak was 8,567,249 bytes. This is a producer measurement. It excludes the database, queue and scanner processes. The qualification was concurrent with the Python suites. Run with `SAMPLE_COUNT=500` and the documented worker fixture.
 - All 13 public sitemap routes were checked in Chromium at 390 and 1,440 CSS pixels using axe-core. The 26 automated observations reported zero violation groups, duplicate ID errors or horizontal overflow. Each observation also returned incomplete checks for human review.
 
+## Reproduction from version control
+
+A fresh clone of local candidate `ef82f3c901f1b6b71b66a509c80e1228e65afec0` passed dependency installation, pip checks, npm installation, Ruff, Django system checks, migration checks, migrations, static file collection and demo seeding. A network-isolated container returned 200 for the health endpoint and homepage. The seed contained 14 records and 14 verified history entries. The browser walkthrough reached the dashboard, reports, workspace API schema and interactive tour. The initial role test timed out. A separate run completed.
+
+The candidate predates the reviewed template escaping fixes. Use the checks attached to the release revision for its application results. The original scanner and load measurements apply to the local build described above.
+
+### Reviewed application
+
+A fresh clone of [the application merge](https://github.com/ahmershahdev/auditfletch/commit/97785417bb57103d30c13097b6e60523a83343f9) built the web image with the local Docker cache. With networking disabled at runtime, the container passed `pip check` and Django checks, migrated an empty database and seeded 14 records and 14 events. This check used the development profile.
+
+A separate clean checkout of [the browser and workflow revision](https://github.com/ahmershahdev/auditfletch/commit/bf42accefe2afa2fd9fa6e4a3f6fe1a6e90d7e53) passed schema drift checks, migration, static collection, demo setup, instrumented browser interactions, 13 public route checks, JSON-LD serialization and the email title check. The tree stayed clean. The [application and repository checks](https://github.com/ahmershahdev/auditfletch/pull/20/checks) also passed on the reviewed CI change.
+
 ## Release sign-off
 
-Record the exact source tree, container digests, dependencies and scanner definition version when cutting a release. The [application](app.cdx.json) and [processor](processor.cdx.json) manifests cover installed Python packages in the local images. OS libraries, scanner signatures and hosted services have independent inventories. The local reproduction uses working tree sources. A clean clone, repository CI, independent security review and a signed release tag require separate evidence. See the [milestone ledger](ROADMAP.md).
+Record the exact source tree, container digests, dependencies and scanner definition version when cutting a release. The [application](app.cdx.json) and [processor](processor.cdx.json) manifests cover installed Python packages in the local images. OS libraries, scanner signatures and hosted services have independent inventories. Check the released revision against repository CI and record any independent sign-off separately. See the [milestone ledger](ROADMAP.md).

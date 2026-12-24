@@ -57,7 +57,7 @@ Coverage is computed for the authored application packages, excluding generated 
 
 ## Visual evidence
 
-See the [README screenshot grid](../README.md#product-preview). All screenshots show the actual local running application with synthetic information.
+See the [README screenshot grid](../README.md#product-screenshots). All screenshots show the actual local running application with synthetic information.
 
 ## Remaining release qualification
 
