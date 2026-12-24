@@ -28,16 +28,34 @@ def clean_stream(content):
         raise OSError("Inconclusive scanner response")
 
 
-def recognize(content, extension):
-    from PIL import Image
+MAX_IMAGE_PIXELS = 6_000_000
+IMAGE_SIGNATURES = {".png": b"\x89PNG\r\n\x1a\n", ".jpg": b"\xff\xd8\xff"}
 
-    with Image.open(io.BytesIO(content), formats=["PNG", "JPEG"]) as image:
-        if image.format != {".jpg": "JPEG", ".png": "PNG"}[extension] or image.width * image.height > 6000000:
+# OpenCV reads the pixel limit when its codec library is first loaded.
+os.environ["OPENCV_IO_MAX_IMAGE_PIXELS"] = str(MAX_IMAGE_PIXELS)
+
+
+def normalize_image(content, extension):
+    import cv2
+    import numpy as np
+
+    if not content.startswith(IMAGE_SIGNATURES[extension]):
+        raise ValueError
+    try:
+        image = cv2.imdecode(np.frombuffer(content, dtype=np.uint8), cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)
+        if image is None or image.shape[0] * image.shape[1] > MAX_IMAGE_PIXELS:
             raise ValueError
-        image.load()
-        normalized = io.BytesIO()
-        image.convert("RGB").save(normalized, format="PNG")
-    result = subprocess.run(["tesseract", "stdin", "stdout", "tsv"], input=normalized.getvalue(),
+        success, normalized = cv2.imencode(".png", image)
+    except cv2.error as exc:
+        raise ValueError from exc
+    if not success:
+        raise ValueError
+    return normalized.tobytes()
+
+
+def recognize(content, extension):
+    normalized = normalize_image(content, extension)
+    result = subprocess.run(["tesseract", "stdin", "stdout", "tsv"], input=normalized,
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=12, check=True)
     words = []
     scores = []
