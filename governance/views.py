@@ -28,7 +28,7 @@ from .operations import alerts, decision_error, save_decision
 from .inspection import intact, readable_states
 from .forms import InviteForm, RecordForm, SignupForm
 from .models import AccountSecurity, EvidenceFile, Event, Invitation, Membership, Organization, Record
-from .middleware import rate_count
+from .middleware import pause_response, rate_count
 from .antibot import captcha_context, human_check
 from .workflows import PARENTS, SECTIONS, available_transitions, can_create, can_edit, record_event, team_event, verify_event
 
@@ -95,7 +95,7 @@ class SignIn(LoginView):
             return self.form_invalid(form)
         email = request.POST.get("username", "").strip().lower()[:150]
         if email and rate_count("identity", email, 600) > 30:
-            return HttpResponse("Too many sign-in attempts. Please try again later.", status=429, headers={"Retry-After": "600"})
+            return pause_response(request, 600)
         return super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -644,7 +644,7 @@ def appeal(request):
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()[:150]
         if not human_check(request, "appeal") or rate_count("appeal", email, 900) > 5:
-            return HttpResponse("Try again later.", status=429)
+            return pause_response(request, 900)
         note = request.POST.get("appeal", "").strip()
         if not 1 <= len(note) <= 500:
             return HttpResponse("Enter up to 500 characters.", status=400)

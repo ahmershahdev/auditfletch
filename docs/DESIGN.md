@@ -4,6 +4,12 @@ Auditfletch uses an original identity with a folded letter A and verification st
 
 The product console prioritizes navigable workflows, record status, owners, due dates and actionable reports. It uses a consistent responsive grid, visible keyboard focus, touch-friendly controls, form errors, meaningful placeholders, status text and reduced-motion support. Tap, flick, or use the keyboard to move a sun or moon across a miniature alpine skyline. It remembers light or dark mode on this device. With reduced motion enabled, the palette changes immediately. The custom selection color, unselectable main headings and thin scrollbar are shared across the interface.
 
+## Recovery and keyboard checks
+
+When a request limit is reached, the page shows the wait in minutes and a keyboard-accessible route back. The records API keeps its JSON error envelope. Both responses provide a `Retry-After` header in seconds. If two people change a record, the second submission opens a conflict page with a link to the current version.
+
+Focus scrolling finishes before a list opens. [Mobile keyboard state](screenshots/mobile-keyboard-workflow.png) shows the highlighted option and its trigger. Press Home, End or the arrow keys to navigate, Enter to confirm or Escape to leave the value unchanged.
+
 ## Dropdowns
 
 Opening a navigation panel or single-choice list lowers a small climber on a rope. The illustration ignores pointer input. Reduced-motion settings remove the entrance animation. Arrow keys, Home, End and typed prefixes move the highlight. Enter and Space confirm, and Escape cancels. The underlying select still supplies the form value, validation and reset behavior. Browsers without popover support retain their native controls.

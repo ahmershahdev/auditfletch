@@ -13,8 +13,10 @@ const plans = {
   soak: [{duration:'5m',target:5}],
 };
 const profile = __ENV.PROFILE || 'smoke';
+const sharedLogin = profile === "sharedLogin";
 const activeSession = ['sessionStress', 'sessionSpike', 'sessionSoak'].includes(profile);
 const authenticated = new Counter('authenticated_sessions');
+const deferred = new Counter('deferred_sign_ins');
 if (activeSession) {
   // Loopback QA shares one source IP. Stage real logins before measuring traffic from active sessions.
   const workload = {
@@ -28,10 +30,12 @@ if (activeSession) {
     ...workload[profile],  ];
 }
 export const options = {
-  stages: plans[profile],
+  ...(sharedLogin ? {scenarios: {admission: {executor: 'per-vu-iterations', vus: 25, iterations: 1}}}
+                   : {stages: plans[profile]}),
   noCookiesReset: true,
   thresholds: {
     ...(activeSession ? {authenticated_sessions: ['count==25']} : {}),
+    ...(sharedLogin ? {authenticated_sessions: ['count==10'], deferred_sign_ins: ['count==15']} : {}),
     http_req_failed:['rate==0'], checks:['rate==1'], http_req_duration:['p(95)<4000']},
   summaryTrendStats: ['med','p(95)','p(99)','max'],
 };
@@ -43,9 +47,22 @@ export default function () {
     const csrf = form.html().find('input[name=csrfmiddlewaretoken]').first().attr('value');
     const response = http.post(base + '/account/login/', {
       username: user.email, password: user.password, csrfmiddlewaretoken: csrf,
-    }, {headers, redirects:0});
+    }, {
+      headers, redirects: 0,
+      responseCallback: sharedLogin ? http.expectedStatuses(302, 429) : http.expectedStatuses(302),
+    });
+    if (sharedLogin && response.status === 429) {
+      deferred.add(1);
+      check(response, {'retry guidance': r => r.headers['Retry-After'] === '60' && r.body.includes('1 minute')});
+      return;
+    }
     if (check(response, {'signed in': r => r.status === 302})) {
       authenticated.add(1);
+      if (sharedLogin) {
+        const dashboard = http.get(base + '/workspace/', {headers, redirects: 0});
+        check(dashboard, {'admitted session works': r => r.status === 200});
+        return;
+      }
     }
   }
   if (!http.cookieJar().cookiesForURL(base + '/workspace/').sessionid) {

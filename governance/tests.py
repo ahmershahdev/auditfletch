@@ -484,6 +484,19 @@ class PublicTests(TestCase):
         self.assertEqual(self.client.post(reverse("login"), {}).status_code, 429)
         self.assertEqual(self.client.get("/health/").json(), {"status": "ok"})
 
+    def test_retry_response_matches_the_request(self):
+        with patch("governance.middleware.rate_count", return_value=301):
+            response = self.client.get(reverse("api_records"))
+            self.assertEqual(response.status_code, 429)
+            self.assertIn("1 minute.", response.json()["error"])
+            self.assertEqual(response.headers["Retry-After"], "60")
+        with patch("governance.views.rate_count", return_value=31):
+            response = self.client.post(reverse("login"), {"username": "review@example.test"})
+            self.assertContains(response, "10 minutes.", status_code=429)
+            self.assertContains(response, 'href="/account/login/"', status_code=429)
+            self.assertEqual(response.headers["Retry-After"], "600")
+            self.assertEqual(response.headers["Cache-Control"], "private, no-store")
+
     def test_missing_page(self):
         for debug in (True, False):
             for url in ("/33/", "/no/such/path/", "/404/"):

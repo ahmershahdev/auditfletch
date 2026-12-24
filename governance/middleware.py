@@ -5,7 +5,8 @@ import secrets
 from django.conf import settings
 from django.contrib.auth import logout
 from django.core.cache import cache
-from django.http import HttpResponse, HttpResponseNotFound
+from django.http import HttpResponse, HttpResponseNotFound, JsonResponse
+from django.shortcuts import render
 
 
 def debug_not_found(get_response):
@@ -59,6 +60,21 @@ class SecurityHeaders:
         return response
 
 
+def pause_response(request, seconds):
+    wait = (seconds + 59) // 60
+    detail = f"Too many requests. Try again in {wait} minute{'s' if wait != 1 else ''}."
+    if request.path.startswith("/workspace/api/"):
+        response = JsonResponse({"error": detail}, status=429)
+    else:
+        response = render(request, "error.html", {
+            "code": 429, "heading": "Please pause", "detail": detail,
+            "back_to_login": request.path.startswith("/account/"),
+        }, status=429)
+    response["Retry-After"] = str(seconds)
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
 class RateLimit:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -86,7 +102,7 @@ class RateLimit:
         for namespace, identity, limit in limits:
             count = rate_count(namespace, identity, 60)
             if count > limit:
-                return HttpResponse("Too many requests. Please try again shortly.", status=429, headers={"Retry-After": "60"})
+                return pause_response(request, 60)
         return self.get_response(request)
 
 

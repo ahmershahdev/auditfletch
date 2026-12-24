@@ -6,7 +6,7 @@ from time import time_ns
 
 from playwright.sync_api import sync_playwright
 
-base = "http://127.0.0.1:8000"
+base = f"http://127.0.0.1:{int(os.environ.get('QUALIFICATION_PORT', '8000'))}"
 runtime = Path(__file__).resolve().parents[1] / "runtime"
 
 
@@ -48,15 +48,34 @@ def verify(engine, width, email, password):
         page.locator("form.record-form button[type=submit]").click()
         page.locator("#next-status").wait_for()
         for target in ("active", "review", "approved"):
-            page.locator("#next-status").select_option(target)
-            with page.expect_navigation():
-                page.locator("form.transition-form button").click()
+            form = page.locator("form.transition-form")
+            choice = form.get_by_role("combobox")
+            choice.press("Enter")
+            assert choice.get_attribute("aria-expanded") == "true"
+            label = form.locator(f'#next-status option[value="{target}"]').text_content()
+            choice.press("Home")
+            for _ in range(form.get_by_role("option").count()):
+                active = choice.get_attribute("aria-activedescendant")
+                assert active, (engine.name, width, target)
+                if page.locator(f"#{active}").inner_text() == label:
+                    break
+                choice.press("ArrowDown")
+            choice.press("Enter")
+            assert form.locator("#next-status").input_value() == target
+            with page.expect_response(lambda response: response.request.method == "POST") as sent:
+                form.locator("button[type=submit]").click()
+            assert sent.value.status == 302, (engine.name, width, target, sent.value.status)
+            page.wait_for_load_state("load")
         page.locator("form[action$='/attest/'] button").click()
         page.get_by_text("Attested", exact=False).first.wait_for()
+        page.goto("/workspace/controls/new/")
+        draft = page.locator("input[name=title]")
+        draft.fill("Pending local change")
         context.set_offline(True)
         page.locator("#connection").wait_for(state="visible", timeout=3500)
         context.set_offline(False)
         page.wait_for_function("document.querySelector('#connection').textContent.includes('online')")
+        assert draft.input_value() == "Pending local change"
         assert not errors, errors
         print(json.dumps({"engine": engine.name, "width": width, "result": "pass"}), flush=True)
     finally:

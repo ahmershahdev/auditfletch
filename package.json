@@ -1,6 +1,7 @@
 {
   "name": "workspace-browser-tests",
   "devDependencies": {
+    "axe-core": "4.14.1",
     "istanbul-lib-instrument": "6.0.3"
   },
   "private": true,

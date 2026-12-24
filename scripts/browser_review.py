@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 from datetime import timedelta
 from urllib.parse import urlsplit
@@ -60,7 +61,8 @@ class BrowserReview(StaticLiveServerTestCase):
         return record
 
     def login(self, browser, role):
-        page = browser.new_page(base_url=self.live_server_url, viewport={"width": self.width, "height": 900})
+        context = browser.new_context(base_url=self.live_server_url, viewport={"width": self.width, "height": 900})
+        page = context.new_page()
         page.set_default_timeout(15000)
         page.goto(reverse("login"))
         page.locator("input[name=username]").fill(self.people[role].email)
@@ -159,6 +161,90 @@ class BrowserReview(StaticLiveServerTestCase):
             self.assertEqual(provider.call_count, 3)
         user.refresh_from_db()
         self.assertTrue(user.is_active)
+
+    def test_mobile_conflict_and_keyboard_recovery(self):
+        self.width = 390
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            page = self.login(browser, "auditor")
+            menu = page.get_by_role("button", name="Open navigation")
+            menu.press("Enter")
+            self.assertEqual(menu.get_attribute("aria-expanded"), "true")
+            page.keyboard.press("Escape")
+            self.assertTrue(menu.evaluate("element => document.activeElement === element"))
+
+            url = reverse("record_detail", args=[self.audit.pk])
+            page.goto(url)
+            second = page.context.new_page()
+            second.goto(url)
+            for tab, expected in ((page, 302), (second, 409)):
+                form = tab.locator("form.transition-form")
+                submit = form.locator("button[type=submit]")
+                with tab.expect_response(lambda response: response.request.method == "POST") as sent:
+                    submit.click()
+                self.assertEqual(sent.value.status, expected)
+            self.assertIn("Record updated", second.locator("main h1").inner_text())
+            second.get_by_role("link", name="Return to record").press("Enter")
+            second.wait_for_url("**" + url)
+            self.assertEqual(second.locator("form.transition-form input[name=version]").input_value(), "2")
+            self.assertTrue(second.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        self.audit.refresh_from_db()
+        self.assertEqual(self.audit.version, 2)
+        self.assertEqual(self.audit.status, "in_progress")
+
+    def test_guest_error_recovery(self):
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            page = browser.new_page(base_url=self.live_server_url, viewport={"width": 320, "height": 800})
+            self.assertEqual(page.goto("/gudie/").status, 404)
+            page.locator("main p a").press("Enter")
+            page.wait_for_url("**" + reverse("guide"))
+            page.goto(reverse("login"))
+            page.locator("input[name=username]").fill("local@example.test")
+            page.locator("input[name=password]").fill("test input")
+            with patch("governance.middleware.rate_count", return_value=11), page.expect_navigation() as blocked:
+                page.locator("form button[type=submit]").last.click()
+            self.assertEqual(blocked.value.status, 429)
+            self.assertEqual(blocked.value.headers["retry-after"], "60")
+            self.assertIn("1 minute", page.locator("main p").inner_text())
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            page.get_by_role("link", name="Return to sign in").press("Enter")
+            page.locator("input[name=username]").wait_for()
+
+    def test_accessible_pages_and_forms(self):
+        axe = (Path(__file__).resolve().parents[1] / "node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            for width in (390, 1440):
+                self.width = width
+                guest = browser.new_page(base_url=self.live_server_url, viewport={"width": width, "height": 890})
+                for path in ("/", "/guide/", "/33/", reverse("signup"), reverse("login"), reverse("password_reset")):
+                    guest.goto(path)
+                    self.audit_page(guest, axe)
+                guest.close()
+                page = self.login(browser, "owner")
+                for path in (reverse("dashboard"), reverse("reports"), reverse("record_new", args=["controls"])):
+                    page.goto(path)
+                    self.audit_page(page, axe)
+                page.emulate_media(reduced_motion="reduce")
+                page.get_by_role("switch", name="Dark mode").press("Space")
+                self.audit_page(page, axe)
+                page.context.close()
+
+    def audit_page(self, page, axe):
+        page.evaluate("""async () => {
+            await document.fonts.ready;
+            // Capture the final text contrast after finite page entrances and theme changes.
+            const transitions = document.getAnimations().filter(animation =>
+                Number.isFinite(animation.effect.getComputedTiming().endTime));
+            await Promise.allSettled(transitions.map(animation => animation.finished));
+        }""")
+        page.evaluate(axe)
+        result = page.evaluate("""async () => {
+            const report = await axe.run(document, {
+                runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]},
+                resultTypes: ["violations"],
+            });
+            return report.violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]);
+        }""")
+        self.assertFalse(result, (urlsplit(page.url).path, self.width, result))
 
     def test_workspace_theme(self):
         with sync_playwright() as runner, runner.chromium.launch() as browser:

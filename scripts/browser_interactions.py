@@ -458,6 +458,19 @@ def check_choices(page):
     page.evaluate("window.dispatchEvent(new Event('resize'))")
     assert target.get_attribute("aria-expanded") == "false"
 
+    page.add_style_tag(content="html { scroll-behavior: smooth; }")
+    page.locator("#outside").focus()
+    target.evaluate("button => button.style.marginTop = '1200px'")
+    target.focus()
+    target.press("Enter")
+    page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    assert target.get_attribute("aria-expanded") == "true"
+    page.evaluate("window.dispatchEvent(new Event('scroll'))")
+    page.evaluate("document.dispatchEvent(new Event('scroll'))")
+    assert target.get_attribute("aria-expanded") == "true"
+    page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+    page.wait_for_function("!document.querySelector('.choice-panel:popover-open')")
+
 
 def collect(page, counts):
     coverage = page.evaluate("Object.values(window.__coverage__)[0]")

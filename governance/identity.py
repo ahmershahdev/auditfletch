@@ -27,7 +27,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .models import AccountSecurity, EmailActivation, PasswordRecovery
-from .middleware import rate_count
+from .middleware import pause_response, rate_count
 from .antibot import captcha_context, human_check
 
 User = get_user_model()
@@ -116,7 +116,7 @@ def activate(request, token=None):
             email = request.POST.get("email", "").strip().lower()[:150]
             code = request.POST.get("code", "").strip()
             if rate_count("verify-email", email, 600) > 15:
-                return HttpResponse("Too many verification attempts. Please try again later.", status=429)
+                return pause_response(request, 600)
             with transaction.atomic():
                 user = User.objects.select_for_update().filter(username=email, is_active=False).first()
                 activation = locked_code(user, "activate", code) if user else None
@@ -173,7 +173,7 @@ def password_reset_confirm(request, uidb64=None, token=None):
         else:
             email = request.POST.get("email", "").strip().lower()[:150]
             if rate_count("verify-reset", email, 600) > 15:
-                return HttpResponse("Too many verification attempts. Please try again later.", status=429)
+                return pause_response(request, 600)
             with transaction.atomic():
                 user = User.objects.select_for_update().filter(username=email, is_active=True).first()
                 recovery = locked_code(user, "reset", request.POST.get("code", "").strip()) if user else None
@@ -248,7 +248,7 @@ def challenge(request):
         return redirect("login")
     if request.method == "POST":
         if rate_count("mfa", str(user.pk), 600) > 10:
-            return HttpResponse("Too many verification attempts. Please try again later.", status=429, headers={"Retry-After": "600"})
+            return pause_response(request, 600)
         if human_check(request, "mfa") and consume_code(user, request.POST.get("code", "")):
             request.session.pop("mfa_challenge", None)
             login(request, user, backend=pending["backend"])

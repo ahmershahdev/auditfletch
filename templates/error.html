@@ -1,3 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ code }} · Auditfletch{% endblock %}
-{% block body %}<header class="site-header wrap">{% include "brand.html" %}</header><main id="main" class="wrap error-page"><span class="eyebrow">{{ code }}</span><h1>{{ heading }}<span class="brand-dot">.</span></h1><p>{{ detail }}</p><a class="button primary" href="{% url 'home' %}">Return home →</a></main>{% endblock %}
+{% block body %}
+<header class="site-header wrap">{% include "brand.html" %}</header>
+<main id="main" class="wrap error-page">
+  <span class="eyebrow">{{ code }}</span>
+  <h1>{{ heading }}<span class="brand-dot">.</span></h1>
+  <p>{{ detail }}</p>
+  {% if back_to_login %}
+    <a class="button primary" href="{% url 'login' %}">Return to sign in</a>
+  {% else %}
+    <a class="button primary" href="{% url 'home' %}">Return home →</a>
+  {% endif %}
+</main>
+{% endblock %}
