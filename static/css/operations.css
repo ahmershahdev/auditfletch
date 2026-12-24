@@ -1,0 +1,130 @@
+#connection {
+  position: fixed;
+  z-index: 120;
+  bottom: 1rem;
+  inset-inline: 1rem;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(38rem, 90vw);
+  padding: .8rem 1.15rem;
+  background: #142e54;
+  color: #fff;
+  border: 1px solid #95c4ff;
+  border-radius: .55rem;
+  box-shadow: 0 4px 16px #0c274d29;
+}
+.workspace-main .record-form .checkbox-field {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: .65rem;
+}
+.workspace-main .record-form .checkbox-field input[type=checkbox] {
+  width: 1.2rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+  margin: .1rem 0 0;
+  padding: 0;
+  accent-color: var(--primary, #2455de);
+}
+.workspace-main .record-form .checkbox-field label {
+  flex: 1;
+  width: auto;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.workspace-main .record-form .checkbox-field:focus-within label { text-decoration: underline; }
+.workspace-main .record-form .checkbox-field:focus-within input { outline: 2px solid currentColor; outline-offset: 2px; }
+.workspace-main .description, .workspace-main .panel, .workspace-main .task strong { overflow-wrap:anywhere; }
+.workspace-main form[aria-busy=true] button[type=submit] { opacity:.65; cursor:wait; }
+.workspace-main .header-actions { flex-wrap:wrap; }
+.workspace-main .transition-form input[name=note], .member-row input[name=reason] {
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  padding: .7rem;
+  width: 100%;
+  border-radius: .45rem;
+  border: 1px solid currentColor;
+}
+.workspace-main .transition-form { display:grid; grid-template-columns:minmax(0,1fr); gap:.6rem; }
+.workspace-main .member-row form { min-width:0; }
+.workspace-main .member-row label { display:grid; gap:.3rem; font-size:.8rem; }
+@media(max-width: 760px) {
+  .workspace-main .header-actions, .workspace-main .member-row form { display:grid; width:100%; }
+}
+
+.workspace-main .rule-count {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.workspace-main .report-tools { margin: 1.25rem 0; }
+.workspace-main .report-tools .header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  padding: 1rem 1.3rem;
+}
+.workspace-main .report-tools p { padding: 0 1.3rem 1rem; }
+.workspace-main .task small { flex: 0 0 auto; }
+.workspace-main .task strong { min-width: 0; }
+.workspace-main .task { gap: .8rem; }
+@media (max-width: 760px) {
+  .workspace-main .report-tools .header-actions { flex-direction: column; }
+  .workspace-main .report-tools .header-actions .button { width: 100%; }
+}
+
+.app-shell {
+  --work-accent: #1757e6;
+  --work-border: color-mix(in srgb, var(--text) 13%, var(--surface));
+  font-variant-numeric: tabular-nums;
+}
+.sidebar .brand { letter-spacing: -.048em; }
+.side-nav a svg {
+  width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.65;
+  stroke-linecap: round; stroke-linejoin: round; fill: none; flex-shrink: 0;
+}
+.app-shell .side-nav a[aria-current=page] { background: var(--work-accent); }
+.app-shell .side-nav a { padding-block: 10px; gap: 12px; }
+.app-shell .side-nav a:hover { color: #fff; }
+.app-shell .button { border-radius: 9px; }
+.app-shell .button.primary { background: var(--work-accent); }
+.app-shell .button.primary:hover { background: #123fb0; }
+.app-shell .panel, .app-shell .metric, .app-shell .workspace-query {
+  border: 1px solid var(--work-border); border-radius: 15px; box-shadow: 0 3px 8px #05173504;
+}
+.app-shell .workspace-query:focus-within { outline: 2px solid var(--work-accent); outline-offset: 2px; }
+.app-shell .panel-head h2 { font-size: 21px; font-weight: 650; letter-spacing: -.043em; }
+.app-shell .page-heading h1 { font-family: var(--sans); font-weight: 565; letter-spacing: -.056em; }
+.overview-heading {
+  background: linear-gradient(90deg,#0c2246 4%,#0c2246e6 33%,#0c224626 95%),
+              url("../brand/summit-1983.webp") 68% 34% / cover;
+  padding: clamp(24px,2.5vw,40px); border-radius: 18px; color: white; margin-bottom: 22px;
+}
+.app-shell .overview-heading h1 { color: #fff; }
+.overview-heading .eyebrow { color: #b6d7ff; }
+.overview-heading p { color: #e0edff; max-width: 42ch; }
+.overview-heading h1 .brand-dot { color: #b2d4ff; }
+.overview-heading .button.secondary { border: 0; background: white; color: #102955; }
+.app-shell .metric:hover { border-color: var(--work-accent); }
+.app-shell .metric-label { color: var(--text); letter-spacing: -.01em; font-size: 14px; font-weight: 550; }
+.app-shell .metric strong { font-weight: 560; letter-spacing: -.062em; line-height: 1; font-family: var(--sans); }
+.app-shell .metric small { font-size: 13px; }
+.metric meter, .inventory meter { display: block; width: 100%; border: 0; height: 7px; margin-top: 14px; }
+.inventory meter { width: 22%; margin: 0; }
+.app-shell meter { appearance: none; background: var(--soft); border-radius: 5px; }
+.app-shell meter::-webkit-meter-bar { background: var(--soft); border: 0; height: 7px; }
+.app-shell meter::-webkit-meter-optimum-value { background: var(--work-accent); border-radius: 5px; }
+.app-shell meter::-moz-meter-bar { background: var(--work-accent); border-radius: 5px; }
+@media(max-width:760px) {
+  .overview-heading { background-image: linear-gradient(90deg,#081c3afc,#081c3abb 65%,#081c3a80),url("../brand/summit-960.webp"); }
+  .app-shell .metric-label { font-size: 13px; }
+  .app-shell .metric small { font-size: 12px; }
+  .app-shell .metric { padding: 15px 12px; }
+  .inventory meter { width: 19%; }
+}
