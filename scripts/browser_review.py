@@ -160,6 +160,24 @@ class BrowserReview(StaticLiveServerTestCase):
         user.refresh_from_db()
         self.assertTrue(user.is_active)
 
+    def test_guest_error_recovery(self):
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            page = browser.new_page(base_url=self.live_server_url, viewport={"width": 320, "height": 800})
+            self.assertEqual(page.goto("/gudie/").status, 404)
+            page.locator("main p a").press("Enter")
+            page.wait_for_url("**" + reverse("guide"))
+            page.goto(reverse("login"))
+            page.locator("input[name=username]").fill("local@example.test")
+            page.locator("input[name=password]").fill("test input")
+            with patch("governance.middleware.rate_count", return_value=11), page.expect_navigation() as blocked:
+                page.locator("form button[type=submit]").last.click()
+            self.assertEqual(blocked.value.status, 429)
+            self.assertEqual(blocked.value.headers["retry-after"], "60")
+            self.assertIn("1 minute", page.locator("main p").inner_text())
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            page.get_by_role("link", name="Return to sign in").press("Enter")
+            page.locator("input[name=username]").wait_for()
+
     def test_workspace_theme(self):
         with sync_playwright() as runner, runner.chromium.launch() as browser:
             self.width = 390
