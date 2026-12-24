@@ -106,7 +106,7 @@ def check_navigation(page):
     page.set_content("""
         <button class="menu-button">Menu</button>
         <aside class="sidebar"><a href="#local">Workspace</a></aside>
-        <button data-theme-toggle><span></span></button>
+        <button data-theme-toggle><span class="sky-disc"></span></button>
         <button class="public-menu-button">Navigation</button>
         <nav class="public-nav">
           <details class="nav-dropdown"><summary>Product</summary><a href="#local">View</a></details>
@@ -119,10 +119,39 @@ def check_navigation(page):
           <div data-kind="one">Example</div><div data-kind="two">Another</div>
         </div>
     """)
+    page.evaluate("""Object.defineProperty(window, 'localStorage', {
+        value: {setItem: (key, mode) => { window.choice = mode; }}
+    })""")
     page.add_script_tag(content=SOURCE)
-    for theme in ("light", "dark", "system"):
-        page.locator("[data-theme-toggle]").click()
-        assert page.locator("html").get_attribute("data-theme") == theme
+    switch = page.locator("[data-theme-toggle]")
+    assert switch.get_attribute("aria-checked") == "false"
+    switch.click()
+    page.wait_for_selector('html[data-theme="dark"]')
+    assert switch.get_attribute("aria-checked") == "true"
+    assert page.evaluate("window.choice") == "dark"
+    page.emulate_media(reduced_motion="reduce")
+    switch.press("Space")
+    assert page.locator("html").get_attribute("data-theme") == "light"
+    assert switch.get_attribute("aria-checked") == "false"
+    assert page.evaluate("window.choice") == "light"
+
+    def swipe(x, y, fingers=1):
+        switch.evaluate("""(button, [x, y, fingers]) => {
+            const start = new Touch({identifier: 0, target: button, clientX: 80, clientY: 80});
+            const end = new Touch({identifier: 0, target: button, clientX: 80+x, clientY: 80+y});
+            button.dispatchEvent(new TouchEvent("touchstart", {touches: Array(fingers).fill(start)}));
+            button.dispatchEvent(new TouchEvent("touchend", {changedTouches: [end], cancelable: true}));
+        }""", [x, y, fingers])
+
+    swipe(10, 0)
+    swipe(22, 39)
+    swipe(38, 5, fingers=2)
+    assert switch.get_attribute("aria-checked") == "false"
+    swipe(40, 4)
+    assert switch.get_attribute("aria-checked") == "true"
+    swipe(0, 0)
+    assert switch.get_attribute("aria-checked") == "false"
+    page.emulate_media(reduced_motion="no-preference")
     menu = page.locator(".menu-button")
     menu.click()
     assert page.locator(".sidebar a").evaluate("link => link === document.activeElement")
@@ -181,7 +210,7 @@ def check_navigation(page):
 
 def check_preferences(page):
     page.set_content("""
-        <button data-theme-toggle><span></span></button>
+        <button data-theme-toggle><span class="sky-disc"></span></button>
         <form target="output" method="post" action="about:blank">
           <div data-captcha-mode="v3">
             <span class="captcha-error"></span>
@@ -197,7 +226,7 @@ def check_preferences(page):
         document.body.style.height = '2100px';
     }""")
     page.add_script_tag(content=SOURCE)
-    assert page.locator("html").get_attribute("data-theme") == "system"
+    assert page.locator("html").get_attribute("data-theme") == "light"
     page.evaluate("document.forms[0].requestSubmit()")
     assert page.locator(".captcha-error").inner_text()
     page.evaluate("""() => {
@@ -265,18 +294,22 @@ def check_recovery(page):
         <div id="connection" hidden></div>
         <form method="post" target="output" action="about:blank"></form>
         <iframe name="output"></iframe>
-        <button data-theme-toggle><span></span></button>
+        <button data-theme-toggle><span class="sky-disc"></span></button>
         <div style="width: 280px"><div data-captcha-widget></div></div>
         <div style="width: 340px"><div data-captcha-widget></div></div>
         <form><div data-captcha-mode="v3"></div></form>
     """)
     page.evaluate("""() => {
-        Object.defineProperty(window, "localStorage", {value: {getItem: () => "dark"}});
+        document.documentElement.dataset.theme = "dark";
+        Object.defineProperty(document, "startViewTransition", {value: undefined});
+        Object.defineProperty(window, "localStorage", {value: {setItem: () => {}}});
         window.sizes = [];
         window.grecaptcha = {render: (widget, options) => window.sizes.push(options.size)};
     }""")
     page.add_script_tag(content=SOURCE)
     assert page.locator("html").get_attribute("data-theme") == "dark"
+    page.locator("[data-theme-toggle]").click()
+    assert page.locator("html").get_attribute("data-theme") == "light"
     assert page.locator("#connection").is_visible()
     page.evaluate("""() => {
         window.auditfletchCaptchaReady();

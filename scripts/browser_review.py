@@ -75,6 +75,26 @@ class BrowserReview(StaticLiveServerTestCase):
         page.wait_for_load_state("load")
         assert page.evaluate("document.body.scrollWidth <= innerWidth"), (role, record.kind)
 
+    def test_workspace_theme(self):
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            self.width = 390
+            page = self.login(browser, "reviewer")
+            switch = page.get_by_role("switch", name="Dark mode")
+            page.emulate_media(color_scheme="dark", reduced_motion="reduce")
+            page.evaluate("localStorage.setItem('auditfletch-theme', 'system')")
+            page.reload()
+            self.assertEqual(switch.get_attribute("aria-checked"), "false")
+            switch.press("Enter")
+            self.assertEqual(switch.get_attribute("aria-checked"), "true")
+            page.reload()
+            self.assertEqual(page.locator("html").get_attribute("data-theme"), "dark")
+            label = page.locator(".metric-label").first
+            self.assertEqual(label.evaluate("el => getComputedStyle(el).color"), "rgb(237, 244, 255)")
+            switch.press("Space")
+            self.assertEqual(switch.get_attribute("aria-checked"), "false")
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            page.close()
+
     def test_review(self):
         with sync_playwright() as runner:
             with runner.chromium.launch() as browser:

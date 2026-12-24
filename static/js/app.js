@@ -1,22 +1,51 @@
 const themeButton = document.querySelector("[data-theme-toggle]");
-const root = document.documentElement;
 if (themeButton) {
-  const themes = ["light", "dark", "system"];
-  let theme = "system";
-  try {
-    const saved = localStorage.getItem("auditfletch-theme");
-    if (themes.includes(saved)) theme = saved;
-  } catch {}
-  function applyTheme(value) {
-    root.dataset.theme = value;
-    themeButton.setAttribute("aria-label", `Theme: ${value}. Change theme`);
-    themeButton.querySelector("span").textContent = value[0].toUpperCase() + value.slice(1);
+  const root = document.documentElement;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let dark = root.dataset.theme === "dark";
+
+  function renderTheme() {
+    root.dataset.theme = dark ? "dark" : "light";
+    themeButton.setAttribute("aria-checked", String(dark));
+    themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
   }
-  applyTheme(theme);
+
+  renderTheme();
+
+  // A sideways flick can finish beyond the small switch. Leave vertical swipes to scrolling.
+  let touchStart;
+  themeButton.addEventListener("touchstart", event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  themeButton.addEventListener("touchend", event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart.clientX;
+    const dy = event.changedTouches[0].clientY - touchStart.clientY;
+    touchStart = null;
+    const tap = Math.hypot(dx, dy) < 8;
+    const flick = Math.abs(dx) >= 18 && Math.abs(dx) > Math.abs(dy);
+    if (event.cancelable && (tap || flick)) {
+      event.preventDefault();
+      themeButton.click();
+    }
+  }, { passive: false });
+
   themeButton.addEventListener("click", () => {
-    theme = themes[(themes.indexOf(theme) + 1) % themes.length];
-    applyTheme(theme);
-    try { localStorage.setItem("auditfletch-theme", theme); } catch {}
+    dark = !dark;
+    try { localStorage.setItem("auditfletch-theme", dark ? "dark" : "light"); } catch {}
+    if (reducedMotion.matches || !document.startViewTransition) {
+      renderTheme();
+      return;
+    }
+
+    // Anchor the reveal to the departing sun or moon, including keyboard activation.
+    const orb = themeButton.querySelector(".sky-disc").getBoundingClientRect();
+    const x = orb.left + orb.width / 2;
+    const y = orb.top + orb.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty("--eclipse-origin", `${x}px ${y}px`);
+    root.style.setProperty("--eclipse-radius", `${Math.ceil(radius)}px`);
+    document.startViewTransition(renderTheme);
   });
 }
 const menu = document.querySelector(".menu-button");
