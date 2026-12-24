@@ -134,11 +134,12 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "1") == "1"
-EMAIL_TIMEOUT = 10
-RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+EMAIL_TIMEOUT = 8
+EMAIL_FILE_PATH = RUNTIME_DIR / "mailbox"
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Auditfletch <no-reply@auditfletch.ahmershah.dev>")
 TRUSTED_PROXY_IPS = {value.strip() for value in os.getenv("TRUSTED_PROXY_IPS", "").split(",") if value.strip()}
-EMAIL_BACKEND = "governance.mail.ResendBackend" if RESEND_API_KEY else "django.core.mail.backends.console.EmailBackend"
+EMAIL_BACKEND = "governance.mail.ResendBackend" if RESEND_API_KEY else "django.core.mail.backends.filebased.EmailBackend"
 if not DEBUG and not RESEND_API_KEY:
     raise ImproperlyConfigured("RESEND_API_KEY is required for production email delivery.")
 RECAPTCHA_MODE = os.getenv("RECAPTCHA_MODE", "off").lower()
