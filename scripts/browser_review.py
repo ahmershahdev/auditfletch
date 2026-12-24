@@ -1,0 +1,129 @@
+"""Run explicitly with pytest against Django's isolated test database."""
+
+import hashlib
+from datetime import timedelta
+from urllib.parse import urlsplit
+
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.core.cache import cache
+from django.test import override_settings
+from django.urls import reverse
+from django.utils import timezone
+from playwright.sync_api import sync_playwright
+
+from governance.models import Decision, Event, EvidenceFile, Organization, Record, WorkspacePolicy
+from governance.tests import create_member
+from governance.workflows import record_event, verify_event
+
+
+@override_settings(
+    DEBUG=True, SESSION_COOKIE_SECURE=False, SECURE_SSL_REDIRECT=False,
+    CSRF_COOKIE_SECURE=False, REQUIRE_EMAIL_VERIFICATION=False, EVIDENCE_MODE="local",
+    PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"],
+)
+class BrowserReview(StaticLiveServerTestCase):
+    def setUp(self):
+        cache.clear()
+        self.org = Organization.objects.create(name="Synthetic review")
+        WorkspacePolicy.objects.create(organization=self.org, revision=1, independent_review=True, require_proof=True)
+        self.people = {
+            role: create_member(f"review-{role}@example.test", self.org, role).user
+            for role in ("auditor", "owner", "reviewer", "contributor", "policy", "observer")
+        }
+        self.audit = self.seed("audits", "Privileged access", "auditor", "planned",
+                               checklist="[x] Compare the administrator list", sample="24 accounts, one departure")
+        self.finding = self.seed("findings", "Former administrator", "auditor", "open", related=self.audit)
+        self.action = self.seed("actions", "Remove access", "owner", "open", related=self.finding)
+        control = self.seed("controls", "Account lifecycle", "owner", "active")
+        self.policy = self.seed("policies", "Access policy", "policy", "draft", related=control, review_days=90)
+        request = self.seed("requests", "Updated access list", "owner", "submitted", related=control)
+        self.proof = self.seed("evidence", "Fresh export", "contributor", "submitted", related=request)
+        content = b"account,access\nservice,approved\n"
+        EvidenceFile.objects.create(
+            record=self.proof, filename="review.csv", content=content, size=len(content),
+            sha256=hashlib.sha256(content).hexdigest(), scan_state="local",
+        )
+
+    def seed(self, kind, title, role, status, **data):
+        actor = self.people[role]
+        record = Record.objects.create(
+            kind=kind, title=title, owner=actor, created_by=actor, organization=self.org,
+            description="Browser review example", status=status, **data,
+        )
+        record_event(record, actor, "Created")
+        return record
+
+    def login(self, browser, role):
+        page = browser.new_page(base_url=self.live_server_url, viewport={"width": self.width, "height": 900})
+        page.set_default_timeout(15000)
+        page.goto(reverse("login"))
+        page.locator("input[name=username]").fill(self.people[role].email)
+        page.locator("input[name=password]").fill('Example-Only-Password!83')
+        page.locator("form button[type=submit]").last.click()
+        page.wait_for_url("**" + reverse("dashboard"))
+        return page
+
+    def change(self, role, record, target, expected=302):
+        page = self.pages[role]
+        page.goto(reverse("record_detail", args=[record.pk]))
+        form = page.locator("form.transition-form")
+        form.locator('[name=status]').select_option(target)
+        form.locator('[name=note]').fill(f"Reviewed the sample before moving to {target}.")
+        with page.expect_response(lambda res: res.request.method == "POST") as result:
+            form.locator('button[type=submit]').click()
+        assert result.value.status == expected, (role, record.kind, target, result.value.status)
+        page.wait_for_load_state("load")
+        assert page.evaluate("document.body.scrollWidth <= innerWidth"), (role, record.kind)
+
+    def test_review(self):
+        with sync_playwright() as runner:
+            with runner.chromium.launch() as browser:
+                self.width = 1440
+                self.pages = {role: self.login(browser, role) for role in self.people}
+                for width in (1440, 390):
+                    for page in self.pages.values():
+                        page.set_viewport_size({"width": width, "height": 900})
+                    self.change("policy", self.policy, "review")
+                    self.change("reviewer", self.policy, "approved")
+                    policy = self.pages["policy"]
+                    policy.goto(reverse("record_detail", args=[self.policy.pk]))
+                    policy.locator("form[action$='/attest/'] button").click()
+
+                self.change("auditor", self.audit, "in_progress")
+                self.change("auditor", self.audit, "review")
+                self.change("reviewer", self.audit, "closed", 409)
+                self.change("auditor", self.finding, "review")
+                self.change("reviewer", self.finding, "approved")
+                self.change("reviewer", self.finding, "closed", 409)
+                self.change("contributor", self.proof, "review")
+                self.change("reviewer", self.proof, "accepted")
+                self.change("owner", self.action, "in_progress")
+                self.change("owner", self.action, "review")
+                self.change("reviewer", self.action, "closed", 409)
+                self.change("reviewer", self.action, "in_progress")
+
+                owner = self.pages["owner"]
+                owner.goto(reverse("record_edit", args=[self.action.pk]))
+                owner.locator('[name=closure_proof]').select_option(str(self.proof.pk))
+                owner.locator("form.record-form button[type=submit]").click()
+                owner.wait_for_url("**" + reverse("record_detail", args=[self.action.pk]))
+                self.change("owner", self.action, "review")
+                self.change("reviewer", self.action, "closed")
+                self.change("reviewer", self.finding, "closed")
+                self.change("reviewer", self.audit, "closed")
+                observer = self.pages["observer"]
+                observer.goto(reverse("record_detail", args=[self.audit.pk]))
+                assert not observer.locator(".transition-form").count()
+                observer.goto(reverse("reports"))
+                link = observer.locator('a[href*="template=sandbox"]').get_attribute("href")
+                assert urlsplit(link).path == reverse("export")
+                report = observer.request.get(link)
+                assert report.ok and report.json()["sandbox"]
+
+        for item in (self.action, self.finding, self.audit):
+            item.refresh_from_db()
+            assert item.status == "closed"
+        self.policy.refresh_from_db()
+        assert self.policy.due_date == timezone.localdate() + timedelta(days=90)
+        assert Decision.objects.filter(record=self.policy, action="attested").count() == 2
+        assert all(verify_event(event) for event in Event.objects.filter(organization=self.org))
