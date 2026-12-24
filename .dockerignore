@@ -1,0 +1,14 @@
+.git
+.venv
+.env
+.env.*
+runtime
+__pycache__
+*.pyc
+.coverage
+test-results
+.playwright-mcp
+test-results
+docs
+
+node_modules
