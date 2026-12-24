@@ -136,10 +136,14 @@ class VerificationTests(TestCase):
             with patch("governance.identity.secrets.randbelow", side_effect=[81, 82]):
                 self.assertTrue(send_code(self.user, "activate"))
                 self.assertTrue(send_code(self.user, "activate"))
-            inbox = list(Path(folder).glob("*.log"))
-            self.assertEqual(len(inbox), 2)
-            for item in inbox:
-                envelope = BytesParser(policy=policy.default).parsebytes(item.read_bytes())
+            # The Django file backend can append multiple messages to the same log.
+            messages = [
+                message for item in Path(folder).glob("*.log")
+                for message in item.read_bytes().split(b"-" * 79 + b"\n") if message.strip()
+            ]
+            self.assertEqual(len(messages), 2)
+            for message in messages:
+                envelope = BytesParser(policy=policy.default).parsebytes(message)
                 self.assertEqual(envelope["To"], self.user.email)
                 self.assertIn("10 minutes", envelope.get_body(("html",)).get_content())
                 self.assertIn("10 minutes", envelope.get_body(("plain",)).get_content())
