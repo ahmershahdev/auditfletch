@@ -568,6 +568,7 @@ class PublicTests(TestCase):
         import json
         response = MagicMock()
         response.__enter__.return_value.status = 200
+        response.__enter__.return_value.read.return_value = b'{"id":"accepted"}'
         with patch("governance.mail.urlopen", return_value=response) as request:
             self.assertEqual(send_mail("Verification", "Code 123456", "test@example.test", ["recipient@example.test"], html_message="<p>Code 123456</p>"), 1)
         sent = request.call_args.args[0]

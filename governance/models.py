@@ -147,6 +147,7 @@ class EmailActivation(models.Model):
     expires_at = models.DateTimeField()
     attempts = models.PositiveSmallIntegerField(default=0)
     issued_at = models.DateTimeField(default=timezone.now)
+    delivery_pending_until = models.DateTimeField(null=True)
 
 
 class PasswordRecovery(models.Model):
@@ -154,6 +155,7 @@ class PasswordRecovery(models.Model):
     token_hash = models.CharField(max_length=64, unique=True)
     expires_at = models.DateTimeField()
     issued_at = models.DateTimeField(default=timezone.now)
+    delivery_pending_until = models.DateTimeField(null=True)
     attempts = models.PositiveSmallIntegerField(default=0)
 
 

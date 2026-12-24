@@ -250,14 +250,58 @@ select option { color: var(--text); background-color: var(--surface); }
 [data-theme="dark"] .strength-indicator[data-strength="2"] { --strength-color: #f0c57b; }
 [data-theme="dark"] .strength-indicator[data-strength="3"] { --strength-color: #a2c9ff; }
 [data-theme="dark"] .strength-indicator[data-strength="4"] { --strength-color: #b6ddff; }
-@media(prefers-color-scheme:dark) {
-  [data-theme="system"] .strength-indicator[data-strength="1"] { --strength-color: #f5a6a4; }
-  [data-theme="system"] .strength-indicator[data-strength="2"] { --strength-color: #f0c57b; }
-  [data-theme="system"] .strength-indicator[data-strength="3"] { --strength-color: #a2c9ff; }
-  [data-theme="system"] .strength-indicator[data-strength="4"] { --strength-color: #b6ddff; }
-}
 .trap-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.captcha-box { margin: 10px 0 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }.captcha-box>p { color: #647a96; font-size: 11px; line-height: 1.5; }.captcha-box a { text-decoration: underline; }.captcha-box .g-recaptcha { max-width: 100%; }.captcha-error { color: #9c3534; font-size: 12px; }
+.captcha-box {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+  margin: 16px 0;
+}
+.captcha-box p {
+  max-width: 46ch;
+  margin: 0;
+  color: #50637f;
+  font-size: 12px;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.captcha-box a {
+  color: #154bb9;
+  text-underline-offset: 2px;
+  text-decoration: underline;
+}
+.captcha-error {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #962831;
+  text-align: center;
+}
+.captcha-error:empty { display: none; }
+.captcha-box[data-captcha-mode="v2"] {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-captcha-widget] {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 78px;
+}
+@container (width < 304px) {
+  [data-captcha-widget] { min-height: 144px; }
+}
+.auth-card form:has(> [data-captcha-mode="v3"]) {
+  display: flex;
+  flex-direction: column;
+}
+.captcha-box[data-captcha-mode="v3"] {
+  order: 1;
+  margin: 12px 0 0;
+}
+.captcha-box[data-captcha-mode="v3"] .captcha-error { order: -1; }
 .verification-code { font-family: var(--display); font-size: 21px; letter-spacing: .22em; text-align: center; font-weight: 700; }.verification-code::placeholder { letter-spacing: .18em; }
 .terms-note { font-size: 12px; color: #5c7390; margin: 8px 0 17px; }.terms-note a { text-decoration: underline; font-weight: 650; }
 .inline-legal { color:#255eaa;text-decoration:underline;text-underline-offset:2px; }.checkbox-field label { line-height:1.6; }.checkbox-field input{flex:none;margin-top:3px}

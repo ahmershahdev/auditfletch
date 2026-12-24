@@ -99,7 +99,7 @@ class SignIn(LoginView):
         return super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
-        return {**super().get_context_data(**kwargs), **captcha_context("login")}
+        return {**super().get_context_data(**kwargs), **captcha_context("login", self.request)}
 
     def form_valid(self, form):
         user = form.get_user()
@@ -159,14 +159,15 @@ def signup(request, token=None):
                 team_event(org, user, "Joined workspace" if invitation else "Created workspace", {"role": role, "terms_accepted": "2026-12-23"})
             if not user.is_active:
                 from .identity import send_activation
-                send_activation(user)
                 request.session["verification_email"] = user.email
+                if not send_activation(user):
+                    request.session["delivery_error"] = "We couldn't send your code. Request a new one below."
                 return redirect("activate")
             login(request, user)
             return redirect("dashboard")
         except IntegrityError:
             form.add_error("email", "This email is already registered.")
-    return render(request, "registration/signup.html", {"form": form, "invitation": invitation, **captcha_context("signup")})
+    return render(request, "registration/signup.html", {"form": form, "invitation": invitation, **captcha_context("signup", request)})
 
 
 def workspace(view):
@@ -656,4 +657,4 @@ def appeal(request):
                     team_event(org, user, "Appeal submitted", {"member": user.pk})
         messages.success(request, "Eligible requests go to your workspace administrator for review.")
         return redirect("login")
-    return render(request, "registration/appeal.html", captcha_context("appeal"))
+    return render(request, "registration/appeal.html", captcha_context("appeal", request))

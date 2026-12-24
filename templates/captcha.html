@@ -1,8 +1,16 @@
-<div class="trap-field" aria-hidden="true"><label for="office-website">Office website</label><input id="office-website" name="office_website" type="text" tabindex="-1" autocomplete="off"></div>
+<div class="trap-field" aria-hidden="true"><label for="office-website">Office website</label><input id="office-website" name="office_website" type="text" tabindex="-1" autocomplete="off" maxlength="100"></div>
 {% if captcha_mode == "v2" %}
-<div class="captcha-box" data-captcha-mode="v2"><div data-captcha-widget data-sitekey="{{ captcha_site_key }}"></div><p>Protected by Google reCAPTCHA.</p></div>
+<div class="captcha-box" data-captcha-mode="v2">
+  <div data-captcha-widget data-sitekey="{{ captcha_site_key }}"></div>
+  <span class="captcha-error" role="alert"></span>
+  <noscript>Enable JavaScript to complete the security check.</noscript>
+</div>
 <script src="https://www.google.com/recaptcha/api.js?onload=auditfletchCaptchaReady&amp;render=explicit" nonce="{{ csp_nonce }}" defer></script>
 {% elif captcha_mode == "v3" %}
-<div class="captcha-box" data-captcha-mode="v3" data-captcha-key="{{ captcha_site_key }}" data-captcha-action="{{ captcha_action }}"><input type="hidden" name="g-recaptcha-response"><p>This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p><span class="captcha-error" role="alert"></span></div>
+<div class="captcha-box" data-captcha-mode="v3" data-captcha-key="{{ captcha_site_key }}" data-captcha-action="{{ captcha_action }}">
+  <input type="hidden" name="g-recaptcha-response">
+  <p>This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p>
+  <span class="captcha-error" role="alert"></span>
+</div>
 <script src="https://www.google.com/recaptcha/api.js?render={{ captcha_site_key|urlencode }}" nonce="{{ csp_nonce }}" async defer></script>
 {% endif %}

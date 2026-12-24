@@ -64,6 +64,7 @@ def check_forms(page):
     assert page.locator(".captcha-error").inner_text()
     assert submit.is_enabled() and form.get_attribute("aria-busy") is None
 
+    page.clock.install()
     # Simulate only the provider callback lifecycle in an isolated document.
     page.evaluate("""() => {
         window.grecaptcha = {
@@ -77,11 +78,28 @@ def check_forms(page):
         document.forms[0].requestSubmit();
     }""")
     assert submit.is_disabled()
+    page.clock.fast_forward(13000)
+    assert submit.is_enabled()
+    page.evaluate("""() => {
+        const oldReady = window.grecaptcha.ready;
+        window.grecaptcha.ready = callback => { window.lateCallback = callback; };
+        document.forms[0].requestSubmit();
+        window.grecaptcha.ready = oldReady;
+    }""")
+    page.clock.fast_forward(13000)
+    page.evaluate("window.lateCallback()")
+    assert submit.is_enabled()
+    page.evaluate("window.completeCheck('stale')")
+    assert page.evaluate("window.postCount") == 0
+    submit.click()
+    page.clock.fast_forward(13000)
+    page.evaluate("window.failCheck()")
+    submit.click()
     page.evaluate("window.failCheck()")
     assert submit.is_enabled() and form.get_attribute("aria-busy") is None
     submit.click()
     page.evaluate("window.completeCheck('fixture')")
-    assert page.evaluate("window.postCount") == 1
+    page.wait_for_function("window.postCount === 1")
     assert form.get_attribute("aria-busy") == "true"
     page.evaluate("window.dispatchEvent(new Event('pageshow'))")
     assert form.get_attribute("aria-busy") is None
@@ -302,8 +320,8 @@ def check_recovery(page):
         <form method="post" target="output" action="about:blank"></form>
         <iframe name="output"></iframe>
         <button data-theme-toggle><span class="sky-disc"></span></button>
-        <div style="width: 280px"><div data-captcha-widget></div></div>
-        <div style="width: 340px"><div data-captcha-widget></div></div>
+        <div><div data-captcha-widget style="width: 280px"></div><span class="captcha-error"></span></div>
+        <div><div data-captcha-widget style="width: 340px"></div><span class="captcha-error"></span></div>
         <form><div data-captcha-mode="v3"></div></form>
     """)
     page.evaluate("""() => {
@@ -311,7 +329,15 @@ def check_recovery(page):
         Object.defineProperty(document, "startViewTransition", {value: undefined});
         Object.defineProperty(window, "localStorage", {value: {setItem: () => {}}});
         window.sizes = [];
-        window.grecaptcha = {render: (widget, options) => window.sizes.push(options.size)};
+        window.released = [];
+        window.grecaptcha = {reset: id => window.released.push(id), render: (widget, options) => {
+            if (options.size === "normal") window.previousCheckbox = options;
+            window.sizes.push(options.size);
+            options['error-callback']();
+            options['expired-callback']();
+            options.callback();
+            return window.sizes.length - 1;
+        }};
     }""")
     page.add_script_tag(content=SOURCE)
     assert page.locator("html").get_attribute("data-theme") == "dark"
@@ -322,6 +348,12 @@ def check_recovery(page):
         window.auditfletchCaptchaReady();
     }""")
     assert page.evaluate("window.sizes") == ["compact", "normal"]
+    page.locator("[data-captcha-widget]").last.evaluate("slot => slot.style.width = '290px'")
+    page.wait_for_function("window.sizes.length === 3")
+    assert page.evaluate("window.released") == [1]
+    assert page.evaluate("window.sizes[2]") == "compact"
+    page.evaluate("window.previousCheckbox['expired-callback']()")
+    assert page.locator(".captcha-error").last.inner_text() == ""
     page.context.set_offline(False)
     page.wait_for_function("document.querySelector('#connection').textContent.includes('online')")
     page.evaluate("document.forms[0].requestSubmit()")
