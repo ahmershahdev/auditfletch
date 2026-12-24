@@ -1,0 +1,49 @@
+services:
+  app:
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: auditfletch.ahmershah.dev,127.0.0.1
+      SITE_URL: https://auditfletch.ahmershah.dev
+      RESEND_API_KEY: ${RESEND_API_KEY:?Provide a Resend sending key}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Auditfletch <no-reply@auditfletch.ahmershah.dev>}
+      TRUST_HTTPS_PROXY: "1"
+      TRUSTED_PROXY_IPS: 172.29.42.2
+    ports: !reset []
+    networks:
+      - default
+      - frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/health/', headers={'X-Forwarded-Proto':'https'}), timeout=2)"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+    restart: unless-stopped
+  db:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  proxy:
+    image: caddy:2.10-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      frontend:
+        ipv4_address: 172.29.42.2
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: 172.29.42.0/24
+volumes:
+  caddy_data:
+  caddy_config:
