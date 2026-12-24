@@ -20,7 +20,7 @@ The detailed criteria below preserve the original acceptance standards. See [ver
 ## M1 - Product research, domain architecture and delivery foundation
 
 - [x] Define product scope, roles, journeys, original design and accessibility targets. Analyze at least three relevant design/product references and meaningful industry workflows. Document role/action matrix, logical ERD, architecture, domain invariants, security threats, data licensing and local sandbox boundaries. Roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
-- [x] Establish repository conventions, pinned toolchains, modular architecture, API contracts, fixtures, Compose plan, CI and test strategy. Planned stack: Python, Django/DRF, Flask for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose.
+- [x] Establish repository conventions, pinned toolchains, modular architecture, API contracts, fixtures, Compose plan, CI and test strategy. Planned stack: Python, Django/DRF, Werkzeug for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
@@ -75,7 +75,7 @@ The detailed criteria below preserve the original acceptance standards. See [ver
 
 ## M9 - Full branch coverage, E2E, concurrent users and stress repair
 
-- [ ] Require 100% scoped first-party project-wide branch coverage with module gates and documented generated/vendor exclusions only. Build role/action-to-test matrix. Exercise every supported task, failure, retry and denied action with unit, integration, contract, E2E and specific regression tests. pytest unit/integration with deterministic fixtures, Django ORM/database transactions and Flask process/API contracts, Celery worker integration, failure and retry/replay, parser/adversarial edge cases and explicit worker concurrency. Benchmark memory/runtime and throughput on seeded batch/stream workloads.
+- [ ] Require 100% scoped first-party project-wide branch coverage with module gates and documented generated/vendor exclusions only. Build role/action-to-test matrix. Exercise every supported task, failure, retry and denied action with unit, integration, contract, E2E and specific regression tests. pytest unit/integration with deterministic fixtures, Django ORM/database transactions and Werkzeug process/API contracts, Celery worker integration, failure and retry/replay, parser/adversarial edge cases and explicit worker concurrency. Benchmark memory/runtime and throughput on seeded batch/stream workloads.
 - [ ] Run local Docker-backed smoke and complete workflows with 5 then 10 independent concurrent users or clients across roles, including race barriers. Use native E2E for mobile and Playwright for browser surfaces; run k6 load/stress/spike/soak on local environment, container restarts, faults, backup/restore, security and usability. Record failures, repair bugs, add regressions and rerun.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.

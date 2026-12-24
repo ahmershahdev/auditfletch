@@ -1,6 +1,6 @@
 # Implemented architecture
 
-Auditfletch uses Django for the browser, authentication and workflow mutations. PostgreSQL stores the records and evidence. Celery workers use Redis to schedule processing and deadlines. A private Flask processor inspects bytes using ClamAV and runs OCR with Tesseract. Desktop development supports SQLite and process-local caching.
+Auditfletch uses Django for the browser, authentication and workflow mutations. PostgreSQL stores the records and evidence. Celery workers use Redis to schedule processing and deadlines. A private Werkzeug processor inspects bytes using ClamAV and runs OCR with Tesseract. Desktop development supports SQLite and process-local caching.
 
 ```mermaid
 flowchart TD
@@ -11,7 +11,7 @@ flowchart TD
     A --> R[(Redis)]
     R --> T[Celery evidence and workspace tasks]
     T <--> P
-    T --> F[Internal Flask processor]
+    T --> F[Internal Werkzeug processor]
     F --> C[ClamAV scanner]
     F --> O[Bounded Tesseract OCR]
     D --> E[Quarantined files and SHA-256 digests]
@@ -108,8 +108,8 @@ The supported user journey starts with a workspace administrator inviting collea
 | Risk managers | Risk scores and time-based checks respect workspace policy. | `test_risk_policy_and_report_search` and history replay |
 | Administrators | Deadline escalation stays within the workspace. Retention honors referenced proof. | `test_manager_alerts_are_current_and_limited_to_their_workspace`, restore quarantine test |
 | Session API | Workspace list and detail use safe methods and return scoped data. The session schema is available at `/workspace/api/v1/openapi.json`. | `test_api_and_completeness_rules` and scoped record tests |
-| Inspection service | Flask handles bounded processing requests and Celery maintains leases. The database owns retry state. | Processor test suite, service outage and batch qualification |
+| Inspection service | Werkzeug handles bounded processing requests and Celery maintains leases. The database owns retry state. | Processor test suite, service outage and batch qualification |
 
 The [demo build inventory](demo-build.json) records all six local image IDs, registry digests where available, tool versions and source input checksums. The Python packages and browser coverage dependency use exact versions and a lockfile. Use the captured digests to compare a local build. Registry tags can advance between builds. The local qualification uses generated workspaces, fixture emails on test domains and synthetic documents. Use unique test-only signing material. No customer data or third-party certification datasets are needed. The Inter and Manrope license files accompany the self-hosted fonts. The alpine art was generated for this project. Product references supply workflow research and the external reference designs retain their original rights.
 
-Django serves a session-authenticated, read-only JSON API using its existing views and OpenAPI contract. Browser writes continue through Django forms and the workflow service. Flask handles inspection. Specialized file libraries perform the extraction. This project has a browser interface and supports mobile web layouts.
+Django serves a session-authenticated, read-only JSON API using its existing views and OpenAPI contract. Browser writes continue through Django forms and the workflow service. Werkzeug handles inspection. Specialized file libraries perform the extraction. This project has a browser interface and supports mobile web layouts.
