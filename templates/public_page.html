@@ -3,7 +3,7 @@
 {% block description %}{{ page.intro }}{% endblock %}
 {% block og_title %}{{ page.title }} · Auditfletch{% endblock %}
 {% block og_description %}{{ page.intro }}{% endblock %}
-{% block schema %}<script type="application/ld+json" nonce="{{ csp_nonce }}">{{ schema_json|safe }}</script>{% endblock %}
+{% block schema %}<script type="application/ld+json" nonce="{{ csp_nonce }}">{{ schema_json }}</script>{% endblock %}
 {% block body %}
 {% include "public_header.html" %}
 <main id="main" class="public-main wrap editorial-page">

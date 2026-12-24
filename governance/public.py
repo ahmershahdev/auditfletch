@@ -3,6 +3,7 @@ import json
 from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
+from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_safe
 
 
@@ -178,8 +179,9 @@ def page(request, slug):
         (f"/{key}/", PAGES[key]["title"]) if key in PAGES else ("/guide/", "Workspace guide")
         for key in content["related"]
     ]
+    # Escape HTML delimiters before embedding JSON in the script element.
     schema = json.dumps({"@context": "https://schema.org", "@graph": graph}).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return render(request, "public_page.html", {
         "public_page": True, "canonical_path": path, "page": content, "slug": slug,
-        "related": related, "schema_json": schema,
+        "related": related, "schema_json": mark_safe(schema),
     })
