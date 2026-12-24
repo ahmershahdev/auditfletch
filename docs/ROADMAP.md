@@ -1,11 +1,26 @@
 # Auditfletch enterprise delivery roadmap
 
-All ten milestones are planned and tracked. Incrementally implement, test and verify each workstream. Dates remain open until estimated. Each milestone has one tracking issue with two detailed workstreams and explicit acceptance checks.
+The release target is a loopback-only Compose demonstration. Use the [workspace guide](WORKFLOWS.md) to try the implemented features and [local qualification](QUALIFICATION.md) to check the results. A checked line below records a completed workstream with evidence. An open line still has an acceptance condition to verify or implement. Milestone sign-off requires all of its exit criteria.
+
+| Milestone | Evidence in this workspace | Remaining acceptance work |
+|---|---|---|
+| M1 | [Design research](DESIGN.md), [role and test traceability](ARCHITECTURE.md), migrations, fixtures, contract, CI and [local image identifiers](demo-build.json) | Local foundation checked. Reconfirm the immutable candidate before release. |
+| M2 | Email verification, TOTP, scoped invitations, session revocation, role enforcement, suspension appeals and isolated inspection | Complete independent account and worker control review |
+| M3 | Policy owners can request a fresh review of an approved version. Two cycles, dated approvals, recurring reviews and attestations were exercised with separate actors. | Validate the workflow with representative policy managers and reviewers. |
+| M4 | [500-file worker batch](QUALIFICATION.md), OCR, verified digests, retention, and a real ClamAV match on a harmless local fixture. | Qualify the release scanner’s production definitions and extended document corpus through the deployed inspection path. |
+| M5 | [Six-role audit](QUALIFICATION.md), blocked premature closure, reviewed proof, event signatures and a signed journal checkpoint. | Confirm checkpoint custody and retention with an independently controlled archive. |
+| M6 | Admin deadline alerts, owner notices, read-only observer export, signed sandbox receipt and post-restore retention gate. | Confirm sandbox delivery with the receiving team and run the restore gate under their backup policy. |
+| M7 | [Rule replay](OPERATIONS.md) with signed facts, revision and business date, 500-file worker run, OCR, integrity and recovery. | Validate resource ceilings for the complete worker and scanner stack and exercise the supported rule history on restored records. |
+| M8 | [26 public accessibility observations](QUALIFICATION.md), responsive workspace, theme, keyboard, backup quarantine and scanner checks. | Finish manual accessibility and independent security, dependency, repository and image review. |
+| M9 | 100% measured branch coverage for application Python and app.js, six-role audit, concurrent client checks, and a 25-session ten-minute soak. | Close the remaining browser failure-path matrix and shared-IP login burst gates, including the original spike latency target. |
+| M10 | Local builds, migration and seed, restore verification, guide, wiki sources, diagrams, two Python SBOMs | Reproduce from approved Git tree, satisfy remaining release gates and obtain approval for a local tag |
+
+The detailed criteria below preserve the original acceptance standards. See [verification](VERIFICATION.md) for previous checkpoints.
 
 ## M1 - Product research, domain architecture and delivery foundation
 
-- [ ] Define product scope, roles, journeys, original design and accessibility targets. Analyze at least three relevant design/product references and meaningful industry workflows. Document role/action matrix, logical ERD, architecture, domain invariants, security threats, data licensing and local sandbox boundaries. Roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
-- [ ] Establish repository conventions, pinned toolchains, modular architecture, API contracts, fixtures, Compose plan, CI and test strategy. Planned stack: Python, Django/DRF, Flask for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose.
+- [x] Define product scope, roles, journeys, original design and accessibility targets. Analyze at least three relevant design/product references and meaningful industry workflows. Document role/action matrix, logical ERD, architecture, domain invariants, security threats, data licensing and local sandbox boundaries. Roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
+- [x] Establish repository conventions, pinned toolchains, modular architecture, API contracts, fixtures, Compose plan, CI and test strategy. Planned stack: Python, Django/DRF, Flask for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 

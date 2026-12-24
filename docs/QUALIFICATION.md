@@ -1,0 +1,130 @@
+# Local release evidence
+
+Scope: local application, loopback browser and synthetic Docker Compose project. No hosted release. The 100% gate covers application Python in auditfletch, governance and processor. The test files and generated migrations are omitted. Browser JavaScript, styles, templates, qualification scripts, shell commands and external software have separate functional checks. Coverage does not certify security or compliance.
+
+## Environment and evidence
+
+Django development profile, loopback virtual network, synthetic data, PostgreSQL 17, Redis 7, ClamAV 1.5.5 (database revision 28210), Tesseract 5.5.0 and k6 1.4.2. ClamAV had initialized when the file batch began. The app, worker, scanner, processor, PostgreSQL and Redis all reported healthy in a separate build with empty database volumes. The new demo migrated through 0009, seeded, and the homepage and health route returned 200. The demo CSV reached clean state. The project source was copied to a separate directory excluding Git internals, ignored runtime and environment files. Migration, static collection, seed, configuration and release checks succeeded using the installed interpreter. The candidate uses uncommitted local sources. A true clean Git clone still requires a reviewed commit.
+
+- [Application dependency inventory](app.cdx.json) and [processor dependency inventory](processor.cdx.json) contain the installed Python dependencies of the two images.
+- [Local acceptance evidence](qualification.json) contains the measured module totals, browser sizes, sign-in scenarios and the five-minute sample. This aggregate omits job data, test account material and secrets.
+- [Desktop workspace rules](screenshots/chromium-1440-settings.png) and [narrow reports](screenshots/chromium-390-reports.png) show the seeded release. The repeated Firefox and WebKit checks verified the page layout and interactions. The two screenshots were captured on Chromium.
+
+## Measured results
+
+| Check | Observation |
+|---|---|
+| SQLite, Python 3.12 | 74 pytest tests and 21 subtests passed. 205.63 s |
+| Compose PostgreSQL and Redis, Python 3.12 | 74 tests and 21 subtests passed in 722.76 s, including the ten-client barrier. |
+| Coverage | 1,919 of 1,919 statements and 602 of 602 branches, zero missing, on both databases. CI checks the combined percentage and the missing branch list of each measured module. |
+| Migrations | Applied the review and processing migration from the existing schema. The next migration adds a read-only auditor choice. No pending model changes in the working copy. |
+| Browser workflow | Chromium, Firefox and WebKit at 1,440 and 390 CSS pixels. All six passed login, workspace rules, reports, team, control/audit/exception forms, control approval, attestation and offline/reconnect checks. |
+| Role scenarios | 5 clients across 5 roles completed in 6.61 s. 10 clients across those roles completed in 5.31 s. Each checked workspace access and role-specific reads, denial or creation, version changes where applicable and signed events. |
+| Inspection | 50 synthetic files took 18.83 s, 2.655 items/s. 49 clean and one malformed JSON invalid. The synthetic OCR image contained REVIEW. Extractor confidence was 90. Peak Python allocation in the producer was 5,939,314 bytes. |
+| Fault recovery | Stopped the isolated inspection service in the qualification stack. A file entered retry after its first attempt with download denied. Started the processor and made the retry due. The second attempt finished clean and the digest matched. |
+| Restore | Restored a PostgreSQL custom dump to a separate database. Verified 114 records, 206 signed events including previous signatures and 52 file digests with the same application key. |
+| Dependencies | Pip reported consistent dependencies locally and in the app and processor images. CycloneDX 1.6 inventories contain 30 application and 11 processor Python components. |
+
+The PostgreSQL test container needed a writable coverage path. Use COVERAGE_FILE=/app/runtime/.coverage in an unprivileged container. The first run wrote to /app and failed to persist the report after the tests passed. The rerun used the runtime directory.
+
+The final smoke run signed in to the fresh stack, opened workspace rules, reports, team, a control and two other creation forms. It verified the 15 demo history events, previewed the integration JSON and queried the scoped records API. The 390 px reports screen had a document width of 390 px. axe-core 4.10.3 reported no automated violations in 14 checks across seven authenticated routes at 390 and 1,440 px. Incomplete checks still require human review. The test opens a real browser and navigates through a synthetic approval cycle. Review onboarding, team invitations, suspension appeals, OCR, decisions, and restore with the separate tests listed in [Quality](QUALITY.md).
+
+### Browser interaction regression
+
+Run `npm ci --ignore-scripts`, `python -m playwright install chromium` and `python scripts/browser_interactions.py` after the development requirements are installed. The isolated Chromium run covered 319 statements, 52 functions and 141 branch outcomes in static/js/app.js. It covers keyboard focus, theme persistence, password visibility, form recovery, offline submission, a duplicate submit and provider callbacks using local fixtures. Live provider verification requires the configured service. The Istanbul gate checks both outcomes of measured JavaScript branches.
+
+The duplicate-submit handler previously marked an initial POST as busy after the verification handler had canceled it. The handler now skips canceled events. A failed check can be retried and the verified retry reaches the submission handler once. The rebuilt application served the corrected asset on the loopback demo.
+
+## Performance and recovery
+
+Local k6 ran against loopback Docker with synthetic users. One container shared the same source IP for every login. The default gate requires all checks to pass, zero HTTP failures and a 95th percentile below four seconds. The first four profiles ran sequentially.
+
+| Workload | Requests | Failing HTTP requests | p95 | p99 |
+|---|---:|---:|---:|---:|
+| Smoke | 10 | 0 | 2.25s | 3.2s |
+| Baseline, 5 then 10 clients | 166 | 0 | 3.21s | 4.67s |
+| Stress, peak 22 | 1,152 | 652 | 495.73ms | 2.3s |
+| Spike, peak 25 | 270 | 45 | 6.35s | 7.21s |
+| First five-minute soak | 844 | 93 | 268.6ms | 419.6ms |
+| Paced baseline | 90 | 0 | 3.15s | 3.71s |
+| Paced five-minute soak | 248 | 0 | 331.63ms | 2.72s |
+| 25 active sessions, sustained | 1,022 | 0 | 297.77ms | 2.05s |
+| 25 active sessions, burst | 246 | 0 | 1.56s | 2.47s |
+
+The first shared-IP runs produced HTTP 429 at login, redirects to sign-in and unauthenticated API responses. The original harness kept requesting workspace pages after authentication failed. It now checks the login response and session before browsing. The shared authentication limit remains ten writes per minute. Rejected traffic also affects the apparent latency. Failed profiles remain recorded. The new runs use slower pacing, a separate metric for active sessions and an isolated fixture.
+
+The two session profiles ramp 25 sign-ins over 200 seconds. The sustained profile holds the sessions for a further 110 seconds and ramps down. The burst profile waits for a common start time before releasing the first workspace reads. Each client waits six seconds after a read. Both runs achieved 25 authenticated sessions, 100% successful checks, zero HTTP failures and p95 below four seconds. The original fast login pressure exceeded the authentication budget. These measurements apply to the listed profiles only.
+
+## Reproduce on synthetic data
+
+Use a dedicated Compose project with disposable databases and a free loopback port. Record the project name. Keep the synthetic account files under the ignored runtime directory and remove access when testing is complete.
+
+1. Use the development steps in the README. Run the Python gate below from the project root after installing requirements-dev.txt.
+2. For PostgreSQL, configure POSTGRES_HOST, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB and a dedicated Redis database via REDIS_URL. Set DJANGO_DEBUG=1 and EVIDENCE_MODE=local for the test suite. The isolated-mode tests override this setting. A PostgreSQL role with test database creation permission is required. Rebuild the test image after asset changes. If mounting source files into an existing test image, mount the matching static directory as well and run `python manage.py collectstatic --noinput` inside the disposable test container before pytest. An earlier run mounted new templates against stale images, which prevented the four public-page cases from rendering.
+3. Build and start Compose. Set a unique INSPECTION_KEY of at least 32 characters. Run `docker compose exec app python manage.py seed_demo --email qa-browser@auditfletch.example`. Copy /app/runtime/demo-account.txt to runtime/qual-test-account.txt for the local Playwright runner. Install its engines and run scripts/browser_qualification.py. Use the qualification workspace alone. The script creates a control on each run and writes captures to runtime.
+4. On the disposable app, run scripts/qualification_users.py with manage.py shell, then scripts/parallel_qualification.py. Each script executes when loaded. Mount the fixture and scripts read-only, or copy them into /app/runtime. Copy /app/runtime/accounts.json to the ignored load directory with workspace_load.js. Run k6 on the Compose network, mounting that directory read-only as /qa. Each load profile expects 25 synthetic users. Separate independent runs by at least one minute to allow counters to expire.
+5. The worker batch uses a synthetic /app/runtime/verification.png bearing the word REVIEW. Copy scripts/inspection_qualification.py to the worker runtime and run via manage.py shell after the scanner is ready. scripts/verify_restore.py checks a separately restored database. Use the source signing key, in a controlled environment.
+
+```powershell
+$env:DJANGO_DEBUG = "1"
+$env:COVERAGE_FILE = "runtime/.coverage"
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py collectstatic --noinput
+python -m ruff check governance auditfletch processor scripts
+python -m coverage run --branch --source=governance,auditfletch,processor -m pytest -q
+python -m coverage report --omit="*/migrations/*,*/tests.py,*/test_*.py" --precision=2 --show-missing --fail-under=100
+python -m coverage json --omit="*/migrations/*,*/tests.py,*/test_*.py" -o runtime/coverage.json
+python scripts/check_branches.py runtime/coverage.json
+```
+
+## Inspection and recovery details
+
+ClamAV reported 1.5.5 with definition database 28210. Tesseract reported 5.5.0. Scanner data changes independently of the Python lock. The scanner returned a successful inspection for the seeded CSV on the fresh stack. Simulated blocked and unavailable contract responses exercise quarantine handling. The live outage and retry exercised service failure and recovery on an ordinary synthetic document.
+
+The workload scripts call only the synthetic development stack. The load generator uses a read-only mount with a local synthetic user file. Use the smoke, baseline, stress, spike and soak profiles to reproduce the initial shared-source limits. The sessionStress and sessionSpike profiles model active sessions. For sessionSpike, pass BURST_AT as a UTC epoch second about 212 seconds after starting k6. Use separate test runs with independent counter windows.
+
+## Candidate rerun
+
+SQLite and Compose PostgreSQL each passed 74 tests and 21 subtests. Each run covered 1,919 first-party Python statements and 602 branches. The restore verifier lives in the scripts folder. Include that directory alongside templates, static files and the application source when running the database suite from a mounted test image. The first rerun passed 73 tests and failed to load the verifier. The corrected container ran all 74 tests and the 100% coverage gate.
+
+The loopback demo has a development HTTP configuration. After the rebuild all six services started. Some container probes timed out during the parallel database run. Three direct health requests returned 200 in 0.20 to 0.21 seconds and the container subsequently reported healthy. The production settings rehearsal with a temporary local HTTPS origin and synthetic mail configuration raised Django W021 for HSTS preload. An operator must determine whether every part of the intended domain is eligible. The loopback demo has no public TLS or mail delivery.
+
+## Delivery checklist
+
+- [x] Apply fresh migrations, seed, run the system check and reach the release-profile homepage and health route on loopback.
+- [x] Run the same Python suite with SQLite and with PostgreSQL and Redis. Measure 100% statement and branch coverage in the declared application scope. Record generated and test exclusions.
+- [x] Verify a separate PostgreSQL restore with the original signing key, compare evidence digests and inspect the history chain.
+- [x] Measure signed-in clients using multiple roles, the concurrency barrier, extraction, outage recovery, real browser engines and paced load. Record the failing burst profiles alongside their reruns.
+- [x] Generate Python component inventories, check dependency consistency and prepare wiki sources and local user documentation.
+- [ ] Run a clean clone after approval of the complete source revision. Verify GitHub checks on that exact revision.
+- [ ] Close review gaps in the [roadmap](ROADMAP.md), including the shared-IP login burst, complete browser task matrix, human accessibility review and independent security assessment.
+- [ ] Obtain explicit approval for the release commit and local tag. Wiki publication and hosted deployment are separate operations.
+
+## Interactive access review
+
+The four example records illustrate a quarterly access review. Switch steps with the tabs, arrow buttons or keyboard. Chromium verified that the controls stayed reachable above the floating runner at widths of 320, 390 and 1,440 pixels. The runner tracks page progress horizontally and climbs in sync with the native return scroll. Frame measurements confirmed upward travel at all three widths. Chromium also exercised keyboard activation and the reduced-motion path. Firefox and WebKit passed the walkthrough and return checks at 390 and 1,440 pixels. Automated accessibility scans on the final step found zero violation groups at both widths in Chromium.
+
+## Public redesign checks
+
+The preceding SQLite and PostgreSQL runs each completed 68 tests and 21 subtests. During concurrent load the rate-limit test took more than its one-minute window. It now uses the test suite's fast password hasher for that one case. The actual request limit, production password settings and throttling period are unchanged. The first PostgreSQL pass produced a partial coverage result while the retention module was changing on the mounted host. The new run uses the finalized module. During the next PostgreSQL run, the test container omitted the restore verifier. Mount the scripts directory at /app/scripts with the matching source before starting the suite.
+
+Chromium exercised the public navigation, evidence waypoint and keyboard return at 320, 390, 820 and 1,440 CSS pixels. Firefox and WebKit followed the controls waypoint and returned to the top at 390 and 1,440 pixels. The first narrow layout clipped the background and intercepted a waypoint. The adjusted layer order and crop passed the interaction checks. The first signed-in visual check also identified poor contrast on the overview heading. A second desktop and mobile inspection verified the white heading. Automated axe checks across the home, controls, guide, login and workspace routes found zero violation groups at 390 and 1,440 pixels. The automated scan requires complementary human review.
+
+The loopback demo returned 13 public URLs in the sitemap. The final crawl checked 281 unique page and link combinations, including fragment targets. Both linked account routes had noindex headers. The robots file, sitemap, favicon and both machine-readable summaries returned HTTP 200. Each page rendered a unique title and meta description, one main heading and parseable JSON-LD. Canonical and Open Graph URLs agreed with each other and the sitemap path. These checks cover locally rendered markup. Public indexing, search appearance and field performance require observations from a publicly reachable release.
+
+The workspace overview uses one organization-scoped aggregate for workstream counts, approved controls, open risks, pending evidence and overdue records. The regression fixture includes records from another organization and verifies that the overview excludes them. Inventory bars use the largest workstream as the scale.
+
+## Additional local milestone evidence
+
+- A Chromium live-server test signed in six synthetic users across two policy cycles. It covered independent review, duplicate attestation protection in the companion server test, two completed policy revisions, checklist and sampling, a finding, proof review, closure failure, remediation and final closure. The read-only observer inspected the closed audit and obtained the integration count summary. The test used desktop and narrow layouts. The closure path ran at 390 pixels. Run `python -m pytest -q scripts/browser_review.py` after installing Playwright Chromium. The fixture uses Django's isolated database, synthetic evidence and the local file inspection state.
+- The sandbox receiver delivered and replayed a signed version 1 report over 49 synthetic journal events. Both receipts returned the same SHA-256. The integration tests also checked a changed risk threshold, a later risk decision, an unrelated workspace, a changed aggregate, malformed input, duplicate delivery, truncated history and modified events. Evidence retention tests cover expired bytes, a stale extracted field after purge and a retained closure reference. The restore check runs before the synthetic restore can be declared ready.
+- The scanner qualification ran the ClamAV engine inside a read-only container without networking. It matched the exact digest of a harmless marked text fixture and passed a different text document. This verifies real engine matching under the test database. The isolated service tests use a separate scanner definition set. Reproduce with `python scripts/scanner_qualification.py`. The fixture format follows the [ClamAV hash signature specification](https://docs.clamav.net/manual/Signatures/HashSignatures.html).
+- The 25-session endurance run used the candidate service in the disposable Docker project. After 200 seconds of staged authentication and 20 seconds at capacity, the test maintained 25 virtual users for 10 minutes and ramped down over 20 seconds. k6 measured 2,898 HTTP requests, zero failed requests, and 2,873 successful checks. The median was 199.73 ms, p95 was 1.88 s, p99 was 4.25 s and the maximum was 15.46 s. The p95 target was 4 s. Database qualification ran concurrently, so this result includes contention. Run the `sessionSoak` profile on the synthetic accounts, with the default app hostname on a rebuilt stack or `SERVICE=candidate` for the isolated test service.
+- The Chromium fixtures instrument first-party `static/js/app.js` with Istanbul. They enforce all 319 statements, 52 functions and 141 branch outcomes. Run `npm ci --ignore-scripts` with Node 22.19.0 before `python scripts/browser_interactions.py`. Each fixture uses isolated documents and local callback doubles. The earlier native function-entry count and Istanbul function counters have different denominators. The suite excludes the k6 driver, infrastructure and third-party scripts from its browser application metric.
+- The expanded worker run used 500 inputs over 323.09 s, or 1.548 items/s. There were 499 clean files and one deliberately invalid JSON file. At the last poll zero items were queued, retrying, blocked, scanning or failed. The image result contained the expected review marker and had confidence 90. Python's producer allocation peak was 8,567,249 bytes. This is a producer measurement. It excludes the database, queue and scanner processes. The qualification was concurrent with the Python suites. Run with `SAMPLE_COUNT=500` and the documented worker fixture.
+- All 13 public sitemap routes were checked in Chromium at 390 and 1,440 CSS pixels using axe-core. The 26 automated observations reported zero violation groups, duplicate ID errors or horizontal overflow. Each observation also returned incomplete checks for human review.
+
+## Release sign-off
+
+Record the exact source tree, container digests, dependencies and scanner definition version when cutting a release. The [application](app.cdx.json) and [processor](processor.cdx.json) manifests cover installed Python packages in the local images. OS libraries, scanner signatures and hosted services have independent inventories. The local reproduction uses working tree sources. A clean clone, repository CI, independent security review and a signed release tag require separate evidence. See the [milestone ledger](ROADMAP.md).
