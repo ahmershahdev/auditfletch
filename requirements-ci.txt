@@ -1,5 +1,7 @@
 # CPython 3.12, Linux x86_64. Use the wheel hashes from the pip installation report.
 amqp==5.4.2 --hash=sha256:e6e756b15c89c86818b48a4947a424706238afbf67d457428d3269bc4590db9e
+argon2-cffi==25.1.0 --hash=sha256:fdc8b074db390fccb6eb4a3604ae7231f219aa669a2652e0f20e16ba513d5741
+argon2-cffi-bindings==26.2.0 --hash=sha256:2d475baecbcb506e40ab1cb05a84c9cc913a8950061a4045fd0ec0eb54aa7fa2
 asgiref==3.14.0 --hash=sha256:45b323f140cf35211151344b25541a7221a54ac103353dff0eb9ef3a70817bf9
 billiard==4.3.2 --hash=sha256:37735a7b4117aafa73532b3b493db4c02fb85c0e69d5f3447f113fd30ff27872
 brotli==1.2.1 --hash=sha256:4b9dd0173ca5e01d1eb307d3c184fe8c09bdc168ede560889b1018d216d38c61
