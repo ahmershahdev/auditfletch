@@ -6,6 +6,12 @@ Use the README's Python setup or Docker Compose. The local Compose application l
 
 Create a local .env from .env.example. Set DJANGO_SECRET_KEY, POSTGRES_PASSWORD and INSPECTION_KEY to independent random values. Generate each using Python secrets.token_urlsafe(64). For a loopback demo, set SITE_URL=http://127.0.0.1:8000. Keep the file ignored. Workers and the processor require the same inspection key. Rotate them together on restart.
 
+## Account credentials
+
+New passwords use [Django?s Argon2id implementation](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/#using-argon2-with-django) with its standard parameters. A successful password check automatically upgrades an existing PBKDF2 entry. The first sign-in can therefore cost more than later sign-ins. Existing users can keep their passwords. An upgrade can invalidate an older session on another device.
+
+Keep `argon2-cffi` and the pinned bindings installed on all processes that read accounts, including any previous build used for recovery. Test a new synthetic user and an existing user after rebuilding. On this version of Django, budget about 100 MiB per simultaneous Argon2 operation in addition to normal worker memory. Preserve the sign-in limits when sizing the local demo. The browser reports the wait and the API returns JSON with the same retry interval.
+
 ## Account email and bot protection
 
 Registration and password recovery each issue a six-digit code. Enter the latest code within 10 minutes. After five incorrect entries, request a replacement. Successful verification or password change consumes the code. Each address can request up to four sends per purpose in 10 minutes.

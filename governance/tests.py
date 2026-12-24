@@ -413,6 +413,22 @@ class PublicTests(TestCase):
     def setUp(self):
         cache.clear()
 
+    def test_existing_sign_in_upgrades_to_argon2id(self):
+        from django.contrib.auth.hashers import identify_hasher, make_password
+
+        sample = "Synthetic-Login!34-demo"
+        email = "returning@example.test"
+        user = User.objects.create(
+            email=email, username=email, password=make_password(sample, hasher="pbkdf2_sha256"),
+        )
+        response = self.client.post(reverse("login"), {"username": email, "password": sample})
+        self.assertEqual(response.status_code, 302)
+        user.refresh_from_db()
+        self.assertEqual(identify_hasher(user.password).algorithm, "argon2")
+        self.assertTrue(user.password.startswith("argon2$argon2id$"))
+        self.assertTrue(user.check_password(sample))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
     def test_public_metadata_and_nonce(self):
         response = self.client.get("/")
         self.assertContains(response, "Governance, Risk &amp; Compliance Software")
