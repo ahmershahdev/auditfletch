@@ -1,5 +1,7 @@
 # Verification, benchmarking and release plan
 
+The first-party Python application uses pytest, branch coverage, server-rendered workflow tests, Celery contracts, Flask inspection tests and PostgreSQL concurrency tests. CI enforces 100% measured statement and branch coverage. See [measured scope](QUALIFICATION.md) for browser and workload results.
+
 ## Tests throughout development
 
 - Maintain a role/task/endpoint-to-test traceability matrix covering every supported user workflow, permitted/forbidden operation, domain invariant, device permission, worker job, integration, schema and error state. Test with seeded synthetic fixtures and isolated local services.
@@ -37,3 +39,19 @@ Verify a clean clone, install/build/seed, all test gates, final 5/10-user scenar
 - [Grafana k6 scenarios](https://grafana.com/docs/k6/latest/using-k6/scenarios/)
 - [OWASP ASVS](https://asvs.owasp.org/)
 - [OWASP MASVS](https://mas.owasp.org/)
+
+## Release roles and control points
+
+| Task | Decision boundary | Checks |
+|---|---|---|
+| Create, edit and assign | Roles, active owner, organization, record status, access revision and version | WorkflowTests, BoundaryTests, ConcurrencyTests |
+| Invite or change access | Administrator, expiring invitation and current membership. A role change revokes existing sessions. | WorkflowTests, BoundaryTests and OperationsTests |
+| Approve and attest | Review status, author and owner, risk rationale and expiry, locked revision, actor and record version | WorkflowTests and OperationsTests |
+| Upload and retry | Related request scope, duplicate digest and quarantined artifact. Administrators can retry a failed inspection. | OperationsTests, processor/tests.py and inspection_qualification.py |
+| Accept and download | Inspection state, coverage dates for requests, digest, review note on low OCR confidence | WorkflowTests, OperationsTests and inspection outage check |
+| Close an audit | Samples and checks when used, no unresolved findings, accepted remediation proof when required | WorkflowTests and OperationsTests |
+| Report, preview and export | Scoped queries, owner filters, CSV formula protection and signed chain verification | WorkflowTests, OperationsTests, browser_qualification.py and verify_restore.py |
+| Reminders and deletion | Hourly schedule, deadline uniqueness, optional closed-request retention and proof references | OperationsTests, auditfletch/jobs.py and maintain_workspace |
+| Offline and mobile | Connection event, preserved input while page stays open, keyboard, horizontal overflow and transitions | browser_qualification.py at 390 and 1440 pixels |
+
+The [qualification report](QUALIFICATION.md) defines the Python coverage scope. The role scripts use synthetic workspaces. Browser emulation, live network traffic, Django request clients, unit fixtures and fault injections verify different properties. Record the exact engine, fixture, duration and environment with every result.

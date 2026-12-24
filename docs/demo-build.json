@@ -1,0 +1,50 @@
+{
+  "scope": "Local six-service demo. Image identifiers describe the locally built candidate. No tags have been published.",
+  "toolchain": {
+    "hostPython": "3.12.10",
+    "node": "v22.19.0",
+    "compose": "5.5.1",
+    "docker": "29.8.2"
+  },
+  "services": {
+    "worker": {
+      "image": "auditfletchrelease-worker",
+      "digest": "sha256:36e9008a071ee71c50eae6aa712558ec057d98f40ffc6e387fb9e6a521f8d20e",
+      "imageId": "sha256:36e9008a071ee71c50eae6aa712558ec057d98f40ffc6e387fb9e6a521f8d20e"
+    },
+    "app": {
+      "image": "auditfletchrelease-app",
+      "digest": "sha256:52a756034bed9d44250b1a88ce850b278da4e4379fbf86ca147526752a7f7289",
+      "imageId": "sha256:52a756034bed9d44250b1a88ce850b278da4e4379fbf86ca147526752a7f7289"
+    },
+    "scanner": {
+      "image": "clamav/clamav:stable",
+      "digest": "sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd",
+      "imageId": "sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd"
+    },
+    "redis": {
+      "image": "redis:7-alpine",
+      "digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "imageId": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+    },
+    "db": {
+      "image": "postgres:17-alpine",
+      "digest": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+      "imageId": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+    },
+    "processor": {
+      "image": "auditfletchrelease-processor",
+      "digest": "sha256:d1abe590ae4c9afa589bc1f48f8ed0ba9929098892c1c280606af1b97f85f68b",
+      "imageId": "sha256:d1abe590ae4c9afa589bc1f48f8ed0ba9929098892c1c280606af1b97f85f68b"
+    }
+  },
+  "inputs": {
+    "Dockerfile": "ed98f6925965dd262bb6c62db6057f285ca8d35786c1001866e3213f3a4fc63b",
+    "processor/Dockerfile": "4e510744ee9d102acd0171ef19274e1c6a30c19a2c5a9eab371675119a35e7e6",
+    "requirements.txt": "f2fdcb199edb56df9d30d14bc2d2b98d6767dd7ff13dd73f3a1d9e1bc6f0e32d",
+    "processor/requirements.txt": "c18ede70438e915960f94e2cf7eba9361bde8342ac3ed408dd5c04412fa42045",
+    "requirements-dev.txt": "5fab8984d40cf78d43219e09dbeed8b2a6a878aa7679d2941f5e1d1e56891c3a",
+    "package-lock.json": "c76694f7519cc23e687bfc40c47b98a1857866963faecdd1905257d599fba5f1",
+    "compose.yaml": "b9a26578d429f18067073a3985a089ce3a1774b693f7af22c993a3f08d780fe9"
+  }
+}

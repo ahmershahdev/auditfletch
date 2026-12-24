@@ -1,25 +1,37 @@
-# User experience, visual research and discoverability
+# Product design and discoverability
 
-## Project design direction
+Auditfletch uses an original identity with a folded letter A and verification stroke. Glacier-blue gradients, arctic glass, deep navy and ice-blue surfaces create the visual identity. Self-hosted Manrope and Inter provide premium typography. The homepage maps controls, evidence and audit review onto an original alpine panorama. Each waypoint is a standard link. The image has two locally served WebP sizes, with a smaller crop for narrow screens. The editorial headings pair the sans serif with an italic serif. The navy footer groups product, resources and legal links. A separate floating link appears after scrolling, supports keyboard navigation and honors reduced motion.
 
-Auditfletch — Governance, risk and compliance evidence workflows.
+The product console prioritizes navigable workflows, record status, owners, due dates and actionable reports. It uses a consistent responsive grid, visible keyboard focus, touch-friendly controls, form errors, meaningful placeholders, status text and reduced-motion support. Workspace users can choose light, dark or system theme. The custom selection color, unselectable main headings and thin scrollbar are shared across the interface.
 
-Django platform for evidence-driven internal governance, audit scheduling, policy controls and accountable review workflows with Python document processing.
+## Research
 
-Use a purpose-designed product console with clear workflow navigation, accessible tables/forms, meaningful visualization, data provenance, and explicit loading and failure state. Public pages explain the implemented product and provide navigation. Avoid unnecessary effects in dense workflows.
+- [Godly](https://godly.website/) and [Godly design-system analysis](https://opendesign.cc/en/?open=godly) informed restrained editorial composition, neutral whitespace and clear typography.
+- [Awwwards Mobile Excellence guidance](https://www.awwwards.com/mobile-excellence-guidelines.pdf) informed legible controls, clear CTAs, responsive layouts and compact delivery.
+- [Vanta dashboard design case study](https://daysun-wbs.webflow.io/project/vanta) informed modular governance workflows and straightforward status visibility.
+- [Cyera AI Guardian, 2026 website award case](https://www.cssdesignawards.com/sites/cyera-ai-guardian/50227/) informed a distinct conceptual security visual; the Auditfletch illustration was generated specifically for the control/evidence relationship.
+- [Tenity's visual concept](https://dgrees.studio/works/tenity/) informed the crystal-glass material direction and differentiated product narratives.
 
-Roles: Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
+## Public discovery
 
-- Research at least three relevant Awwwards/product examples and domain workflows in M1, document inspiration and decisions, create original identity, information architecture, states, typography, spacing, tokens and accessible prototype. Use realistic assets where appropriate with licensing and attribution. Prioritize user task completion and originality.
-- Build responsive light/dark/system themes, keyboard-friendly controls, appropriate touch target sizes, visible focus, color-independent status and screen reader semantics. Use motion with purpose and reduced-motion alternatives. Add Three.js/3D or Lenis-style scroll only if it meaningfully communicates product behavior and respects accessibility/device capability. Do not place ornamental motion in critical transactions/tasks.
-- Design loading, empty, validation, permission denied, 404, error, offline and reconnect behavior. Cache safe shell/public content, protect private data, distinguish pending offline drafts from confirmed server mutations, reconcile versioned updates and revalidate permissions, prices, deadlines, capacity and transaction state.
-- Public web surfaces use meaningful headings, stable clean slugs, breadcrumbs where appropriate, real 404 status, canonical URLs, title/description, OG metadata, sitemap/robots and JSON-LD that matches visible content. Restrict private pages with authorization and noindex. Generate public-only llms.txt/llms-full.txt from accurate documentation.
-- Use public/private cache headers, fingerprinted assets, ETags, negotiated gzip/Brotli, compression of images, byte budgets, pagination/virtualized lists where needed, scoped cache keys and invalidation after writes. Native apps measure launch and resource use; web measures Core Web Vitals and slow/network-failure states. Avoid shared cache leaks.
-- At release capture actual consistent viewport screenshot grids in 2x2/3x3 layout for key role workflows, alt text, polished original logo, diagrams and setup. Include UI screenshots in README and wiki alongside actual test/benchmark evidence.
+The thirteen public pages, including the homepage, product pages, workflow guide, trust center, FAQ, about, terms and privacy, have canonical metadata, descriptive page titles, Open Graph and social previews, site/application/organization JSON-LD, breadcrumbs and breadcrumb structured data. The sitemap lists only those public pages. The public LLM files describe implemented capabilities. Account and workspace routes use authenticated access and contain noindex directives.
 
-## Sources
+Private responses bypass shared caching. Static assets use manifest fingerprints, compressed serving and immutable caching. Discovery resources use content-derived ETags. This supports performance while keeping record reads fresh after changes.
 
-- [Awwwards performance and usability guidance](https://www.awwwards.com/mobile-excellence-guidelines.pdf)
-- [Awwwards offline PWA design](https://pwa-book.awwwards.com/chapter-6)
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-- [Core Web Vitals](https://web.dev/articles/vitals)
+The design uses semantic HTML with CSS and a compact script for theme and mobile navigation. Browser verification and screenshot references are recorded in [verification](VERIFICATION.md).
+
+## Workspace interactions
+
+| Product pattern | Observation | Application in this workspace |
+|---|---|---|
+| [Vanta audit requests](https://help.vanta.com/en/articles/12293647-conducting-an-audit) | An auditor works against specific requests with their own details. | Start the upload from a linked request. Keep attachments grouped by that request and retain the same reference through review. |
+| [Drata policy renewals](https://help.drata.com/en/articles/13551591-manage-policy-renewals) | A renewal date separates a saved policy from the next occasion to review it. | Capture cadence in days, show the resulting deadline and record attestation against the exact approved version. |
+| [Secureframe risk management](https://support.secureframe.com/en/articles/15111220-risk-management-module) | Teams compare exposure using likelihood and impact. | Expose both factors, show the product, and let administrators set the reporting threshold for the workspace. |
+
+The original panel, field and left navigation styles continue through the administration and review pages. In the first desktop rendering, the grid compressed the labels for two independent review options into a vertical column of letters. The rules now use a full-width row with the checkbox beside its label. Browser checks exercise the keyboard and verify space for the label. On narrow reports, long headings wrap and counters keep their digits together. The integration preview stays inside the signed-in workspace.
+
+The local screenshots in [Workflows](WORKFLOWS.md#rendered-examples) use synthetic demo records. They show these specific screens and states. Validate keyboard navigation, zoom, theme switching, network loss and screen-reader announcements against the signed-in flows during release review.
+
+## Search previews
+
+The public page title identifies the topic and product. Each page pairs a visible heading with a description specific to its workflow. The landing page highlights governance, risk and compliance, and the controls, risks, evidence and audit pages target their own tasks. Recheck canonical links, Open Graph metadata and JSON-LD against the sitemap after editing the public catalog. Search engines may select different title links and snippets. See Google's [title link guidance](https://developers.google.com/search/docs/appearance/title-link) and [snippet guidance](https://developers.google.com/search/docs/appearance/snippet).
