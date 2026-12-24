@@ -5,6 +5,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from PIL import Image
+from werkzeug.test import Client
 
 from .server import app, clean_stream, extract, recognize
 
@@ -49,8 +50,13 @@ class InspectionTests(TestCase):
     @patch.dict(os.environ, {"INSPECTION_KEY": "test-only-" * 4})
     @patch("processor.server.clean_stream")
     def test_inspection_contract(self, scanner):
-        client = app.test_client()
+        client = Client(app, use_cookies=False)
         headers = {"X-Inspection-Key": os.environ["INSPECTION_KEY"], "X-Extension": ".txt"}
+        self.assertEqual(client.post("/").status_code, 404)
+        self.assertEqual(client.get("/inspect").status_code, 405)
+        for field in ({"Origin": "https://example.test"}, {"Cookie": "context=demo"}):
+            response = client.post("/inspect", headers={**headers, **field}, data=b"proof")
+            self.assertEqual(response.status_code, 403)
         self.assertEqual(client.post("/inspect").status_code, 403)
         self.assertEqual(client.post("/inspect", headers={**headers, "X-Extension": ".bin"}).status_code, 415)
         self.assertEqual(client.post("/inspect", headers=headers, data=bytes(1048577)).status_code, 413)

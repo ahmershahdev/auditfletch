@@ -8,11 +8,8 @@ import socket
 import struct
 import subprocess
 
-
-from flask import Flask, abort, request
-
-app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
+from werkzeug.exceptions import Forbidden, MethodNotAllowed, NotFound, UnsupportedMediaType
+from werkzeug.wrappers import Request, Response
 
 
 def clean_stream(content):
@@ -83,20 +80,32 @@ def extract(content, extension):
     return {"state": "clean", "text": text, "confidence": confidence, "fields": fields}
 
 
-@app.post("/inspect")
-def inspect_file():
+def result(payload, status=200):
+    return Response(json.dumps(payload), status=status, mimetype="application/json")
+
+
+@Request.application
+def app(request):
+    if request.path != "/inspect":
+        raise NotFound
+    if request.method != "POST":
+        raise MethodNotAllowed(valid_methods=["POST"])
+    if "Origin" in request.headers or "Cookie" in request.headers:
+        raise Forbidden
+
     key = os.getenv("INSPECTION_KEY", "")
     if len(key) < 32 or not secrets.compare_digest(key.encode(), request.headers.get("X-Inspection-Key", "").encode()):
-        abort(403)
+        raise Forbidden
     extension = request.headers.get("X-Extension")
     if extension not in {".txt", ".csv", ".json", ".png", ".jpg"}:
-        abort(415)
+        raise UnsupportedMediaType
+    request.max_content_length = 1024 * 1024
     content = request.get_data(cache=False)
     try:
         if not clean_stream(content):
-            return {"state": "blocked"}
-        return extract(content, extension)
+            return result({"state": "blocked"})
+        return result(extract(content, extension))
     except (OSError, subprocess.SubprocessError):
-        return {"state": "unavailable"}, 503
+        return result({"state": "unavailable"}, status=503)
     except (ValueError, csv.Error, RecursionError):
-        return {"state": "invalid"}
+        return result({"state": "invalid"})
