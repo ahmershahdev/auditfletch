@@ -1,0 +1,19 @@
+{% extends "workspace.html" %}
+{% load workflow_display %}
+{% block title %}Reports Â· Auditfletch{% endblock %}
+{% block crumb %}Reports{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Operations</span><h1>Reports<span class="brand-dot">.</span></h1><p>Review your organization's records by workflow status.</p></div><div class="header-actions">{% if member.role == "admin" or member.role == "auditor" or member.role == "observer" or member.role == "reviewer" %}<a class="button secondary" href="{% url 'audit_export' %}">Export history â†“</a>{% endif %}<a class="button primary" href="{% url 'export' %}">Export CSV â†“</a></div></div>
+<section class="panel"><div class="panel-head"><h2>Record summary</h2></div>{% if rows %}<div class="table-scroll summary-table" tabindex="0" role="region" aria-label="Record summary"><table><thead><tr><th>Workstream</th><th>Status</th><th>Records</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.kind|capfirst }}</td><td><span class="status {{ row.status }}">{{ row.status|status_name }}</span></td><td>{{ row.total }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><h2>No data to report</h2><p>Reports reflect records as your team creates them.</p></div>{% endif %}</section>
+<div class="rule-heading" id="completeness"><h2>Completeness checks</h2><p>Automatically evaluated against current workspace records.</p></div><div class="rules-grid">{% for rule in rules %}<section class="panel"><div class="panel-head"><div><h2>{{ rule.title }}</h2><p>{{ rule.description }}</p></div><strong class="rule-count">{{ rule.count }}</strong></div>{% for record in rule.records %}<a class="task" href="{% url 'record_detail' record.pk %}"><div><strong>{{ record.title }}</strong><small>{{ record.get_kind_display }}</small></div><span aria-hidden="true">â†—</span></a>{% empty %}<p class="quiet">No records flagged.</p>{% endfor %}{% if rule.count > 10 %}<p class="quiet">Showing the first ten flagged records.</p>{% endif %}</section>{% endfor %}</div>
+
+<section class="panel report-tools"><div class="panel-head"><h2>Report templates</h2><span>Rules v{{ policy.revision }}</span></div>
+<div class="header-actions"><a class="button secondary" href="{% url 'export' %}?template=coverage">Control coverage CSV</a>
+<a class="button secondary" href="{% url 'export' %}?template=remediation">Open remediation CSV</a>
+{% if member.role == "admin" or member.role == "auditor" or member.role == "observer" %}<a class="button secondary" href="{% url 'export' %}?template=sandbox">Preview integration JSON</a>{% endif %}</div>
+{% if member.role != "admin" and member.role != "reviewer" and member.role != "auditor" and member.role != "observer" %}<p>CSV files include only records assigned to you.</p>{% endif %}</section>
+<div class="detail-grid"><section class="panel"><div class="panel-head"><h2>Framework coverage</h2></div>
+{% for row in coverage %}<div class="task"><strong>{{ row.framework|default:"Unassigned" }}</strong><span>{{ row.approved }} of {{ row.total }} approved</span></div>{% empty %}<p class="quiet">Add controls to measure coverage.</p>{% endfor %}</section>
+<section class="panel"><div class="panel-head"><h2>Oldest open issues</h2></div>
+{% for issue in aging %}<a class="task" href="{% url 'record_detail' issue.pk %}"><strong>{{ issue.title }}</strong><small>{{ issue.created_at|timesince }}</small></a>{% empty %}<p class="quiet">No open findings or actions.</p>{% endfor %}</section></div>
+{% endblock %}

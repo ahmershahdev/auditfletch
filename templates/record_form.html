@@ -1,0 +1,7 @@
+{% extends "workspace.html" %}
+{% block title %}{% if record %}Edit{% else %}New{% endif %} {{ section.2 }} · Auditfletch{% endblock %}
+{% block crumb %}<a href="{% url 'record_list' kind %}">{{ section.0 }}</a><span>/</span>{% if record %}Edit{% else %}New{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">{{ section.0 }}</span><h1>{% if record %}Edit{% else %}New{% endif %} {{ section.2|lower }}<span class="brand-dot">.</span></h1><p>Set the details and accountability for this record.</p></div></div>
+<form class="panel record-form" method="post" enctype="multipart/form-data">{% csrf_token %}{% include "form_fields.html" %}<div class="form-actions"><a class="button secondary" href="{% if record %}{% url 'record_detail' record.pk %}{% else %}{% url 'record_list' kind %}{% endif %}">Cancel</a><button class="button primary" type="submit">Save {{ section.2|lower }}</button></div></form>
+{% endblock %}

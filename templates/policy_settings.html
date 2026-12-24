@@ -1,0 +1,12 @@
+{% extends "workspace.html" %}
+{% block title %}Workspace rules | Auditfletch{% endblock %}
+{% block crumb %}Workspace rules{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">Administration &middot; Revision {{ revision }}</span>
+<h1>Workspace rules<span class="brand-dot">.</span></h1>
+<p>New rules apply to the next edit or decision. Earlier decisions keep their signed history.</p></div></div>
+<form method="post" class="panel record-form">{% csrf_token %}
+{% include "form_fields.html" %}
+<div class="form-actions"><a class="button secondary" href="{% url 'reports' %}">Reports</a>
+<button type="submit" class="button primary">Publish revision</button></div></form>
+{% endblock %}
