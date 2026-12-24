@@ -332,6 +332,7 @@ def check_recovery(page):
 
 
 def check_choices(page):
+    page.clock.install()
     page.set_content("""
         <template id="ridge-guide"><svg aria-hidden="true"><path/></svg></template>
         <form>
@@ -385,6 +386,7 @@ def check_choices(page):
     trigger.press("ArrowUp")
     trigger.press("End")
     trigger.press("Home")
+    page.clock.fast_forward(700)
     trigger.press("z")
     trigger.press("Escape")
     assert trigger.inner_text() == "Active"
