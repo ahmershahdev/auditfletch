@@ -1,0 +1,56 @@
+from django.urls import path
+from django.contrib.auth import views as auth_views
+from django.contrib.auth.views import LogoutView
+from django.views.generic import RedirectView
+from governance import api, views, identity, public
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("guide/", views.guide, name="guide"),
+    path("favicon.ico", views.favicon, name="favicon"),
+    path("health/", views.health, name="health"),
+    path("robots.txt", views.discover, {"name": "robots.txt"}),
+    path("sitemap.xml", views.discover, {"name": "sitemap.xml"}),
+    path("llms.txt", views.discover, {"name": "llms.txt"}),
+    path("llms-full.txt", views.discover, {"name": "llms-full.txt"}),
+    path("account/login/", views.SignIn.as_view(), name="login"),
+    path("account/signup/", views.signup, name="signup"),
+    path("account/invite/<str:token>/", views.signup, name="invite"),
+    path("account/logout/", LogoutView.as_view(), name="logout"),
+    path("account/verify/", identity.activate, name="activate"),
+    path("account/activate/<str:token>/", identity.activate, name="legacy_activate"),
+    path("account/activate/", identity.resend_activation, name="resend_activation"),
+    path("account/challenge/", identity.challenge, name="mfa_challenge"),
+    path("account/security/", identity.account_security, name="account_security"),
+    path("account/security/qr/", identity.enrollment_qr, name="enrollment_qr"),
+    path("account/password/change/", auth_views.PasswordChangeView.as_view(template_name="registration/password_change.html", success_url="/account/security/"), name="password_change"),
+    path("account/password/reset/", identity.password_reset, name="password_reset"),
+    path("account/password/reset/verify/", identity.password_reset_confirm, name="password_reset_confirm"),
+    path("account/password/reset/sent/", RedirectView.as_view(pattern_name="password_reset_confirm"), name="password_reset_done"),
+    path("account/password/reset/<uidb64>/<token>/", identity.password_reset_confirm, name="legacy_password_reset_confirm"),
+    path("account/password/reset/complete/", auth_views.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
+    path("workspace/", views.dashboard, name="dashboard"),
+    path("workspace/search/", views.workspace_search, name="workspace_search"),
+    path("workspace/api/v1/openapi.json", api.schema, name="api_schema"),
+    path("workspace/api/v1/records/", api.records, name="api_records"),
+    path("workspace/api/v1/records/<uuid:pk>/", api.record, name="api_record"),
+    path("workspace/reports/", views.reports, name="reports"),
+    path("workspace/reports/export/", views.export, name="export"),
+    path("workspace/reports/history/", views.audit_export, name="audit_export"),
+    path("account/appeal/", views.appeal, name="appeal"),
+    path("workspace/settings/", views.policy_settings, name="policy_settings"),
+    path("workspace/record/<uuid:pk>/attest/", views.attest, name="attest"),
+    path("workspace/record/<uuid:pk>/retry/", views.inspection_retry, name="inspection_retry"),
+    path("workspace/team/", views.team, name="team"),
+    path("workspace/team/member/<int:pk>/", views.change_member, name="change_member"),
+    path("workspace/team/invitation/<int:pk>/revoke/", views.revoke_invite, name="revoke_invite"),
+    path("workspace/record/<uuid:pk>/", views.record_detail, name="record_detail"),
+    path("workspace/record/<uuid:pk>/edit/", views.record_form, name="record_edit"),
+    path("workspace/record/<uuid:pk>/transition/", views.transition, name="transition"),
+    path("workspace/record/<uuid:pk>/download/", views.download, name="download"),
+    path("workspace/<str:kind>/", views.record_list, name="record_list"),
+    path("workspace/<str:kind>/new/", views.record_form, name="record_new"),
+    path("<slug:slug>/", public.page, name="public_page"),
+]
+handler404 = views.not_found
+handler500 = views.server_error
