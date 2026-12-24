@@ -6,21 +6,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_DB: auditfletch
-          POSTGRES_USER: auditfletch
-          POSTGRES_PASSWORD: ci-ephemeral-database
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U auditfletch"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
       redis:
         image: redis:7-alpine
         ports:
@@ -31,17 +18,27 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_DB: auditfletch
       POSTGRES_USER: auditfletch
-      POSTGRES_PASSWORD: ci-ephemeral-database
       REDIS_URL: redis://localhost:6379/0
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements-dev.txt
+      - name: Start a private database for this run
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          echo "POSTGRES_PASSWORD=$POSTGRES_PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name test-db -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_DB -e POSTGRES_USER -e POSTGRES_PASSWORD \
+            --health-cmd "pg_isready -U $POSTGRES_USER" --health-interval 3s \
+            --health-timeout 3s --health-retries 10 postgres:17-alpine
+          timeout 50 bash -c 'until docker exec test-db pg_isready -h 127.0.0.1 -U "$POSTGRES_USER"; do sleep 2; done'
+      - run: python -m pip install --only-binary=:all: -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22.19.0"
           cache: npm
@@ -56,4 +53,4 @@ jobs:
       - run: coverage run --branch --source=governance,auditfletch,processor -m pytest -q
       - run: coverage report --omit="*/migrations/*,*/tests.py,*/test_*.py" --show-missing --precision=2 --fail-under=100
       - run: coverage json --omit="*/migrations/*,*/tests.py,*/test_*.py" -o runtime/coverage.json
-      - run: python scripts/check_branches.py runtime/coverage.json
+      - run: python scripts/check_branches.py
