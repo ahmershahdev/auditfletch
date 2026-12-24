@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Workflow guide · Auditfletch{% endblock %}
+{% block description %}Learn how to create controls, request evidence, review decisions, conduct audits and track remediation in Auditfletch.{% endblock %}
+{% block og_title %}Workflow guide · Auditfletch{% endblock %}
+{% block og_description %}Learn how to create controls, request evidence, review decisions, conduct audits and track remediation in Auditfletch.{% endblock %}
+{% block schema %}<script type="application/ld+json" nonce="{{ csp_nonce }}">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Workflow guide","url":"{{ site_url|escapejs }}/guide/","description":"Learn how to create controls, request evidence, review decisions, conduct audits and track remediation in Auditfletch."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"{{ site_url|escapejs }}/"},{"@type":"ListItem","position":2,"name":"Workflow guide","item":"{{ site_url|escapejs }}/guide/"}]}]}</script>{% endblock %}
+{% block body %}
+{% include "public_header.html" %}
+<main id="main" class="wrap guide">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Workflow guide</span></nav>
+  <header class="guide-heading"><span class="eyebrow">Getting started</span><h1>From control<br>to confidence<span class="brand-dot">.</span></h1><p>Follow a control through evidence collection, review, audit and remediation. Every stage has an accountable owner and a recorded decision.</p></header>
+  <div class="guide-layout"><nav aria-label="On this page" class="guide-nav"><a href="#setup">Set up your workspace</a><a href="#controls">Define controls and risks</a><a href="#evidence">Collect evidence</a><a href="#audits">Conduct an audit</a><a href="#reports">Review reports</a></nav><article class="guide-content">
+    <section id="setup"><h2>Set up your workspace</h2><p>Create an organization and invite colleagues from Team. Select a role for each invitation, share the private link with the intended person and have them create their account within 48 hours.</p><p>Administrators manage the whole workspace. Control owners, policy managers, risk managers, contributors and auditors create records in their workstreams. Reviewers make approval decisions.</p></section>
+    <section id="controls"><h2>Define controls and risks</h2><p>In Controls, create a requirement with a reference, framework, department, owner and due date. Move it from draft to active, then submit for review. In Policies, use the version history to trace updates and approvals. Score risks with likelihood and impact values from one to five, and connect each risk to a control.</p></section>
+    <section id="evidence"><h2>Collect evidence</h2><p>Create an evidence request linked to a control. The contributor uploads a UTF-8 text, CSV or JSON file up to 1 MB and links it to the request. Auditfletch extracts searchable text and records a SHA-256 digest. The reviewer can verify and accept or reject the evidence. A request needs accepted evidence before it can be accepted or closed.</p></section>
+    <section id="audits"><h2>Conduct an audit</h2><p>Plan an audit and describe the scope and owner. Record findings against the audit, assign remediation to findings or risks, and move each action through review to closure. Linked open remediation and findings must close before their parent finding or audit can close.</p></section>
+    <section id="reports"><h2>Review reports</h2><p>The Overview shows approved control coverage, open risk, evidence awaiting review and overdue items. Reports groups records by status and exports CSV or signed activity history. The activity history records the actor, record version, transition and signature.</p><a class="button primary large" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'signup' %}{% endif %}">Open your workspace ↗</a></section>
+  </article></div>
+</main>
+{% include "public_footer.html" %}
+{% endblock %}

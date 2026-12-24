@@ -1,0 +1,7 @@
+{% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}
+  {% if field.is_hidden %}{{ field }}{{ field.errors }}
+  {% elif field.name == "accept_terms" %}<div class="form-field checkbox-field{% if field.errors %} invalid{% endif %}">{{ field }}<label for="{{ field.id_for_label }}">I agree to the <a class="inline-legal" href="{% url 'public_page' 'terms' %}">Terms of service</a> and acknowledge the <a class="inline-legal" href="{% url 'public_page' 'privacy' %}">Privacy policy</a>.</label>{{ field.errors }}</div>
+  {% elif field.field.widget.input_type == "checkbox" %}<div class="form-field checkbox-field{% if field.errors %} invalid{% endif %}">{{ field }}{{ field.label_tag }}{{ field.errors }}</div>
+  {% else %}<div class="form-field{% if field.errors %} invalid{% endif %}">{{ field.label_tag }}{{ field }}{% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}{{ field.errors }}</div>{% endif %}
+{% endfor %}
