@@ -1,10 +1,13 @@
 # Auditfletch
 
-> Planned governance, risk and compliance evidence workflows. Current documentation describes intended features and verification.
+> Evidence-driven governance, risk and compliance workflows for organizations. Coordinate controls, policies, risks, evidence, audits, findings and remediation with accountable owners and review decisions.
 
-- [README](https://github.com/ahmershahdev/auditfletch/blob/main/README.md)
-- [Roadmap](https://github.com/ahmershahdev/auditfletch/blob/main/docs/ROADMAP.md)
-- [Architecture](https://github.com/ahmershahdev/auditfletch/blob/main/docs/ARCHITECTURE.md)
-- [Security](https://github.com/ahmershahdev/auditfletch/blob/main/docs/SECURITY-ENGINEERING.md)
-- [Quality](https://github.com/ahmershahdev/auditfletch/blob/main/docs/QUALITY.md)
-- [Design](https://github.com/ahmershahdev/auditfletch/blob/main/docs/DESIGN.md)
+- [Auditfletch homepage](https://auditfletch.ahmershah.dev/): Product overview and capabilities.
+- [Platform](https://auditfletch.ahmershah.dev/platform/): Connected governance workstreams.
+- [Trust center](https://auditfletch.ahmershah.dev/security/): Account and record security.
+- [FAQ](https://auditfletch.ahmershah.dev/faq/): Product questions.
+- [Terms of service](https://auditfletch.ahmershah.dev/terms/): Conditions of service use.
+- [Privacy policy](https://auditfletch.ahmershah.dev/privacy/): Information handling.
+- [Workflow guide](https://auditfletch.ahmershah.dev/guide/): How to create controls, collect evidence, conduct audits and review reports.
+- [Extended product documentation](https://auditfletch.ahmershah.dev/llms-full.txt): Public product details and supported workflows.
+- [Sitemap](https://auditfletch.ahmershah.dev/sitemap.xml): Indexable public pages.
