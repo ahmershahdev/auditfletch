@@ -1,41 +1,17 @@
 {
   "components": [
     {
-      "bom-ref": "requirements-L12",
-      "description": "requirements line 12: Django==5.2.20",
+      "bom-ref": "requirements-L2",
+      "description": "requirements line 2: amqp==5.4.2 --hash=sha256:e6e756b15c89c86818b48a4947a424706238afbf67d457428d3269bc4590db9e",
       "externalReferences": [
         {
           "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/Django/"
-        }
-      ],
-      "name": "Django",
-      "purl": "pkg:pypi/django@5.2.20",
-      "type": "library",
-      "version": "5.2.20"
-    },
-    {
-      "bom-ref": "requirements-L21",
-      "description": "requirements line 21: PyOTP==2.12.5",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/PyOTP/"
-        }
-      ],
-      "name": "PyOTP",
-      "purl": "pkg:pypi/pyotp@2.12.5",
-      "type": "library",
-      "version": "2.12.5"
-    },
-    {
-      "bom-ref": "requirements-L1",
-      "description": "requirements line 1: amqp==5.4.2",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e6e756b15c89c86818b48a4947a424706238afbf67d457428d3269bc4590db9e"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/amqp/"
         }
@@ -46,11 +22,17 @@
       "version": "5.4.2"
     },
     {
-      "bom-ref": "requirements-L2",
-      "description": "requirements line 2: asgiref==3.14.0",
+      "bom-ref": "requirements-L3",
+      "description": "requirements line 3: asgiref==3.14.0 --hash=sha256:45b323f140cf35211151344b25541a7221a54ac103353dff0eb9ef3a70817bf9",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "45b323f140cf35211151344b25541a7221a54ac103353dff0eb9ef3a70817bf9"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/asgiref/"
         }
@@ -61,11 +43,17 @@
       "version": "3.14.0"
     },
     {
-      "bom-ref": "requirements-L3",
-      "description": "requirements line 3: billiard==4.3.2",
+      "bom-ref": "requirements-L4",
+      "description": "requirements line 4: billiard==4.3.2 --hash=sha256:37735a7b4117aafa73532b3b493db4c02fb85c0e69d5f3447f113fd30ff27872",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "37735a7b4117aafa73532b3b493db4c02fb85c0e69d5f3447f113fd30ff27872"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/billiard/"
         }
@@ -76,11 +64,17 @@
       "version": "4.3.2"
     },
     {
-      "bom-ref": "requirements-L4",
-      "description": "requirements line 4: brotli==1.2.1",
+      "bom-ref": "requirements-L5",
+      "description": "requirements line 5: brotli==1.2.1 --hash=sha256:4b9dd0173ca5e01d1eb307d3c184fe8c09bdc168ede560889b1018d216d38c61",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4b9dd0173ca5e01d1eb307d3c184fe8c09bdc168ede560889b1018d216d38c61"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/brotli/"
         }
@@ -91,11 +85,17 @@
       "version": "1.2.1"
     },
     {
-      "bom-ref": "requirements-L5",
-      "description": "requirements line 5: celery==5.5.3",
+      "bom-ref": "requirements-L6",
+      "description": "requirements line 6: celery==5.5.3 --hash=sha256:0b5761a07057acee94694464ca482416b959568904c9dfa41ce8413a7d65d525",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0b5761a07057acee94694464ca482416b959568904c9dfa41ce8413a7d65d525"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/celery/"
         }
@@ -106,11 +106,17 @@
       "version": "5.5.3"
     },
     {
-      "bom-ref": "requirements-L6",
-      "description": "requirements line 6: cffi==2.1.1",
+      "bom-ref": "requirements-L7",
+      "description": "requirements line 7: cffi==2.1.1 --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/cffi/"
         }
@@ -121,11 +127,17 @@
       "version": "2.1.1"
     },
     {
-      "bom-ref": "requirements-L7",
-      "description": "requirements line 7: click==8.5.1",
+      "bom-ref": "requirements-L8",
+      "description": "requirements line 8: click==8.5.1 --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/click/"
         }
@@ -136,11 +148,17 @@
       "version": "8.5.1"
     },
     {
-      "bom-ref": "requirements-L8",
-      "description": "requirements line 8: click-didyoumean==0.3.1",
+      "bom-ref": "requirements-L9",
+      "description": "requirements line 9: click-didyoumean==0.3.1 --hash=sha256:5c4bb6007cfea5f2fd6583a2fb6701a22a41eb98957e63d0fac41c10e7c3117c",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "5c4bb6007cfea5f2fd6583a2fb6701a22a41eb98957e63d0fac41c10e7c3117c"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/click-didyoumean/"
         }
@@ -151,11 +169,17 @@
       "version": "0.3.1"
     },
     {
-      "bom-ref": "requirements-L9",
-      "description": "requirements line 9: click-plugins==1.1.1.2",
+      "bom-ref": "requirements-L10",
+      "description": "requirements line 10: click-plugins==1.1.1.2 --hash=sha256:008d65743833ffc1f5417bf0e78e8d2c23aab04d9745ba817bd3e71b0feb6aa6",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "008d65743833ffc1f5417bf0e78e8d2c23aab04d9745ba817bd3e71b0feb6aa6"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/click-plugins/"
         }
@@ -166,11 +190,17 @@
       "version": "1.1.1.2"
     },
     {
-      "bom-ref": "requirements-L10",
-      "description": "requirements line 10: click-repl==0.4.1",
+      "bom-ref": "requirements-L11",
+      "description": "requirements line 11: click-repl==0.4.1 --hash=sha256:5cb10881d4c5ebaa8695eceb69911af3062ee78342812b713564b17aad333eb5",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "5cb10881d4c5ebaa8695eceb69911af3062ee78342812b713564b17aad333eb5"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/click-repl/"
         }
@@ -181,26 +211,59 @@
       "version": "0.4.1"
     },
     {
-      "bom-ref": "requirements-L11",
-      "description": "requirements line 11: cryptography==47.0.0",
+      "bom-ref": "requirements-L12",
+      "description": "requirements line 12: cryptography==50.0.0 --hash=sha256:82148ec5bddac30b51a5b3c1945075f896fa022cb93f8e4a01e9f6ee95292c5f",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "82148ec5bddac30b51a5b3c1945075f896fa022cb93f8e4a01e9f6ee95292c5f"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/cryptography/"
         }
       ],
       "name": "cryptography",
-      "purl": "pkg:pypi/cryptography@47.0.0",
+      "purl": "pkg:pypi/cryptography@50.0.0",
       "type": "library",
-      "version": "47.0.0"
+      "version": "50.0.0"
     },
     {
       "bom-ref": "requirements-L13",
-      "description": "requirements line 13: gunicorn==23.0.0",
+      "description": "requirements line 13: django==5.2.20 --hash=sha256:3b06f7a4843dea6bc14e33daf2044a40dc6df8c2105765ea03a29c64b61be0e0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3b06f7a4843dea6bc14e33daf2044a40dc6df8c2105765ea03a29c64b61be0e0"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/django/"
+        }
+      ],
+      "name": "django",
+      "purl": "pkg:pypi/django@5.2.20",
+      "type": "library",
+      "version": "5.2.20"
+    },
+    {
+      "bom-ref": "requirements-L14",
+      "description": "requirements line 14: gunicorn==23.0.0 --hash=sha256:ec400d38950de4dfd418cff8328b2c8faed0edb0d517d3394e457c317908ca4d",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ec400d38950de4dfd418cff8328b2c8faed0edb0d517d3394e457c317908ca4d"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/gunicorn/"
         }
@@ -211,11 +274,17 @@
       "version": "23.0.0"
     },
     {
-      "bom-ref": "requirements-L14",
-      "description": "requirements line 14: kombu==5.5.4",
+      "bom-ref": "requirements-L15",
+      "description": "requirements line 15: kombu==5.5.4 --hash=sha256:a12ed0557c238897d8e518f1d1fdf84bd1516c5e305af2dacd85c2015115feb8",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a12ed0557c238897d8e518f1d1fdf84bd1516c5e305af2dacd85c2015115feb8"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/kombu/"
         }
@@ -226,11 +295,17 @@
       "version": "5.5.4"
     },
     {
-      "bom-ref": "requirements-L15",
-      "description": "requirements line 15: packaging==26.4",
+      "bom-ref": "requirements-L16",
+      "description": "requirements line 16: packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/packaging/"
         }
@@ -241,41 +316,38 @@
       "version": "26.4"
     },
     {
-      "bom-ref": "requirements-L16",
-      "description": "requirements line 16: pip==25.0.1",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pip/"
-        }
-      ],
-      "name": "pip",
-      "purl": "pkg:pypi/pip@25.0.1",
-      "type": "library",
-      "version": "25.0.1"
-    },
-    {
       "bom-ref": "requirements-L17",
-      "description": "requirements line 17: prompt_toolkit==3.0.53",
+      "description": "requirements line 17: prompt-toolkit==3.0.53 --hash=sha256:01c0891d7f9237d5e339f7d3e42cdae80b7534abb1c7c0e3352efba6231492f2",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "01c0891d7f9237d5e339f7d3e42cdae80b7534abb1c7c0e3352efba6231492f2"
+            }
+          ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/prompt_toolkit/"
+          "url": "https://pypi.org/simple/prompt-toolkit/"
         }
       ],
-      "name": "prompt_toolkit",
+      "name": "prompt-toolkit",
       "purl": "pkg:pypi/prompt-toolkit@3.0.53",
       "type": "library",
       "version": "3.0.53"
     },
     {
       "bom-ref": "requirements-L18",
-      "description": "requirements line 18: psycopg==3.3.10",
+      "description": "requirements line 18: psycopg==3.3.10 --hash=sha256:a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/psycopg/"
         }
@@ -287,10 +359,16 @@
     },
     {
       "bom-ref": "requirements-L19",
-      "description": "requirements line 19: psycopg-binary==3.3.10",
+      "description": "requirements line 19: psycopg-binary==3.3.10 --hash=sha256:65e34b4ed6435022128c8a070ef8ae3476590ba7be4b6a4c418189791a90a8f8",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "65e34b4ed6435022128c8a070ef8ae3476590ba7be4b6a4c418189791a90a8f8"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/psycopg-binary/"
         }
@@ -302,10 +380,16 @@
     },
     {
       "bom-ref": "requirements-L20",
-      "description": "requirements line 20: pycparser==3.12",
+      "description": "requirements line 20: pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/pycparser/"
         }
@@ -316,11 +400,38 @@
       "version": "3.12"
     },
     {
-      "bom-ref": "requirements-L22",
-      "description": "requirements line 22: python-dateutil==4.0.0",
+      "bom-ref": "requirements-L21",
+      "description": "requirements line 21: pyotp==2.12.5 --hash=sha256:c1048a63b47a22bf59baa322f7799f0cac8fcf509d411fd1ca92dce0b087c827",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c1048a63b47a22bf59baa322f7799f0cac8fcf509d411fd1ca92dce0b087c827"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/pyotp/"
+        }
+      ],
+      "name": "pyotp",
+      "purl": "pkg:pypi/pyotp@2.12.5",
+      "type": "library",
+      "version": "2.12.5"
+    },
+    {
+      "bom-ref": "requirements-L22",
+      "description": "requirements line 22: python-dateutil==4.0.0 --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/python-dateutil/"
         }
@@ -332,10 +443,16 @@
     },
     {
       "bom-ref": "requirements-L23",
-      "description": "requirements line 23: qrcode==8.3.1",
+      "description": "requirements line 23: qrcode==8.3.1 --hash=sha256:2676ce398e63997f1b56398940dd7371188de4953c6443f42f4d039f17a0f905",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2676ce398e63997f1b56398940dd7371188de4953c6443f42f4d039f17a0f905"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/qrcode/"
         }
@@ -347,10 +464,16 @@
     },
     {
       "bom-ref": "requirements-L24",
-      "description": "requirements line 24: redis==7.4.1",
+      "description": "requirements line 24: redis==7.4.1 --hash=sha256:1fa4647af1c5e93a2c685aa248ee44cce092691146d41390518dabe9a99839b0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1fa4647af1c5e93a2c685aa248ee44cce092691146d41390518dabe9a99839b0"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/redis/"
         }
@@ -362,10 +485,16 @@
     },
     {
       "bom-ref": "requirements-L25",
-      "description": "requirements line 25: sqlparse==0.6.1",
+      "description": "requirements line 25: sqlparse==0.6.1 --hash=sha256:3be5a72d04c873d690d7c6dedd33d6fae2ef82759881ceec02fc2efd0cba564f",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3be5a72d04c873d690d7c6dedd33d6fae2ef82759881ceec02fc2efd0cba564f"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/sqlparse/"
         }
@@ -377,25 +506,37 @@
     },
     {
       "bom-ref": "requirements-L26",
-      "description": "requirements line 26: typing_extensions==4.16.0",
+      "description": "requirements line 26: typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+            }
+          ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/typing_extensions/"
+          "url": "https://pypi.org/simple/typing-extensions/"
         }
       ],
-      "name": "typing_extensions",
+      "name": "typing-extensions",
       "purl": "pkg:pypi/typing-extensions@4.16.0",
       "type": "library",
       "version": "4.16.0"
     },
     {
       "bom-ref": "requirements-L27",
-      "description": "requirements line 27: tzdata==2026.6",
+      "description": "requirements line 27: tzdata==2026.6 --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/tzdata/"
         }
@@ -407,10 +548,16 @@
     },
     {
       "bom-ref": "requirements-L28",
-      "description": "requirements line 28: vine==5.1.0",
+      "description": "requirements line 28: vine==5.1.0 --hash=sha256:40fdf3c48b2cfe1c38a49e9ae2da6fda88e4794c810050a728bd7413811fb1dc",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "40fdf3c48b2cfe1c38a49e9ae2da6fda88e4794c810050a728bd7413811fb1dc"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/vine/"
         }
@@ -422,10 +569,16 @@
     },
     {
       "bom-ref": "requirements-L29",
-      "description": "requirements line 29: wcwidth==0.9.6",
+      "description": "requirements line 29: wcwidth==0.9.6 --hash=sha256:d71521ccee1bf117a6cc7d1fed8c8d926e908e5b8cda9bc6f84fef386be7233b",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d71521ccee1bf117a6cc7d1fed8c8d926e908e5b8cda9bc6f84fef386be7233b"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/wcwidth/"
         }
@@ -437,10 +590,16 @@
     },
     {
       "bom-ref": "requirements-L30",
-      "description": "requirements line 30: whitenoise==6.12.0",
+      "description": "requirements line 30: whitenoise==6.12.0 --hash=sha256:fc5e8c572e33ebf24795b47b6a7da8da3c00cff2349f5b04c02f28d0cc5a3cc2",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "fc5e8c572e33ebf24795b47b6a7da8da3c00cff2349f5b04c02f28d0cc5a3cc2"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/whitenoise/"
         }
@@ -452,9 +611,6 @@
     }
   ],
   "dependencies": [
-    {
-      "ref": "requirements-L1"
-    },
     {
       "ref": "requirements-L10"
     },

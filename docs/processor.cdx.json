@@ -1,101 +1,17 @@
 {
   "components": [
     {
-      "bom-ref": "requirements-L3",
-      "description": "requirements line 3: Flask==3.1.3",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/Flask/"
-        }
-      ],
-      "name": "Flask",
-      "purl": "pkg:pypi/flask@3.1.3",
-      "type": "library",
-      "version": "3.1.3"
-    },
-    {
-      "bom-ref": "requirements-L6",
-      "description": "requirements line 6: Jinja2==3.1.6",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/Jinja2/"
-        }
-      ],
-      "name": "Jinja2",
-      "purl": "pkg:pypi/jinja2@3.1.6",
-      "type": "library",
-      "version": "3.1.6"
-    },
-    {
-      "bom-ref": "requirements-L7",
-      "description": "requirements line 7: MarkupSafe==3.0.4",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/MarkupSafe/"
-        }
-      ],
-      "name": "MarkupSafe",
-      "purl": "pkg:pypi/markupsafe@3.0.4",
-      "type": "library",
-      "version": "3.0.4"
-    },
-    {
-      "bom-ref": "requirements-L11",
-      "description": "requirements line 11: Werkzeug==3.1.9",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/Werkzeug/"
-        }
-      ],
-      "name": "Werkzeug",
-      "purl": "pkg:pypi/werkzeug@3.1.9",
-      "type": "library",
-      "version": "3.1.9"
-    },
-    {
-      "bom-ref": "requirements-L1",
-      "description": "requirements line 1: blinker==1.9.0",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/blinker/"
-        }
-      ],
-      "name": "blinker",
-      "purl": "pkg:pypi/blinker@1.9.0",
-      "type": "library",
-      "version": "1.9.0"
-    },
-    {
       "bom-ref": "requirements-L2",
-      "description": "requirements line 2: click==8.5.1",
+      "description": "requirements line 2: gunicorn==23.0.0 --hash=sha256:ec400d38950de4dfd418cff8328b2c8faed0edb0d517d3394e457c317908ca4d",
       "externalReferences": [
         {
           "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/click/"
-        }
-      ],
-      "name": "click",
-      "purl": "pkg:pypi/click@8.5.1",
-      "type": "library",
-      "version": "8.5.1"
-    },
-    {
-      "bom-ref": "requirements-L4",
-      "description": "requirements line 4: gunicorn==23.0.0",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ec400d38950de4dfd418cff8328b2c8faed0edb0d517d3394e457c317908ca4d"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/gunicorn/"
         }
@@ -106,26 +22,80 @@
       "version": "23.0.0"
     },
     {
-      "bom-ref": "requirements-L5",
-      "description": "requirements line 5: itsdangerous==2.2.0",
+      "bom-ref": "requirements-L3",
+      "description": "requirements line 3: markupsafe==3.0.4 --hash=sha256:8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581"
+            }
+          ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/itsdangerous/"
+          "url": "https://pypi.org/simple/markupsafe/"
         }
       ],
-      "name": "itsdangerous",
-      "purl": "pkg:pypi/itsdangerous@2.2.0",
+      "name": "markupsafe",
+      "purl": "pkg:pypi/markupsafe@3.0.4",
       "type": "library",
-      "version": "2.2.0"
+      "version": "3.0.4"
     },
     {
-      "bom-ref": "requirements-L8",
-      "description": "requirements line 8: packaging==26.4",
+      "bom-ref": "requirements-L4",
+      "description": "requirements line 4: numpy==2.5.5 --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/numpy/"
+        }
+      ],
+      "name": "numpy",
+      "purl": "pkg:pypi/numpy@2.5.5",
+      "type": "library",
+      "version": "2.5.5"
+    },
+    {
+      "bom-ref": "requirements-L5",
+      "description": "requirements line 5: opencv-python-headless==5.1.0.95 --hash=sha256:7d387d4a64abe0c737440d38b5a90822f9bbcc10c8ce06a35904d6ecf7a2fb30",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7d387d4a64abe0c737440d38b5a90822f9bbcc10c8ce06a35904d6ecf7a2fb30"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://pypi.org/simple/opencv-python-headless/"
+        }
+      ],
+      "name": "opencv-python-headless",
+      "purl": "pkg:pypi/opencv-python-headless@5.1.0.95",
+      "type": "library",
+      "version": "5.1.0.95"
+    },
+    {
+      "bom-ref": "requirements-L6",
+      "description": "requirements line 6: packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+            }
+          ],
           "type": "distribution",
           "url": "https://pypi.org/simple/packaging/"
         }
@@ -136,46 +106,28 @@
       "version": "26.4"
     },
     {
-      "bom-ref": "requirements-L9",
-      "description": "requirements line 9: pillow==12.2.0",
+      "bom-ref": "requirements-L7",
+      "description": "requirements line 7: werkzeug==3.1.9 --hash=sha256:6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab",
       "externalReferences": [
         {
           "comment": "implicit dist url",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab"
+            }
+          ],
           "type": "distribution",
-          "url": "https://pypi.org/simple/pillow/"
+          "url": "https://pypi.org/simple/werkzeug/"
         }
       ],
-      "name": "pillow",
-      "purl": "pkg:pypi/pillow@12.2.0",
+      "name": "werkzeug",
+      "purl": "pkg:pypi/werkzeug@3.1.9",
       "type": "library",
-      "version": "12.2.0"
-    },
-    {
-      "bom-ref": "requirements-L10",
-      "description": "requirements line 10: pip==25.0.1",
-      "externalReferences": [
-        {
-          "comment": "implicit dist url",
-          "type": "distribution",
-          "url": "https://pypi.org/simple/pip/"
-        }
-      ],
-      "name": "pip",
-      "purl": "pkg:pypi/pip@25.0.1",
-      "type": "library",
-      "version": "25.0.1"
+      "version": "3.1.9"
     }
   ],
   "dependencies": [
-    {
-      "ref": "requirements-L1"
-    },
-    {
-      "ref": "requirements-L10"
-    },
-    {
-      "ref": "requirements-L11"
-    },
     {
       "ref": "requirements-L2"
     },
@@ -193,12 +145,6 @@
     },
     {
       "ref": "requirements-L7"
-    },
-    {
-      "ref": "requirements-L8"
-    },
-    {
-      "ref": "requirements-L9"
     }
   ],
   "metadata": {
