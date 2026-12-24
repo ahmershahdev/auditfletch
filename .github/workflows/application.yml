@@ -36,7 +36,9 @@ jobs:
             --health-cmd "pg_isready -U $POSTGRES_USER" --health-interval 3s \
             --health-timeout 3s --health-retries 10 postgres:17-alpine
           timeout 50 bash -c 'until docker exec test-db pg_isready -h 127.0.0.1 -U "$POSTGRES_USER"; do sleep 2; done'
-      - run: python -m pip install --only-binary=:all: -r requirements-dev.txt
+      - name: Install pinned Python wheels
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
       - uses: actions/setup-node@v6
         with:
