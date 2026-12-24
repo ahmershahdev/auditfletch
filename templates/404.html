@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}404 &middot; Page not found | Auditfletch{% endblock %}
+{% block description %}The page you requested could not be found. Return to Auditfletch or open the workspace guide.{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/not-found.css' %}">{% endblock %}
+{% block body %}
+<div class="lost">
+  <header class="wrap lost-header">
+    {% include "brand.html" %}
+    <a href="{% url 'guide' %}">Workspace guide <span aria-hidden="true">&nearr;</span></a>
+  </header>
+  <main id="main" tabindex="-1" class="wrap lost-main">
+    <div class="lost-code" aria-hidden="true">4<svg viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="11"/>
+      <path d="M50 16v6m0 56v6M16 50h6m56 0h6" stroke="currentColor" stroke-width="2.5"/>
+      <g>
+        <path fill="currentColor" d="M50 19 61 50H39Z"/>
+        <path fill="#94baf9" d="M50 81 39 50H61Z"/>
+        <circle cx="50" cy="50" r="3" fill="white"/>
+      </g>
+    </svg>4</div>
+    <h1>Page not found<span class="brand-dot">.</span></h1>
+    {% if suggestion %}
+    <p>Did you mean <a href="{{ suggestion }}">{{ suggestion }}</a>?</p>
+    {% else %}
+    <p>The link may be outdated, or the address may be incorrect.</p>
+    {% endif %}
+    <div class="lost-actions">
+      <a class="button primary" href="{% url 'home' %}"><span aria-hidden="true">&larr;</span> Back to home</a>
+      {% if user.is_authenticated %}
+      <a class="button" href="{% url 'dashboard' %}">Open workspace <span aria-hidden="true">&rarr;</span></a>
+      {% else %}
+      <a class="button" href="{% url 'login' %}">Sign in <span aria-hidden="true">&rarr;</span></a>
+      {% endif %}
+    </div>
+  </main>
+  <div class="lost-range" aria-hidden="true">
+    <img src="{% static 'brand/summit-1983.webp' %}" srcset="{% static 'brand/summit-960.webp' %} 960w, {% static 'brand/summit-1983.webp' %} 1983w"
+         sizes="(max-width: 760px) 145vw, 100vw" width="1983" height="793" fetchpriority="high" alt="">
+    <svg viewBox="0 0 1000 500" preserveAspectRatio="none" fill="none">
+      <path d="M410 503C415 434 585 440 575 377S516 341 585 302 710 295 672 244 729 172 764 55"
+            stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 8"/>
+      <circle cx="764" cy="55" r="8" fill="#2155ef" stroke="white" stroke-width="3"/>
+    </svg>
+  </div>
+</div>
+{% endblock %}

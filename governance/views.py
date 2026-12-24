@@ -2,6 +2,7 @@ import csv
 import hashlib
 import secrets
 from datetime import timedelta
+from difflib import get_close_matches
 from functools import wraps
 
 from django.conf import settings
@@ -567,7 +568,11 @@ def csrf_failure(request, reason=""):
 
 
 def not_found(request, exception):
-    return render(request, "error.html", {"code": 404, "heading": "Page not found", "detail": "The requested page is unavailable."}, status=404)
+    from .public import public_paths
+
+    destinations = [*public_paths(), reverse("login"), reverse("signup")]
+    matches = get_close_matches(request.path_info.lower().rstrip("/") + "/", destinations, n=1, cutoff=0.8)
+    return render(request, "404.html", {"suggestion": matches[0] if matches else None}, status=404)
 
 
 def server_error(request):

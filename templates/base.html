@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="{% static 'css/interface.css' %}">
   <link rel="stylesheet" href="{% static 'css/operations.css' %}">
   <script src="{% static 'js/app.js' %}" nonce="{{ csp_nonce }}" defer></script>
+  {% block page_styles %}{% endblock %}
 </head>
 <body id="top" tabindex="-1">
   <a class="skip-link" href="#main">Skip to main content</a>
