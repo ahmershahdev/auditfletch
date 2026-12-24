@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 from datetime import timedelta
 from urllib.parse import urlsplit
@@ -207,6 +208,37 @@ class BrowserReview(StaticLiveServerTestCase):
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             page.get_by_role("link", name="Return to sign in").press("Enter")
             page.locator("input[name=username]").wait_for()
+
+    def test_accessible_pages_and_forms(self):
+        axe = (Path(__file__).resolve().parents[1] / "node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            for width in (390, 1440):
+                self.width = width
+                guest = browser.new_page(base_url=self.live_server_url, viewport={"width": width, "height": 890})
+                for path in ("/", "/guide/", "/33/", reverse("signup"), reverse("login"), reverse("password_reset")):
+                    guest.goto(path)
+                    self.audit_page(guest, axe)
+                guest.close()
+                page = self.login(browser, "owner")
+                for path in (reverse("dashboard"), reverse("reports"), reverse("record_new", args=["controls"])):
+                    page.goto(path)
+                    self.audit_page(page, axe)
+                page.emulate_media(reduced_motion="reduce")
+                page.get_by_role("switch", name="Dark mode").press("Space")
+                self.audit_page(page, axe)
+                page.context.close()
+
+    def audit_page(self, page, axe):
+        page.evaluate("document.fonts.ready")
+        page.evaluate(axe)
+        result = page.evaluate("""async () => {
+            const report = await axe.run(document, {
+                runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]},
+                resultTypes: ["violations"],
+            });
+            return report.violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]);
+        }""")
+        self.assertFalse(result, (urlsplit(page.url).path, self.width, result))
 
     def test_workspace_theme(self):
         with sync_playwright() as runner, runner.chromium.launch() as browser:
