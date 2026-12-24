@@ -1,0 +1,8 @@
+auditfletch.ahmershah.dev {
+    request_body {
+        max_size 2MB
+    }
+    reverse_proxy app:8000 {
+        header_up X-Real-IP {remote_host}
+    }
+}

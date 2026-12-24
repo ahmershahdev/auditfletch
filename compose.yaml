@@ -1,0 +1,98 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-auditfletch}
+      POSTGRES_USER: ${POSTGRES_USER:-auditfletch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-auditfletch} -d ${POSTGRES_DB:-auditfletch}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    environment: &app_environment
+      EVIDENCE_MODE: isolated
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SITE_URL: ${SITE_URL:-https://auditfletch.ahmershah.dev}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-auditfletch}
+      POSTGRES_USER: ${POSTGRES_USER:-auditfletch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      REDIS_URL: redis://redis:6379/0
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Auditfletch <no-reply@auditfletch.ahmershah.dev>}
+      VERIFY_EMAIL: ${VERIFY_EMAIL:-1}
+      RECAPTCHA_MODE: ${RECAPTCHA_MODE:-off}
+      RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+      RECAPTCHA_HOSTS: ${RECAPTCHA_HOSTS:-auditfletch.ahmershah.dev}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn auditfletch.wsgi:application --bind 0.0.0.0:8000 --workers 3 --threads 2 --access-logfile - --access-logformat '%(h)s %(m)s %(s)s %(L)s' --error-logfile -"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=2)"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+  scanner:
+    image: clamav/clamav:stable
+    volumes:
+      - definitions:/var/lib/clamav
+    mem_limit: 3g
+    restart: unless-stopped
+    networks: [inspection, signatures]
+  processor:
+    build: ./processor
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=32m,noexec,nosuid,nodev"]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 32
+    environment:
+      INSPECTION_KEY: ${INSPECTION_KEY:?Generate a separate random inspection key}
+      OMP_THREAD_LIMIT: "1"
+    networks: [inspection]
+    restart: unless-stopped
+  worker:
+    build: .
+    environment:
+      <<: *app_environment
+      INSPECTION_KEY: ${INSPECTION_KEY:?Generate a separate random inspection key}
+      PROCESSOR_URL: http://processor:8080/inspect
+      RESEND_API_KEY: ""
+    command: ["celery", "-A", "auditfletch.jobs", "worker", "-B", "--schedule=/app/runtime/beat", "--concurrency=2", "--max-tasks-per-child=100"]
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [default, inspection]
+    mem_limit: 768m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+networks:
+  inspection:
+    internal: true
+  signatures:
+volumes:
+  definitions:
+  database:
