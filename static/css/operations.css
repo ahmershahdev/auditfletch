@@ -84,6 +84,16 @@
   --work-border: color-mix(in srgb, var(--text) 13%, var(--surface));
   font-variant-numeric: tabular-nums;
 }
+[data-theme="dark"] .app-shell {
+  --primary: #94c2ff;
+  --cobalt: #3868c9;
+  --work-accent: #225eda;
+}
+.app-shell .org-avatar, .app-shell .inventory a b { color: var(--primary); }
+.app-shell .sidebar .org-avatar { background: #294575; color: #d3e7ff; }
+.app-shell .metric-label span { color: var(--primary); }
+.app-shell .menu-button { min-width: 44px; height: 44px; }
+.menu-button svg { display: block; margin: auto; }
 .sidebar .brand { letter-spacing: -.048em; }
 .side-nav a svg {
   width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.65;
@@ -93,7 +103,7 @@
 .app-shell .side-nav a { padding-block: 10px; gap: 12px; }
 .app-shell .side-nav a:hover { color: #fff; }
 .app-shell .button { border-radius: 9px; }
-.app-shell .button.primary { background: var(--work-accent); }
+.app-shell .button.primary { color: white; background: var(--work-accent); }
 .app-shell .button.primary:hover { background: #123fb0; }
 .app-shell .panel, .app-shell .metric, .app-shell .workspace-query {
   border: 1px solid var(--work-border); border-radius: 15px; box-shadow: 0 3px 8px #05173504;

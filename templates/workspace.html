@@ -1,4 +1,13 @@
 {% extends "base.html" %}
+{% load static %}
+{% block appearance %}
+  <script nonce="{{ csp_nonce }}">
+    try {
+      if (localStorage.getItem("auditfletch-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+{% endblock %}
 {% block body %}
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
@@ -19,7 +28,39 @@
     <div class="sidebar-bottom"><span class="user-avatar">{{ request.user.username|slice:":1"|upper }}</span><div><strong>{{ request.user.username }}</strong><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="signout" type="submit">Sign out</button></form></div></div>
   </aside>
   <div class="app-content">
-    <header class="app-header"><nav class="crumb" aria-label="Breadcrumb"><button class="menu-button" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">☰</button><a href="{% url 'dashboard' %}">Workspace</a><span aria-hidden="true">/</span>{% block crumb %}Overview{% endblock %}</nav><button class="theme-button" data-theme-toggle type="button" aria-label="Change visual theme">◐ <span>Theme</span></button></header>
+    <header class="app-header">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <button class="menu-button" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h16M2 10h16M2 16h16"/></svg>
+        </button>
+        <a href="{% url 'dashboard' %}">Workspace</a><span aria-hidden="true">/</span>{% block crumb %}Overview{% endblock %}
+      </nav>
+      <button class="theme-button" data-theme-toggle type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+        <svg viewBox="0 0 84 38" aria-hidden="true" focusable="false">
+          <g class="sky-stars" fill="#fff">
+            <path d="M16 6q.6 4 4 4-3.4.5-4 4-.5-3.5-4-4 3.5 0 4-4Zm19 5q.4 3.5 3 3.5-2.6.4-3 3.5-.5-3.1-3-3.5 2.5 0 3-3.5Z"/>
+            <circle cx="25" cy="17" r="1"/><circle cx="44" cy="6" r=".9"/><circle cx="29" cy="5" r=".65"/>
+          </g>
+          <g class="sky-clouds" fill="#fff">
+            <path d="M44 15a4 4 0 0 1 4-4 6 6 0 0 1 11 1 3 3 0 0 1 4 3Z"/>
+            <path d="M67 9h8m-37 9h9" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <g class="sky-range">
+            <path fill="var(--ridge)" d="M-6 35 13 22l13 8 16-12 12 8 12-11 23 17v9H-6Z"/>
+            <path fill="var(--snow)" d="m32 25.5 10-7.5 8 5.3-6.2-1.2-1.8 2.2-2.5-1.9Zm23.5-.9L66 15l10 7.4-8.5-3.2-2 2.6-2.1-1.4Z"/>
+            <path fill="var(--foothill)" d="M-4 26 8 22l19 10 7-3 9 3 11-6 11 3 21-7v18H-4Z"/>
+            <path fill="var(--foreground)" d="m-5 31 17-3 29 8 23-4 23-6v15H-5Z"/>
+          </g>
+          <g class="sky-orb">
+            <circle class="sky-halo" cx="19" cy="19" r="20"/>
+            <circle class="sky-disc" cx="19" cy="19" r="13.5" stroke-width="1.4"/>
+            <g class="sky-craters" fill="#a1c3ef">
+              <circle cx="15" cy="15" r="3.6"/><circle cx="23" cy="23" r="2.5"/><circle cx="14" cy="24" r="1.5"/>
+            </g>
+          </g>
+        </svg>
+      </button>
+    </header>
     <main class="workspace-main" id="main">
       {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
       {% block content %}{% endblock %}

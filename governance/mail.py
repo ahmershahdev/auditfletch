@@ -1,5 +1,6 @@
 import json
 import uuid
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
@@ -41,11 +42,25 @@ class ResendBackend(BaseEmailBackend):
                 method="POST",
             )
             try:
-                with urlopen(request, timeout=settings.EMAIL_TIMEOUT) as response:
-                    if not 200 <= response.status < 300:
-                        raise OSError("Email provider rejected the message.")
+                self._deliver(request)
                 sent += 1
-            except (OSError, TimeoutError):
+            except (OSError, ValueError):
                 if not self.fail_silently:
                     raise OSError("Transactional email could not be delivered.") from None
         return sent
+
+    @staticmethod
+    def _deliver(request):
+        # Retry ambiguous network failures with the same Resend idempotency key.
+        try:
+            response = urlopen(request, timeout=settings.EMAIL_TIMEOUT)
+        except HTTPError:
+            raise
+        except OSError:
+            response = urlopen(request, timeout=settings.EMAIL_TIMEOUT)
+        with response as result:
+            if not 200 <= result.status < 300:
+                raise ValueError("Rejected email")
+            receipt = json.loads(result.read(4096))
+            if not isinstance(receipt, dict) or not receipt.get("id"):
+                raise ValueError("Missing delivery receipt")
