@@ -2,7 +2,11 @@
 
 Auditfletch uses an original identity with a folded letter A and verification stroke. Glacier-blue gradients, arctic glass, deep navy and ice-blue surfaces create the visual identity. Self-hosted Manrope and Inter provide premium typography. The homepage maps controls, evidence and audit review onto an original alpine panorama. Each waypoint is a standard link. The image has two locally served WebP sizes, with a smaller crop for narrow screens. The editorial headings pair the sans serif with an italic serif. The navy footer groups product, resources and legal links. A separate floating link appears after scrolling, supports keyboard navigation and honors reduced motion.
 
-The product console prioritizes navigable workflows, record status, owners, due dates and actionable reports. It uses a consistent responsive grid, visible keyboard focus, touch-friendly controls, form errors, meaningful placeholders, status text and reduced-motion support. Workspace users can choose light, dark or system theme. The custom selection color, unselectable main headings and thin scrollbar are shared across the interface.
+The product console prioritizes navigable workflows, record status, owners, due dates and actionable reports. It uses a consistent responsive grid, visible keyboard focus, touch-friendly controls, form errors, meaningful placeholders, status text and reduced-motion support. Tap, flick, or use the keyboard to move a sun or moon across a miniature alpine skyline. It remembers light or dark mode on this device. With reduced motion enabled, the palette changes immediately. The custom selection color, unselectable main headings and thin scrollbar are shared across the interface.
+
+## Dropdowns
+
+Opening a navigation panel or single-choice list lowers a small climber on a rope. The illustration ignores pointer input. Reduced-motion settings remove the entrance animation. Arrow keys, Home, End and typed prefixes move the highlight. Enter and Space confirm, and Escape cancels. The underlying select still supplies the form value, validation and reset behavior. Browsers without popover support retain their native controls.
 
 ## Research
 

@@ -1,0 +1,96 @@
+.theme-button {
+  --ridge: #5496e2;
+  --snow: #f9fdff;
+  --foothill: #2868c6;
+  --foreground: #134a9e;
+  --flight: 460ms cubic-bezier(.23, .78, .18, 1);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 84px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 24px;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-button svg {
+  width: 100%;
+  pointer-events: none;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(#3390ed, #93d8ff 66%, #ecfcff);
+  box-shadow: inset 0 1px 4px #12468155, 0 0 0 1px #1963b94f, 0 2px 4px #153c751f;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+.theme-button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.sky-orb { transition: transform var(--flight); }
+.sky-halo { fill: #fffbd5; opacity: .26; }
+.sky-disc {
+  transform-origin: 19px 19px;
+  fill: #ffcf43;
+  stroke: #fffae8;
+  filter: drop-shadow(0 1px 1px #6b41164d);
+}
+.sky-range { transition: transform var(--flight); }
+.sky-clouds, .sky-stars, .sky-craters {
+  transition: opacity 240ms, transform var(--flight);
+}
+.sky-stars { transform: translateY(-10px); }
+.sky-stars, .sky-craters { opacity: 0; }
+.sky-craters { transform: translateX(6px); }
+
+[data-theme="dark"] .theme-button {
+  --ridge: #4771b4;
+  --snow: #bedfff;
+  --foothill: #284883;
+  --foreground: #0e2247;
+}
+[data-theme="dark"] .theme-button svg {
+  background: linear-gradient(#071233, #204591 72%, #6398f5);
+  box-shadow: inset 0 1px 4px #020e3199, 0 0 0 1px #709cdd94, 0 2px 4px #050f2966;
+}
+[data-theme="dark"] .sky-orb { transform: translateX(46px); }
+[data-theme="dark"] .sky-halo { fill: #c4e5ff; opacity: .18; }
+[data-theme="dark"] .sky-disc { fill: #dcecff; stroke: white; }
+[data-theme="dark"] .sky-range { transform: translateX(-3px); }
+[data-theme="dark"] .sky-clouds { transform: translateX(26px); opacity: 0; }
+[data-theme="dark"] .sky-stars, [data-theme="dark"] .sky-craters {
+  transform: translate(0);
+  opacity: 1;
+}
+
+@media (forced-colors: active) {
+  .theme-button svg { forced-color-adjust: none; outline: 1px solid ButtonText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-button * { transition: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .theme-button:hover svg { transform: translateY(-1px); }
+  .theme-button:hover .sky-halo { opacity: .38; }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-disc, .sky-halo { transition: fill 280ms, opacity 220ms, stroke 280ms, transform 280ms; }
+  .theme-button:active svg { transform: scale(.94); }
+  .theme-button:active .sky-disc { transform: scale(.84); }
+  :root[data-theme]::view-transition-old(root), :root[data-theme]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-theme]::view-transition-new(root) {
+    animation: alpine-reveal 540ms cubic-bezier(.24, .64, .22, 1) both;
+  }
+}
+@keyframes alpine-reveal {
+  from { clip-path: circle(6px at var(--eclipse-origin)); filter: brightness(1.35); }
+  32% { filter: brightness(1); }
+  to { clip-path: circle(var(--eclipse-radius) at var(--eclipse-origin)); }
+}

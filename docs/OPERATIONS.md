@@ -6,7 +6,26 @@ Use the README's Python setup or Docker Compose. The local Compose application l
 
 Create a local .env from .env.example. Set DJANGO_SECRET_KEY, POSTGRES_PASSWORD and INSPECTION_KEY to independent random values. Generate each using Python secrets.token_urlsafe(64). For a loopback demo, set SITE_URL=http://127.0.0.1:8000. Keep the file ignored. Workers and the processor require the same inspection key. Rotate them together on restart.
 
-The local profile uses one-time verification and recovery codes in application logs by default. Set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` to exercise live delivery through Resend. Optional Google reCAPTCHA v2 or v3 uses environment-provided site and secret keys. Keep `RECAPTCHA_MODE=off` when no keys are available. Honeypot and atomic rate limits are active in every mode.
+## Account email and bot protection
+
+Registration and password recovery each issue a six-digit code. Enter the latest code within 10 minutes. After five incorrect entries, request a replacement. Successful verification or password change consumes the code. Each address can request up to four sends per purpose in 10 minutes.
+
+While the mail provider responds, the application reserves delivery for 30 seconds per account and purpose. Verification starts only after the provider accepts the message. If a worker stops mid-send, request a fresh code after the reservation expires. A delayed response for the earlier message cannot change the replacement code.
+
+With debug enabled and no Resend key, Django writes a private local email for each send under `runtime/mailbox/`. Open the newest file in a mail reader. Never publish this directory or include it in logs, support bundles or screenshots. Test data should use synthetic addresses. The Django test suite uses isolated mailboxes and simulated provider responses.
+
+**Resend.** Use a sending domain verified in Resend. Set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` in the server environment and keep `VERIFY_EMAIL=1`. Production requires the provider key. A successful request returns a message ID, which confirms acceptance. Check Resend's delivery events for bounces. Network retries reuse the original idempotency key. If delivery fails, the affected challenge expires and the user can request a replacement.
+
+**Google reCAPTCHA.** Register the exact public hostname and set `RECAPTCHA_HOSTS` to a comma-separated allowlist of hostnames, without ports or URL schemes. For each deployment choose one mode.
+
+| RECAPTCHA_MODE | Configuration and behavior |
+| --- | --- |
+| `adaptive` | Set `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` for v3, plus `RECAPTCHA_V2_SITE_KEY` and `RECAPTCHA_V2_SECRET_KEY` for the checkbox. A valid v3 result below `RECAPTCHA_MIN_SCORE` (default 0.5) requests a v2 checkbox on that action for two minutes. The next successful challenge clears it. |
+| `v2` | Use a checkbox key pair in the standard site and secret variables. |
+| `v3` | Use the standard pair for v3. The server checks hostname, action and score for each protected submission. |
+| `off` | Local testing without Google requests. The honeypot, CSRF, attempt limits and rate limits stay active. |
+
+A failed provider check, malformed response or wrong hostname rejects the submission. Google tokens and email codes have separate lifetimes. With Compose, the web service reads these settings from its environment. With the Django development server, set the variables in its shell before starting it. Keep provider secrets out of browser assets and version control.
 
 ## Production
 

@@ -321,6 +321,7 @@ class OperationsTests(TestCase):
         with patch("governance.mail.urlopen") as send:
             result = send.return_value.__enter__.return_value
             result.status = 202
+            result.read.return_value = b'{"id":"queued"}'
             adapter = ResendBackend()
             self.assertEqual(adapter.send_messages([EmailMultiAlternatives(), email]), 1)
             data = json.loads(send.call_args.args[0].data)

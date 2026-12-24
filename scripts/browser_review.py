@@ -1,16 +1,22 @@
 """Run explicitly with pytest against Django's isolated test database."""
 
 import hashlib
+import json
+import re
+from io import BytesIO
+from unittest.mock import patch
 from datetime import timedelta
 from urllib.parse import urlsplit
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.core import mail
 from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import sync_playwright
 
+from governance.identity import send_activation
 from governance.models import Decision, Event, EvidenceFile, Organization, Record, WorkspacePolicy
 from governance.tests import create_member
 from governance.workflows import record_event, verify_event
@@ -74,6 +80,105 @@ class BrowserReview(StaticLiveServerTestCase):
         assert result.value.status == expected, (role, record.kind, target, result.value.status)
         page.wait_for_load_state("load")
         assert page.evaluate("document.body.scrollWidth <= innerWidth"), (role, record.kind)
+
+    @override_settings(
+        RECAPTCHA_MODE="adaptive", RECAPTCHA_HOSTS={"127.0.0.1"}, RECAPTCHA_MIN_SCORE=0.5,
+        RECAPTCHA_SITE_KEY="score-fixture", RECAPTCHA_SECRET_KEY="fixture-a",
+        RECAPTCHA_V2_SITE_KEY="checkbox-fixture", RECAPTCHA_V2_SECRET_KEY="fixture-b",
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
+    def test_email_code_with_provider_step_up(self):
+        user = self.people["auditor"]
+        user.is_active = False
+        user.save(update_fields=["is_active"])
+        self.assertTrue(send_activation(user))
+        first = mail.outbox[-1].body
+        responses = [
+            {"success": True, "hostname": "127.0.0.1", "score": 0.2, "action": "resend"},
+            {"success": True, "hostname": "127.0.0.1"},
+            {"success": True, "hostname": "127.0.0.1", "score": 0.9, "action": "verify_email"},
+        ]
+        fixtures = [BytesIO(json.dumps(body).encode()) for body in responses]
+        with sync_playwright() as runner, runner.chromium.launch() as browser, patch(
+            "governance.antibot.urlopen", side_effect=fixtures,
+        ) as provider:
+            page = browser.new_page(base_url=self.live_server_url, viewport={"width": 375, "height": 820})
+            page.set_default_timeout(15000)
+            page.route("https://www.google.com/recaptcha/api.js*", lambda route: route.fulfill(
+                content_type="application/javascript",
+                body="""
+                    window.grecaptcha = {
+                        ready(callback) { callback(); },
+                        execute() { return Promise.resolve("score-fixture"); },
+                        reset() {},
+                        render(element, options) {
+                            element.style.width = options.size === "compact" ? "164px" : "304px";
+                            element.style.height = options.size === "compact" ? "144px" : "78px";
+                            const checkbox = document.createElement("input");
+                            checkbox.type = "checkbox";
+                            checkbox.name = "g-recaptcha-response";
+                            checkbox.value = "checkbox-fixture";
+                            element.append(checkbox);
+                        }
+                    };
+                    const callback = new URL(document.currentScript.src).searchParams.get("onload");
+                    if (callback) window[callback]();
+                """,
+            ))
+            page.goto(reverse("resend_activation"))
+            page.locator("[name=email]").fill(user.email)
+            page.locator('button[type="submit"]').last.click()
+            widget = page.locator("[data-captcha-widget] > div")
+            widget.wait_for()
+            for width in (375, 320, 1366, 390):
+                page.set_viewport_size({"width": width, "height": 820})
+                page.wait_for_function("""() => {
+                    const slot = document.querySelector('[data-captcha-widget]');
+                    return slot.firstElementChild.offsetWidth === (slot.clientWidth < 304 ? 164 : 304);
+                }""")
+                geometry = widget.evaluate("""widget => {
+                    const box = widget.getBoundingClientRect();
+                    const button = widget.closest('form').querySelector('button[type=submit]').getBoundingClientRect();
+                    return [Math.abs(box.left + box.width/2 - button.left - button.width/2),
+                            button.top - box.bottom, document.documentElement.scrollWidth - innerWidth];
+                }""")
+                self.assertLess(geometry[0], 1)
+                self.assertGreater(geometry[1], 6)
+                self.assertLessEqual(geometry[2], 0)
+            page.locator("[data-captcha-widget] input").check()
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertEqual(page.locator("[name=email]").input_value(), user.email)
+            page.locator('button[type="submit"]').last.click()
+            page.wait_for_url("**" + reverse("activate"))
+            self.assertEqual(len(mail.outbox), 2)
+            self.assertNotEqual(first, mail.outbox[-1].body)
+            code = re.search(r"code is ([0-9]{6})", mail.outbox[-1].body)[1]
+            page.locator("#code").fill(code)
+            page.locator('button[type="submit"]').last.click()
+            page.wait_for_url("**" + reverse("login"))
+            self.assertEqual(provider.call_count, 3)
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+
+    def test_workspace_theme(self):
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            self.width = 390
+            page = self.login(browser, "reviewer")
+            switch = page.get_by_role("switch", name="Dark mode")
+            page.emulate_media(color_scheme="dark", reduced_motion="reduce")
+            page.evaluate("localStorage.setItem('auditfletch-theme', 'system')")
+            page.reload()
+            self.assertEqual(switch.get_attribute("aria-checked"), "false")
+            switch.press("Enter")
+            self.assertEqual(switch.get_attribute("aria-checked"), "true")
+            page.reload()
+            self.assertEqual(page.locator("html").get_attribute("data-theme"), "dark")
+            label = page.locator(".metric-label").first
+            self.assertEqual(label.evaluate("el => getComputedStyle(el).color"), "rgb(237, 244, 255)")
+            switch.press("Space")
+            self.assertEqual(switch.get_attribute("aria-checked"), "false")
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            page.close()
 
     def test_review(self):
         with sync_playwright() as runner:

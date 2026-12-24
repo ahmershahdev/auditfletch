@@ -61,6 +61,12 @@ class StartupTests(SimpleTestCase):
             self.load_configuration(**env)
         env.update(RECAPTCHA_SITE_KEY="public", RECAPTCHA_SECRET_KEY="test", TRUST_HTTPS_PROXY="1")
         config = self.load_configuration(**env)
+        with self.assertRaisesRegex(ImproperlyConfigured, "v2 keys"):
+            self.load_configuration(**{**env, "RECAPTCHA_MODE": "adaptive"})
+        adaptive = self.load_configuration(
+            **{**env, "RECAPTCHA_MODE": "adaptive", "RECAPTCHA_V2_SITE_KEY": "checkbox", "RECAPTCHA_V2_SECRET_KEY": "test"}
+        )
+        self.assertEqual(adaptive["RECAPTCHA_MODE"], "adaptive")
         self.assertTrue(config["SESSION_COOKIE_SECURE"])
         self.assertEqual(config["EVIDENCE_MODE"], "isolated")
         with self.assertRaisesRegex(ImproperlyConfigured, "isolated"):
