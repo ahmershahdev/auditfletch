@@ -68,7 +68,7 @@ flowchart LR
     Web -->|Queue and rate limits| Cache[(Redis)]
     Cache -->|Task IDs| Worker[Celery worker]
     Worker <-->|Leases and results| DB
-    Worker -->|File inspection| Inspector[Flask processor]
+    Worker -->|File inspection| Inspector[Werkzeug processor]
     Inspector -->|Stream| AV[ClamAV]
     Inspector -->|Image text| OCR[Tesseract]
 ```
@@ -146,7 +146,7 @@ The two profiles use different databases and share the default port. Stop the de
 | Browser | Django templates, responsive CSS, JavaScript, Inter and Manrope |
 | Application | Python 3.12, Django 5.2, Gunicorn and a read-only OpenAPI 3.1 interface |
 | Records and jobs | PostgreSQL 17, Redis 7, Celery workers |
-| File inspection | Flask, ClamAV, Pillow and Tesseract OCR |
+| File inspection | Werkzeug, ClamAV, Pillow and Tesseract OCR |
 | Operations | Docker Compose, Caddy for the HTTPS configuration and WhiteNoise for static assets |
 | Verification | pytest, coverage.py, Chromium, Firefox, WebKit, Playwright, Istanbul and k6 |
 
