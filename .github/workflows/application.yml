@@ -1,0 +1,59 @@
+name: Application checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: auditfletch
+          POSTGRES_USER: auditfletch
+          POSTGRES_PASSWORD: ci-ephemeral-database
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U auditfletch"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DJANGO_DEBUG: "1"
+      POSTGRES_HOST: localhost
+      POSTGRES_DB: auditfletch
+      POSTGRES_USER: auditfletch
+      POSTGRES_PASSWORD: ci-ephemeral-database
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit
+      - run: python scripts/browser_interactions.py
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py collectstatic --noinput
+      - run: python -m pytest -q scripts/browser_review.py
+      - run: python -m ruff check governance auditfletch processor scripts
+      - run: python -m pip check
+      - run: coverage run --branch --source=governance,auditfletch,processor -m pytest -q
+      - run: coverage report --omit="*/migrations/*,*/tests.py,*/test_*.py" --show-missing --precision=2 --fail-under=100
+      - run: coverage json --omit="*/migrations/*,*/tests.py,*/test_*.py" -o runtime/coverage.json
+      - run: python scripts/check_branches.py runtime/coverage.json
