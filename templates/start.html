@@ -1,0 +1,1 @@
+<a class="button primary large" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'signup' %}{% endif %}">{% if user.is_authenticated %}Open workspace{% else %}Create workspace{% endif %} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} · Auditfletch{% endblock %}
+{% block description %}{{ page.intro }}{% endblock %}
+{% block og_title %}{{ page.title }} · Auditfletch{% endblock %}
+{% block og_description %}{{ page.intro }}{% endblock %}
+{% block schema %}<script type="application/ld+json" nonce="{{ csp_nonce }}">{{ schema_json }}</script>{% endblock %}
+{% block body %}
+{% include "public_header.html" %}
+<main id="main" class="public-main wrap editorial-page">
+  <nav class="crumb editorial-crumb" aria-label="Breadcrumb"><a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span><span aria-current="page" class="crumb-current">{{ page.title }}</span></nav>
+  <header class="editorial-hero"><div><span class="eyebrow">{{ page.category }}</span><h1>{{ page.title }}<span class="brand-dot">.</span></h1><p>{{ page.intro }}</p></div></header>
+  <div class="editorial-layout">
+    <aside class="editorial-toc"><span class="eyebrow">On this page</span>{% for title,body in page.sections %}<a href="#section-{{ forloop.counter }}">{{ title }}</a>{% endfor %}</aside>
+    <article class="editorial-content">
+      {% if slug == "faq" %}<div class="faq-list">{% for title,body in page.sections %}<details id="section-{{ forloop.counter }}" class="faq-item" {% if forloop.first %}open{% endif %}><summary>{{ title }}<span aria-hidden="true">+</span></summary><p>{{ body }}</p></details>{% endfor %}</div>
+      {% else %}{% for title,body in page.sections %}<section id="section-{{ forloop.counter }}"><h2>{{ title }}</h2><p>{{ body }}</p>{% if slug == "security" and forloop.last %}<a class="card-link" href="https://github.com/ahmershahdev/auditfletch/security/advisories/new">Private security report <span aria-hidden="true">↗</span></a>{% endif %}</section>{% endfor %}{% endif %}
+    </article>
+  </div>
+  {% if related %}<section class="related-section"><h2>Continue exploring</h2><div class="related-links">{% for href,label in related %}<a href="{{ href }}"><strong>{{ label }}</strong><span aria-hidden="true">↗</span></a>{% endfor %}</div></section>{% endif %}
+</main>
+{% include "public_footer.html" %}
+{% endblock %}

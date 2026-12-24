@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth-layout"><header class="auth-side">{% include "brand.html" %}<div><span class="eyebrow">Account security</span><h2>Protect your<br><em>workspace.</em></h2><p>Keep your governance records and review decisions protected.</p></div><span>auditfletch.ahmershah.dev</span></header><main id="main" class="auth-main"><div class="auth-card"><a href="{% url 'login' %}" class="back-link">← Sign in</a>{% block account_content %}{% endblock %}</div></main></div>
+{% endblock %}
