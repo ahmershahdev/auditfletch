@@ -7,15 +7,22 @@ from playwright.sync_api import sync_playwright
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "static/js/app.js"
-SOURCE = subprocess.check_output(
-    ["node", "-e", """
-        const {createInstrumenter} = require('istanbul-lib-instrument');
-        const file = 'static/js/app.js';
-        const source = require('node:fs').readFileSync(file, 'utf8');
-        process.stdout.write(createInstrumenter().instrumentSync(source, file));
-    """],
-    cwd=SCRIPT.parents[2], text=True, encoding="utf-8",
-)
+
+
+def instrument(path):
+    return subprocess.check_output(
+        ["node", "-e", """
+            const {createInstrumenter} = require('istanbul-lib-instrument');
+            const file = process.argv[1];
+            const source = require('node:fs').readFileSync(file, 'utf8');
+            process.stdout.write(createInstrumenter().instrumentSync(source, file));
+        """, path],
+        cwd=SCRIPT.parents[2], text=True, encoding="utf-8",
+    )
+
+
+SOURCE = instrument("static/js/app.js")
+CHOICES = instrument("static/js/choices.js")
 
 
 def check_forms(page):
@@ -324,15 +331,109 @@ def check_recovery(page):
     assert page.locator("form").first.get_attribute("aria-busy") is None
 
 
+def check_choices(page):
+    page.set_content("""
+        <template id="ridge-guide"><svg aria-hidden="true"><path/></svg></template>
+        <form>
+          <label for="search">Status</label>
+          <select id="search" name="status" aria-describedby="hint" required>
+            <option value="">---------</option>
+            <option value="active">Active</option>
+            <option value="retired" disabled>Retired</option>
+            <option value="review">Review</option>
+          </select>
+          <span id="hint">Filter this list</span>
+          <select aria-label="Owner" disabled><option>Owner</option></select>
+          <input name="notes">
+          <select aria-label="Severity"><option>Low</option><option>Medium</option></select>
+        </form>
+        <button id="outside">Outside</button>
+    """)
+    page.locator('form').evaluate("""form => {
+        form.insertAdjacentHTML("beforeend", "<select><option>Unlabelled</option></select>");
+    }""")
+    page.evaluate("""() => {
+        window.nativeShow = HTMLElement.prototype.showPopover;
+        HTMLElement.prototype.showPopover = undefined;
+    }""")
+    page.add_script_tag(content=CHOICES)
+    assert not page.locator(".choice-field").count()
+    page.evaluate("() => { HTMLElement.prototype.showPopover = window.nativeShow; }")
+    page.add_script_tag(content=CHOICES)
+    page.locator("select").first.evaluate("""select => {
+        window.selected = [];
+        select.addEventListener('change', () => selected.push(select.value));
+    }""")
+    trigger = page.get_by_role("combobox", name="Status")
+    assert page.get_by_role("combobox", name="Owner").is_disabled()
+    assert trigger.get_attribute("aria-required") == "true"
+    assert trigger.get_attribute("aria-describedby") == "hint"
+    page.locator("form").evaluate("form => form.requestSubmit()")
+    assert trigger.get_attribute("aria-invalid") == "true"
+    assert trigger.get_attribute("aria-expanded") == "true"
+    trigger.press("ArrowDown")
+    trigger.press("ArrowDown")
+    trigger.press("ArrowDown")
+    trigger.press("Enter")
+    assert trigger.inner_text() == "Review"
+    trigger.click()
+    page.get_by_role("option", name="Retired").evaluate("option => option.click()")
+    assert trigger.get_attribute("aria-expanded") == "true"
+    page.get_by_role("option", name="Active", exact=True).click()
+    assert page.evaluate('new FormData(document.forms[0]).get("status")') == "active"
+    assert page.evaluate("selected") == ["review", "active"]
+    trigger.press("ArrowUp")
+    trigger.press("End")
+    trigger.press("Home")
+    trigger.press("z")
+    trigger.press("Escape")
+    assert trigger.inner_text() == "Active"
+    trigger.evaluate("""button => {
+        for (const key of ["r", "e"]) button.dispatchEvent(new KeyboardEvent("keydown", {key}));
+    }""")
+    trigger.press("Space")
+    assert trigger.inner_text() == "Review"
+    trigger.click()
+    trigger.click()
+    page.locator("#search").focus()
+    trigger.press("Enter")
+    trigger.press("Enter")
+    assert page.evaluate("selected") == ["review", "active", "review"]
+    trigger.press("Control+a")
+    trigger.press("Meta+b")
+    trigger.press("Alt+x")
+    trigger.press("F4")
+    trigger.click()
+    trigger.press("Tab")
+    assert trigger.get_attribute("aria-expanded") == "false"
+    page.locator("form").evaluate("form => form.reset()")
+    assert trigger.inner_text() == "No selection"
+    trigger.click()
+    page.locator(".choice-panel:popover-open").dispatch_event("click")
+    page.locator(".choice-panel:popover-open").dispatch_event("scroll")
+    assert trigger.get_attribute("aria-expanded") == "true"
+    page.locator("#outside").click()
+    assert trigger.get_attribute("aria-expanded") == "false"
+    target = page.get_by_role("combobox", name="Severity")
+    target.evaluate("button => button.style.marginTop = '550px'")
+    target.click()
+    page.set_viewport_size({"width": 332, "height": 580})
+    page.wait_for_selector('.choice-panel:popover-open', state="hidden")
+    assert not page.locator(".choice-panel:popover-open").count()
+    target.click()
+    page.evaluate("window.dispatchEvent(new Event('resize'))")
+    assert target.get_attribute("aria-expanded") == "false"
+
+
 def collect(page, counts):
-    coverage = page.evaluate("window.__coverage__['static/js/app.js']")
+    coverage = page.evaluate("Object.values(window.__coverage__)[0]")
     for metric in ("s", "f", "b"):
         for key, value in coverage[metric].items():
             hits = value if isinstance(value, list) else [value]
             line = coverage[{"s": "statementMap", "f": "fnMap", "b": "branchMap"}[metric]][key]
             start = (line.get("loc") or line)["start"]["line"]
             for index, hit in enumerate(hits):
-                entry = (metric, start, key, index)
+                entry = (metric, coverage["path"], start, key, index)
                 counts[entry] = counts.get(entry, 0) + hit
 
 
@@ -341,7 +442,7 @@ if __name__ == "__main__":
     with sync_playwright() as runner:
         browser = runner.chromium.launch()
         try:
-            for check in (check_forms, check_connection, check_navigation, check_workflow, check_recovery, check_preferences):
+            for check in (check_forms, check_connection, check_navigation, check_workflow, check_recovery, check_preferences, check_choices):
                 page = browser.new_page(viewport={"width": 390, "height": 850})
                 page.set_default_timeout(4500)
                 errors = []
