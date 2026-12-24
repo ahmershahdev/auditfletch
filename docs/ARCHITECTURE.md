@@ -9,9 +9,8 @@ flowchart TD
     A --> D[Record workflow services]
     D --> P[(PostgreSQL)]
     A --> R[(Redis)]
-    P --> T[Celery evidence and workspace tasks]
-    T --> P
-    T --> R
+    R --> T[Celery evidence and workspace tasks]
+    T <--> P
     T --> F[Internal Flask processor]
     F --> C[ClamAV scanner]
     F --> O[Bounded Tesseract OCR]
@@ -31,23 +30,27 @@ All user writes recheck membership revision under an organization lock. Optimist
 
 ```mermaid
 erDiagram
-    USER ||--|| MEMBERSHIP : belongs_to
+    USER ||--o| MEMBERSHIP : belongs_to
     ORGANIZATION ||--o{ MEMBERSHIP : includes
     ORGANIZATION ||--o{ INVITATION : issues
     ORGANIZATION ||--o{ RECORD : owns
-    RECORD ||--o{ RECORD : links
+    RECORD |o--o{ RECORD : links
     ORGANIZATION ||--o{ WORKSPACE_POLICY : configures
     MEMBERSHIP ||--o| SUSPENSION : may_receive
     RECORD ||--o{ DECISION : records
     USER ||--o{ DECISION : makes
     USER ||--o{ REMINDER : receives
     RECORD ||--o{ REMINDER : schedules
-    RECORD ||--o{ RECORD : backs_closure
+    RECORD |o--o{ RECORD : backs_closure
     RECORD ||--o| EVIDENCE_FILE : contains
-    RECORD ||--o{ EVENT : changes
+    RECORD |o--o{ EVENT : changes
     ORGANIZATION ||--o{ EVENT : records
     USER ||--o{ EVENT : acts
     USER ||--o| ACCOUNT_SECURITY : protects
+    USER ||--o{ RECORD : assigned
+    USER ||--o{ RECORD : creates
+    USER ||--o{ SUSPENSION : imposes
+    USER ||--o| PASSWORD_RECOVERY : requests
     USER ||--o| EMAIL_ACTIVATION : activates
 ```
 

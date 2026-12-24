@@ -1,54 +1,202 @@
-# Auditfletch
+<p align="center">
+  <a href="https://github.com/ahmershahdev/auditfletch"><img src="static/brand/glacier-mark.svg" width="84" height="84" alt="Auditfletch logo"></a>
+</p>
+<h1 align="center">Auditfletch</h1>
+<p align="center"><strong>Trace an audit finding from the original control to the evidence that closed it.</strong></p>
+<p align="center">
+  <a href="#run-the-demo">Installation</a> ·
+  <a href="docs/WORKFLOWS.md">Workspace guide</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/QUALIFICATION.md">Test results</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
-**Governance, risk and compliance evidence workflows**
+<p align="center">0.1.0-rc.1 preview · <a href="https://github.com/ahmershahdev/auditfletch/releases">Releases</a> · <a href="https://github.com/ahmershahdev/auditfletch/pkgs/container/auditfletch-app">App image</a> · <a href="https://github.com/ahmershahdev/auditfletch/pkgs/container/auditfletch-processor">Processor image</a> · <a href="https://github.com/ahmershahdev/auditfletch/wiki">Engineering wiki</a></p>
 
-Django platform for evidence-driven internal governance, audit scheduling, policy controls and accountable review workflows with Python document processing.
+Auditfletch is a self-hosted governance, risk and compliance workspace. Owners document controls, contributors submit evidence, and reviewers decide whether the evidence covers the review period. An auditor can follow the same record chain to a finding, corrective action and sign-off.
 
-> Status: project foundation and planning. Implementation progress and measured verification results will be documented as milestones close.
+## Product screenshots
 
-## Product capabilities
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="100%" alt="Public homepage showing the path from controls to evidence and audit review"></a>
+      <br><strong>Explore the workflow</strong><br>Follow the checkpoints from a control to its review.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" width="100%" alt="Synthetic workspace showing approved control coverage, open risks and work in progress"></a>
+      <br><strong>Prioritize work</strong><br>See pending decisions, open risks and overdue assignments.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/evidence.png"><img src="docs/screenshots/evidence.png" width="100%" alt="Dark evidence detail screen with an access review export, status selector and activity history"></a>
+      <br><strong>Review evidence</strong><br>Open the artifact, check its coverage dates and record a decision.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/reports.png"><img src="docs/screenshots/reports.png" width="100%" alt="Reports view grouping record counts by workstream and state, with scoped export controls"></a>
+      <br><strong>Report the outcome</strong><br>Check which workstreams still have open records.
+    </td>
+  </tr>
+</table>
 
-- **Control framework and policy registry** — Organization/department structures, configurable control frameworks, policy versioning, scoped ownership, attestations and review cycles. Risk register, likelihood/impact rubric, control mapping, remediation actions, due dates and policy editor.
-- **Evidence collection and document processing** — Evidence requests, secure file quarantine, OCR/text extraction worker, metadata and provenance, evidence hashes/versioning. Typed rules check evidence completeness, link evidence/control/period, review/accept/reject, safe extraction and document search.
-- **Audit and remediation lifecycle** — Audit scope, plan, checklist, assignment, sampling workflow, findings, severity, review and signed approval. Remediation action tracking, exception and risk acceptance workflow, closure evidence, overdue notifications and immutable history.
-- **Reporting and team operations** — Dashboards, framework coverage, evidence expiry, issue aging, role-scoped export, report templates and auditor read-only modes. Configurable workflow approvals, external integration sandbox, retention, audit logging, manager review and secure notifications.
-- **Python document/rule automation and integrity** — OCR and structured field extraction with confidence/manual review, versioned rules, duplicate detection and deterministic workflow scheduling. File corruption and malicious content tests, permission-aware search, evidence chain integrity, large batch processing and recovery.
-
-## Users and technology
-
-Control owner, policy manager, evidence contributor, auditor, reviewer, risk manager, administrator.
-
-Planned stack: Python, Django/DRF, Flask for dedicated ingestion or processing APIs, Celery, PostgreSQL, Redis, Pandas/Polars or specialized Python libraries, accessible web console, OpenAPI and Docker Compose.
-
-## Roadmap
-
-| Milestone | Scope |
-|---|---|
-| [M1](https://github.com/ahmershahdev/auditfletch/milestones) | Product research, domain architecture and delivery foundation |
-| [M2](https://github.com/ahmershahdev/auditfletch/milestones) | Secure platform, identity and test foundation |
-| [M3](https://github.com/ahmershahdev/auditfletch/milestones) | Control framework and policy registry |
-| [M4](https://github.com/ahmershahdev/auditfletch/milestones) | Evidence collection and document processing |
-| [M5](https://github.com/ahmershahdev/auditfletch/milestones) | Audit and remediation lifecycle |
-| [M6](https://github.com/ahmershahdev/auditfletch/milestones) | Reporting and team operations |
-| [M7](https://github.com/ahmershahdev/auditfletch/milestones) | Python document/rule automation and integrity |
-| [M8](https://github.com/ahmershahdev/auditfletch/milestones) | Design excellence, security and operational resilience |
-| [M9](https://github.com/ahmershahdev/auditfletch/milestones) | Full branch coverage, E2E, concurrent users and stress repair |
-| [M10](https://github.com/ahmershahdev/auditfletch/milestones) | Release validation, portfolio documentation and wiki |
-
-- [Detailed roadmap](docs/ROADMAP.md)
-- [GitHub milestones](https://github.com/ahmershahdev/auditfletch/milestones)
-- [Implementation issues](https://github.com/ahmershahdev/auditfletch/issues)
-- [Architecture and logical ERD](docs/ARCHITECTURE.md)
-- [Security engineering](docs/SECURITY-ENGINEERING.md)
-- [100% branch coverage, multi-user and stress verification](docs/QUALITY.md)
-- [Product design, accessibility and discoverability](docs/DESIGN.md)
-- [Wiki](https://github.com/ahmershahdev/auditfletch/wiki) · [Wiki publication source](docs/wiki/README.md)
-
-## Local development
-
-M1 sets up pinned toolchains, reproducible local services and deterministic seed fixtures. M2–M7 implement the platform and domain modules. M9/M10 publish measured test and performance results and verified clean-clone instructions, original logo, actual final architecture, ERD, screenshots and demo. Hosted deployment remains optional.
-
-## Contributing and license
+These screens use synthetic workspace data. Select any image to inspect the full capture.
 
 
-[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Apache-2.0](LICENSE)
+
+## How a review works
+
+A quarterly access check starts with an owner and a due date. The owner requests an account list. A contributor uploads the export. A reviewer compares it with the approved list and can reject it with a note. If the audit uncovers an old administrator account, the owner removes that access and supplies fresh proof. The reviewer verifies the fix before closing the finding and the audit.
+
+| Task | What the workspace records |
+| --- | --- |
+| Set up controls and policies | The framework, owner, department, version, review cycle and attestations |
+| Assess a risk | Likelihood, impact, a linked control and the response decision |
+| Collect evidence | A request, coverage dates, file digest, inspection state and reviewer decision |
+| Run an audit | Scope, sample, checklist, findings, linked actions and closure evidence |
+| Report and recover | Coverage gaps, aging, scoped exports, signed event history and restore verification |
+
+## Architecture
+
+Django handles browser changes and scoped API reads. A Celery worker leases pending files in PostgreSQL. The inspection service receives bounded bytes and returns inspection results. It has no workspace database credentials.
+
+```mermaid
+flowchart LR
+    User[Browser] -->|Local HTTP| Web[Django and Gunicorn]
+    Client[Session API client] -->|Read only| Web
+    Web -->|Scoped records and files| DB[(PostgreSQL)]
+    Web -->|Queue and rate limits| Cache[(Redis)]
+    Cache -->|Task IDs| Worker[Celery worker]
+    Worker <-->|Leases and results| DB
+    Worker -->|File inspection| Inspector[Flask processor]
+    Inspector -->|Stream| AV[ClamAV]
+    Inspector -->|Image text| OCR[Tesseract]
+```
+
+## Data model
+
+A record represents a control, policy, risk, request, evidence item, audit, finding, action or exception. The parent link ties related work together. A separate optional reference points to closure evidence. Every decision names a record version.
+
+```mermaid
+erDiagram
+    ORGANIZATION ||--o{ MEMBERSHIP : includes
+    USER ||--o| MEMBERSHIP : joins
+    ORGANIZATION ||--o{ WORKSPACE_POLICY : versions
+    ORGANIZATION ||--o{ RECORD : scopes
+    USER ||--o{ RECORD : owns
+    USER ||--o{ RECORD : creates
+    RECORD |o--o{ RECORD : parent_of
+    RECORD |o--o{ RECORD : proves_closure_of
+    RECORD ||--o| EVIDENCE_FILE : attaches
+    RECORD ||--o{ DECISION : receives
+    USER ||--o{ DECISION : signs
+    ORGANIZATION ||--o{ EVENT : logs
+    RECORD |o--o{ EVENT : concerns
+    USER ||--o{ EVENT : performs
+    RECORD ||--o{ REMINDER : schedules
+    USER ||--o{ REMINDER : receives
+```
+
+The [architecture guide](docs/ARCHITECTURE.md) explains team access, decision rules, data ownership, background processing and report replay.
+
+
+## Run the demo
+
+Use Python 3.12 for a local walkthrough. The development server uses SQLite and creates a development key in the ignored `runtime/` directory. It supports local text validation. Choose Docker Compose for the PostgreSQL database, task queue, isolated scanner and OCR.
+
+### Install with Python
+
+```sh
+git clone https://github.com/ahmershahdev/auditfletch.git
+cd auditfletch
+python -m venv .venv
+```
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS and Linux.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open [the local login page](http://127.0.0.1:8000/account/login/). Use the synthetic account in `runtime/demo-account.txt`. The seeder generates a random password. Keep that file private. To try registration, use the one-time code printed in the local development console.
+
+### Start the inspection stack
+
+You need Docker with Compose v2 or later and enough memory for the scanner definitions. Copy `.env.example` to `.env`. Generate **three different values** by running the following command three times. Assign them to `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` and `INSPECTION_KEY`. Set `SITE_URL=http://127.0.0.1:8000` for this loopback profile.
+
+```sh
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+python -c "from pathlib import Path; Path('runtime').mkdir(exist_ok=True)"
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose exec app python manage.py seed_demo
+docker compose cp app:/app/runtime/demo-account.txt ./runtime/docker-demo-account.txt
+docker compose ps
+```
+
+The two profiles use different databases and share the default port. Stop the development server before starting Compose. Check [service startup and recovery](docs/OPERATIONS.md) if a document stays queued while the scanner initializes.
+
+## Technology
+
+| Layer | Implementation |
+| --- | --- |
+| Browser | Django templates, responsive CSS, JavaScript, Inter and Manrope |
+| Application | Python 3.12, Django 5.2, Gunicorn and a read-only OpenAPI 3.1 interface |
+| Records and jobs | PostgreSQL 17, Redis 7, Celery workers |
+| File inspection | Flask, ClamAV, Pillow and Tesseract OCR |
+| Operations | Docker Compose, Caddy for the HTTPS configuration and WhiteNoise for static assets |
+| Verification | pytest, coverage.py, Chromium, Firefox, WebKit, Playwright, Istanbul and k6 |
+
+## Read a record
+
+Sign in and open the [session API schema](http://127.0.0.1:8000/workspace/api/v1/openapi.json). To browse a control register, request [the first page of controls](http://127.0.0.1:8000/workspace/api/v1/records/?kind=controls&page=1). The endpoint returns up to 50 records. Use `GET /workspace/api/v1/records/{id}/` to inspect a record by UUID. The API uses the active membership. An authenticated request for another organization’s record returns 404.
+
+
+## Security and deployment
+
+Use synthetic evidence for the demo. Members of the same workspace can read records across departments. A department is an ownership label. Store confidential evidence only where the membership boundary matches its audience.
+
+- Invitations, roles, session revocation, optional authenticator codes and independent approval rules control who can make decisions.
+- The isolated processing profile holds uploads until inspection finishes. Read permissions, inspection state, dates and digest checks govern further use.
+- Retention can remove eligible file contents. Closure proof stays protected. Keep a separate checkpoint and test restoration with the original signing key.
+- Use the [private reporting instructions](SECURITY.md) for sensitive concerns. See [security engineering](docs/SECURITY-ENGINEERING.md) for the threat model and [operations](docs/OPERATIONS.md) for HTTPS, mail and restore requirements.
+
+## Search and discovery
+
+The public catalog provides canonical links, page-specific descriptions, social previews, breadcrumbs and JSON-LD. Check [the sitemap](http://127.0.0.1:8000/sitemap.xml) against [robots.txt](http://127.0.0.1:8000/robots.txt) after changing the site origin. Account and workspace surfaces use noindex directives. Authentication and organization scoping enforce access.
+
+The [short public index](llms.txt) and [expanded index](llms-full.txt) describe the public site. The loopback crawl checked 13 routes. Search indexing and visitor performance require observations from a live deployment.
+
+## Test the candidate
+
+Run from the project root with the development environment active. Browser instrumentation requires Node.js 22 and its lockfile. Use a disposable database for concurrent and seeded scenarios.
+
+```sh
+npm ci --ignore-scripts
+python -m playwright install chromium
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python -m ruff check governance auditfletch processor scripts
+python -m pytest -q
+python scripts/browser_interactions.py
+python -m pytest -q scripts/browser_review.py
+```
+
+| Local test | Result |
+| --- | --- |
+| SQLite and PostgreSQL | 74 tests and 21 subtests passed on each database |
+| Measured Python coverage | 1,919 statements and 602 branch outcomes exercised |
+| Instrumented browser script | 319 statements, 52 functions and 141 branch outcomes exercised |
+| Evidence batch | 499 clean files and one deliberately invalid document out of 500 |
+| Session soak | 25 authenticated sessions held for ten minutes, 2,898 HTTP requests, zero HTTP failures, p95 of 1.88 s |
+
+The original rapid login profiles from a shared IP exceeded the configured rate limit. The soak used staged sign-ins. The [qualification report](docs/QUALIFICATION.md) records both results and the measurement scope. The [roadmap](docs/ROADMAP.md) tracks remaining sign-off, including independent review and user validation.
+
+## Project resources
+
+[Setup and recovery](docs/OPERATIONS.md) · [Workspace guide](docs/WORKFLOWS.md) · [Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN.md) · [Test matrix](docs/QUALITY.md) · [Release checks](docs/VERIFICATION.md)
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Apache License 2.0](LICENSE)
