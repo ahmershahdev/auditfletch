@@ -1,8 +1,28 @@
 const searchForm = document.querySelector(".record-search");
 const suggestions = document.querySelector(".search-suggestions");
 const searchField = searchForm.elements.q;
+const toggleSuggestions = searchForm.querySelector(".suggestion-toggle");
 let pendingSearch;
 let delay;
+
+function setOpen(open) {
+  suggestions.hidden = !open;
+  toggleSuggestions.setAttribute("aria-expanded", String(open));
+}
+
+setOpen(false);
+toggleSuggestions.hidden = false;
+searchForm.classList.add("has-dropdown");
+
+searchField.addEventListener("focus", () => setOpen(true));
+searchField.addEventListener("click", () => setOpen(true));
+toggleSuggestions.addEventListener("click", () => setOpen(suggestions.hidden));
+document.addEventListener("pointerdown", event => {
+  if (!event.target.closest(".search-anchor")) setOpen(false);
+});
+searchForm.addEventListener("focusout", event => {
+  if (event.relatedTarget && !event.relatedTarget.closest(".search-anchor")) setOpen(false);
+});
 
 async function updateSuggestions(params, signal) {
   try {
@@ -22,16 +42,27 @@ function suggestRecords() {
   pendingSearch?.abort();
   const params = new URLSearchParams(new FormData(searchForm));
   params.set("q", searchField.value.trim());
-  for (const link of suggestions.querySelectorAll("a")) link.removeAttribute("href");
+  setOpen(true);
+  suggestions.textContent = "Finding records...";
   pendingSearch = new AbortController();
   params.set("suggest", "1");
   delay = setTimeout(() => updateSuggestions(params, pendingSearch.signal), 240);
 }
 
 searchForm.addEventListener("input", suggestRecords);
-searchField.addEventListener("keydown", event => {
-  if (event.key === "ArrowDown" && suggestions.querySelector("a[href]")) {
+searchForm.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !suggestions.hidden) {
     event.preventDefault();
-    suggestions.querySelector("a[href]").focus();
+    searchField.focus();
+    setOpen(false);
   }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  const links = [...suggestions.querySelectorAll("a[href]")];
+  const index = links.indexOf(event.target);
+  if (event.target !== searchField && index < 0) return;
+  event.preventDefault();
+  setOpen(true);
+  const step = event.key === "ArrowDown" ? 1 : -1;
+  const next = index < 0 && step < 0 ? links.length - 1 : index + step;
+  (links[next] || searchField).focus();
 });

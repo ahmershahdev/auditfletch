@@ -112,14 +112,19 @@ class BoundaryTests(TestCase):
 
     def test_search_suggestions_follow_workspace_and_assignment(self):
         other = Organization.objects.create(name="Other workspace")
-        for org, title, status in (
+        now = timezone.now()
+        records = (
             (self.org, "Annual review", "draft"),
             (self.org, "Access & privacy", "draft"),
             (self.org, "Archived work", "archived"),
             (other, "Separate workspace", "draft"),
-        ):
-            Record.objects.create(organization=org, title=title, kind="controls", status=status,
-                                  owner=self.user, created_by=self.user)
+        )
+        for index, (org, title, status) in enumerate(records):
+            record = Record.objects.create(
+                organization=org, title=title, kind="controls", status=status,
+                owner=self.user, created_by=self.user,
+            )
+            Record.objects.filter(pk=record.pk).update(updated_at=now + timedelta(seconds=index))
         overview = self.client.get(reverse("dashboard"))
         self.assertEqual(overview.context["suggestions"], ["Archived work", "Access & privacy", "Annual review"])
         assigned = self.client.get(reverse("workspace_search"), {"assigned": "me"})
