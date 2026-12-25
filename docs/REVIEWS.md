@@ -1,7 +1,7 @@
 # Local acceptance reviews
 
-Use these records to decide whether the local demonstration is ready for handoff.
-The [roadmap](ROADMAP.md) defines the scope. The [qualification log](QUALIFICATION.md)
+The project owner [accepted the supervised local demo](#lh-08-local-handoff) at `b4d14b2`.
+Seven role-specific decisions remain open. The [roadmap](ROADMAP.md) defines the scope. The [qualification log](QUALIFICATION.md)
 holds measured results. A test run can support several decisions. People record their own approvals below.
 
 ## Local evidence register
@@ -15,7 +15,7 @@ holds measured results. A test run can support several decisions. People record 
 | [RC-05](#rc-05-receiving-team-and-restore) | Signed local receipt, replay and separate database restore | Receiver's confirmation and recovery policy |
 | [AX-06](#ax-06-accessibility-and-device-review) | Six browser configurations with keyboard, errors and recovery | Manual assistive technology and physical device observations |
 | [OP-07](#op-07-operations-and-independent-review) | Local inventory and restore checks | Independent dependency, image and operational assessment |
-| [LH-08](#lh-08-local-handoff) | Local clone, build and [qualification results](QUALIFICATION.md) | Owner's final local decision |
+| [LH-08](#lh-08-local-handoff) | Owner accepted the supervised local demo at `b4d14b2` | Seven delegated reviews remain with their owners |
 
 The repository copy lives at `docs/REVIEWS.md`. Each ID links to its record below.
 Store restricted evidence with its custodian and put the approved receipt identifier in
@@ -26,8 +26,7 @@ the decision entry. The [wiki copy](https://github.com/ahmershahdev/auditfletch/
 Codex assessed the local Compose demonstration on 26 December 2026 (UTC+05:00).
 The baseline was `5c854e7`. The [acceptance retest](QUALIFICATION.md#acceptance-retest)
 identifies the changes and measurements made against that baseline.
-These decisions describe the scope supported by the tests. The designated people
-record their decisions in the matching entries below.
+These decisions describe the scope supported by the tests. The [owner decision](#lh-08-local-handoff) records the authorized scope.
 
 ## Local working copies
 
@@ -178,7 +177,8 @@ keyboard and recovery checks. The widths simulate desktop and phone layouts.
 **Reviewer decision pending.** M8. An independent reviewer and the service operator own this record.
 
 **Request changes.** The clean build matched both package inventories, and the restore check preserved the journal and file digests.
-Two of seven sign-in bursts exceeded four seconds at p95. The final three passed on the original configuration.
+Two of seven sign-in bursts exceeded four seconds at p95. The last three in that series passed.
+The [busy-host run](QUALIFICATION.md#handoff-recheck) missed the same target.
 I would retain the current admission policy and repeat the workload in an isolated window with measured host utilization before promising a response time.
 The independent reviewer still owns the operational assessment.
 
@@ -190,17 +190,19 @@ restricted evidence. Record any remediation, regression results and the recovery
 
 ## LH-08 Local handoff
 
-**Reviewer decision pending.** M10. The project owner makes the local acceptance decision.
+**Accepted for a supervised local demonstration.** The project owner accepted
+[`b4d14b2`](https://github.com/ahmershahdev/auditfletch/commit/b4d14b2c4eae524c02aee19c45abed7c7a70e21a) on 26 December 2026 (UTC+05:00) during the handoff review.
+This decision supersedes the earlier technical hold for the supervised walkthrough.
+It covers loopback access with synthetic records, without a release tag or hosted deployment.
 
-**Hold final acceptance.** The local build, synthetic journeys and restore are suitable for a supervised walkthrough.
-I would defer final handoff until the owner has reviewed the timing misses, the device results and the evidence held outside the project.
-Record the tested revision and any agreed deferral explicitly.
-The scope is a local demo without a tag or public deployment.
+The owner deferred the seven remaining decisions to the roles listed above.
+The [handoff recheck](QUALIFICATION.md#handoff-recheck) records the accompanying tests.
+The role and restore exercises support a guided demonstration. Three of eight
+shared sign-in bursts exceeded the four-second target, including the latest run. Allow time between group
+sign-ins and follow the displayed retry instructions.
 
-Confirm the tested commit, CI checks, migration and seed, local stack, restored
-data counts and [performance results](QUALIFICATION.md). Review every outstanding
-item above, document any deferrals and keep local acceptance separate from stable
-release approval. The authorized handoff is reviewed main with local access only.
+Before broader use, attach dated decisions for the tested revision to the matching entries above.
+No calendar deadline was set. The owner will review a new candidate or change of scope separately.
 
 ## Decision form
 

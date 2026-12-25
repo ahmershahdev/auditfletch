@@ -195,7 +195,9 @@ python -m pytest -q scripts/browser_review.py
 | Evidence batch | 499 accepted files and one expected rejection out of 500 |
 | Session soak | 25 active sessions for ten minutes, 3,102 requests, zero HTTP failures, p95 of 222 ms |
 
-The default local stack passed the final three shared sign-in bursts at 3.14, 3.22 and 3.43 seconds p95. Each burst admitted ten sessions and deferred 15 with retry guidance. Two earlier bursts missed the four-second target. The [repeat measurements](docs/QUALIFICATION.md#latency-repeats) include the failed spike and its cooldown conditions. The [acceptance register](docs/REVIEWS.md#technical-decisions) records eight technical decisions and the outstanding reviewer actions.
+The project owner [accepted the supervised local demo](docs/REVIEWS.md#lh-08-local-handoff) at `b4d14b2`. Seven reviews remain with their designated owners.
+
+Each 25-client sign-in burst admitted ten sessions and deferred 15 with retry guidance. The [handoff retest](docs/QUALIFICATION.md#handoff-recheck) took 4.53 seconds at p95 under heavy host load, above the four-second target. The [earlier trials](docs/QUALIFICATION.md#latency-repeats) include all seven bursts and three staged spikes.
 
 ## Project resources
 
