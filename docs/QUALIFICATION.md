@@ -10,6 +10,87 @@ Run the [application checks](../.github/workflows/application.yml) from the repo
 
 The local regression run on the application from PR #41 measured 2,042 Python statements and 654 branch outcomes. The expanded browser check measured 589 statements, 89 functions and 290 branch outcomes. All measured paths ran. The new search scenario covers keyboard navigation, assignment filters, a superseded response, network errors, redirected requests and recovery. The separate Django browser suite verifies live-server behavior and reduced motion. Templates, inline code, styles, build tooling, operator scripts and the load driver remain outside these numerical gates.
 
+## Acceptance retest
+
+The [eight technical decisions](REVIEWS.md#technical-decisions) use the following
+local evidence. The load and recovery trials used the Compose application from
+`5c854e7` with synthetic data. [PR #46](https://github.com/ahmershahdev/auditfletch/pull/46) adds the keyboard fix
+and inspection regression at `05c40b5`.
+
+The pull request passed both application jobs. Each ran 12 Chromium journeys,
+104 tests and 33 subtests. The Python report showed all 2,042 statements and
+654 branch outcomes covered within the [measured application scope](#coverage-gates).
+
+### Worker and role checks
+
+The new duplicate delivery case in [ConcurrencyTests](../governance/tests.py) holds
+the external inspection open while another connection handles a second delivery.
+The second delivery returned before the first finished. The database still showed
+an active inspection, empty text and zero events. Both SQLite and PostgreSQL ended
+with one call, one attempt, one signed event and no outstanding retry.
+
+On a disposable PostgreSQL database, five concurrent clients across five roles
+completed in 2.63 seconds. Ten distinct clients across eight roles took 1.96 seconds.
+All 72 role checks and 24 CSV comparisons passed. The policy author received HTTP
+403 on self-approval. A separate account approved both cycles and two submissions
+per cycle produced one attestation per version.
+
+### Keyboard and reflow
+
+The new [browser test](../scripts/browser_review.py) initially failed in Chromium
+because the main landmark did not receive focus. The corrected workspace passed
+the targeted test in Chromium, Firefox and WebKit at 320 CSS pixels with reduced
+motion. Chromium and Firefox reached the skip link using Tab. The WebKit harness
+focused the link explicitly before pressing Enter. All three transferred focus
+to main, exposed the search description, showed an empty result and a match,
+and returned focus to the query on Escape. Chromium screenshots at 320 and
+1,440 CSS pixels showed the focus outline and full result panel.
+This checks browser focus and markup. Speech output and physical touch input
+require direct observation.
+
+### Receipt and restore
+
+In a separate smaller drill, the source and restored databases matched on 53
+records, 64 events, three artifacts and zero purged files. Verification, dump,
+restore and comparison took 5.4 seconds. The same schema 2 receipt passed
+`sandbox_report --verify` on both databases with identical results. Both
+databases belonged to this test operator. The receiver still owns the retention
+and custody decisions for its own environment.
+
+### Latency repeats
+
+The [existing k6 workload](../scripts/workspace_load.js) used the same 25
+synthetic accounts, sign-in limits and four-second HTTP p95 target throughout.
+The local Docker engine had four CPUs. The default service used three workers
+with two threads each. A disposable override used four workers with one thread
+each for comparison. The default configuration was restored after that trial.
+
+| Profile and attempt | Workers x threads | Requests | Sessions | Checks passed / failed | Median ms | p95 ms | p99 ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| sessionSpike-1 | 4 x 1 | 130 | 19 | 99 / 6 | 132 | 1598 | 10858 |
+| sessionSpike-2 | 4 x 1 | 210 | 25 | 185 / 0 | 43 | 694 | 1039 |
+| sessionSpike-3 | 3 x 2 | 150 | 25 | 125 / 0 | 42 | 1051 | 1883 |
+| sharedLogin-1 | 3 x 2 | 60 | 10 | 35 / 0 | 1828 | 4428 | 4480 |
+| sharedLogin-2 | 4 x 1 | 60 | 10 | 35 / 0 | 1134 | 3003 | 3496 |
+| sharedLogin-3 | 4 x 1 | 60 | 10 | 35 / 0 | 1142 | 3844 | 4072 |
+| sharedLogin-4 | 4 x 1 | 60 | 10 | 35 / 0 | 2291 | 6060 | 6753 |
+| sharedLogin-5 | 3 x 2 | 60 | 10 | 35 / 0 | 1582 | 3140 | 3172 |
+| sharedLogin-6 | 3 x 2 | 60 | 10 | 35 / 0 | 1219 | 3224 | 3676 |
+| sharedLogin-7 | 3 x 2 | 60 | 10 | 35 / 0 | 1312 | 3432 | 3788 |
+
+All seven shared sign-in runs admitted ten users and returned retry guidance to
+the other 15. Attempts 1 and 4 exceeded the latency target. The final three runs
+on the original configuration passed with at least 73 seconds between runs.
+The four-worker trial missed once in three attempts. These observations give
+no basis for changing the worker count.
+
+The first staged spike started immediately after shared sign-in. Six sessions
+failed to open and k6 exited with a failed threshold despite a low aggregate p95.
+The next two runs admitted all 25 users. Their p95 readings were 694 ms and
+1,051 ms. The last run used the original service configuration. Allow at least
+one minute for the previous admission counters to expire before a staged run.
+Check the session count and latency together.
+
 ## Current workspace checks
 
 The [clean checkout](https://github.com/ahmershahdev/auditfletch/commit/9db7a1f81ca6e2cd0e57b353711b15877ca09945) at `9db7a1f` built both Docker images.
@@ -190,7 +271,7 @@ exercise covers synthetic inputs and leaves live definition qualification open.
 | M7 | A low-confidence result required a review note. Repeated maintenance produced one current reminder. The worker completed the mixed batches above. | `test_scan_outage_replay_and_acceptance`, `test_manager_alerts_are_current_and_limited_to_their_workspace` and the sandbox replay |
 | M10 | The full public guide and sitemap link to every public page. Both indexes reference only public paths and discovery files. The Markdown check resolved relative links and screenshot files in the repository. | `test_public_indexes_link_only_to_listed_pages_and_discovery_files` and [the wiki mapping](../scripts/publish-wiki.ps1) |
 
-Run the Django suite with `python -m pytest -q` and the nine Chromium journeys with `python -m pytest -q scripts/browser_review.py` after following the [setup instructions](../README.md). To repeat the browser suite in another engine, install its Playwright binary and set `REVIEW_BROWSER` to `firefox` or `webkit`. Chromium remains the CI default. Run one suite at a time when sharing a test database.
+Run the Django suite with `python -m pytest -q` and the twelve Chromium journeys with `python -m pytest -q scripts/browser_review.py` after following the [setup instructions](../README.md). To repeat the browser suite in another engine, install its Playwright binary and set `REVIEW_BROWSER` to `firefox` or `webkit`. Chromium remains the CI default. Run one suite at a time when sharing a test database.
 
 For example, run these commands from the activated environment in PowerShell.
 
