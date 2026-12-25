@@ -162,6 +162,37 @@ class BrowserReview(StaticLiveServerTestCase):
         user.refresh_from_db()
         self.assertTrue(user.is_active)
 
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", RECAPTCHA_MODE="off")
+    def test_recovery_retry_and_new_session(self):
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            user = self.people["owner"]
+            page = browser.new_page(base_url=self.live_server_url, viewport={"width": 390, "height": 860})
+            page.goto(reverse("password_reset"))
+            page.locator("input[name=email]").fill(user.email)
+            page.locator("form button[type=submit]").last.click()
+            page.wait_for_url("**" + reverse("password_reset_confirm"))
+            self.assertEqual(len(mail.outbox), 1)
+            code = re.search(r"code is ([0-9]{6})", mail.outbox[-1].body)[1]
+            typo = str((int(code) + 1) % 1_000_000).zfill(6)
+            password = "Mock-Review!Passphrase-46"
+            for value, expected in [(typo, 400), (code, 302)]:
+                page.locator("#code").fill(value)
+                page.locator("[name=new_password1]").fill(password)
+                page.locator("[name=new_password2]").fill(password)
+                with page.expect_response(lambda response: response.request.method == "POST") as sent:
+                    page.locator("form button[type=submit]").last.click()
+                self.assertEqual(sent.value.status, expected)
+                if expected == 400:
+                    page.get_by_role("alert").first.wait_for()
+                    self.assertEqual(page.locator("#email").input_value(), user.email)
+            page.wait_for_url("**" + reverse("password_reset_complete"))
+            page.goto(reverse("login"))
+            page.locator("input[name=username]").fill(user.email)
+            page.locator("input[name=password]").fill(password)
+            page.locator("form button[type=submit]").last.click()
+            page.wait_for_url("**" + reverse("dashboard"))
+            self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+
     def test_mobile_conflict_and_keyboard_recovery(self):
         self.width = 390
         with sync_playwright() as runner, runner.chromium.launch() as browser:
