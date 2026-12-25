@@ -103,6 +103,29 @@ extended browser script passed on Chromium, Firefox and WebKit at 390 and 1,440 
 pixels. These six runs used synthetic data and one browser at a time. Compare the
 [role matrix](ARCHITECTURE.md) with the [review guide](WORKFLOWS.md) for manual acceptance.
 
+## Extended document checks
+
+Use the seeded disposable worker setup in [Reproduce on synthetic data](#reproduce-on-synthetic-data).
+Supply a synthetic PNG and JPEG that both clearly show the word **REVIEW** at
+`/app/runtime/verification.png` and `/app/runtime/verification.jpg`. Start with a
+drained worker queue. Set `SAMPLE_COUNT=22` and `EXTENDED_CORPUS=1` on the
+`manage.py shell` process reading [the producer](../scripts/inspection_qualification.py).
+Use synthetic documents only. The producer creates records, artifacts and history.
+
+The four original examples include one intentionally invalid JSON file. The
+additional cases cover six text documents including accented and multiline text,
+four CSV variants including quoted commas and newlines, six JSON keys, and OCR
+on PNG and JPEG. The script checks a known extraction marker and the stored
+content digest for each additional file.
+
+The fresh 22-file run took 4.33 seconds. The worker accepted 21 files and classified
+the expected JSON error as invalid. All 18 extra text and digest checks passed.
+An earlier concurrent run reached its 150-second deadline behind 500 outstanding
+jobs. The same 22 files passed state, text and digest checks once the backlog
+cleared. The producer now raises a timeout with queue counts before making content
+assertions. Scanner definitions were an existing read-only local snapshot. This
+exercise covers synthetic inputs and leaves live definition qualification open.
+
 ## Workflow acceptance
 
 | Milestone | What the checks exercised | Repeat with |
