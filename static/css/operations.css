@@ -109,6 +109,41 @@
   border: 1px solid var(--work-border); border-radius: 15px; box-shadow: 0 3px 8px #05173504;
 }
 .app-shell .workspace-query:focus-within { outline: 2px solid var(--work-accent); outline-offset: 2px; }
+.record-search { margin-bottom: 12px; }
+.record-search .workspace-query { margin-bottom: 10px; }
+.record-search .workspace-query > svg { color: var(--primary); flex: none; }
+.record-search p, .search-suggestions {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0;
+}
+.search-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 22px;
+}
+.search-suggestions a {
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--work-border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.search-suggestions a:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+@media (max-width: 640px) {
+  .record-search .workspace-query { flex-wrap: wrap; gap: 6px; }
+  .record-search .assigned-filter { order: 1; width: 100%; min-height: 36px; margin: 0; }
+  .record-search .workspace-query > input { font-size: 16px; padding-inline: 3px; }
+  .search-suggestions span { width: 100%; }
+}
 .app-shell .panel-head h2 { font-size: 21px; font-weight: 650; letter-spacing: -.043em; }
 .app-shell .page-heading h1 { font-family: var(--sans); font-weight: 565; letter-spacing: -.056em; }
 .overview-heading {

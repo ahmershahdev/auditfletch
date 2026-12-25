@@ -1,0 +1,26 @@
+<form class="record-search" role="search" method="get" action="{% url 'workspace_search' %}">
+  <div class="workspace-query">
+    <label class="sr-only" for="{{ field_id }}">Search workspace records</label>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+    </svg>
+    <input id="{{ field_id }}" type="search" name="q" value="{{ query }}" maxlength="120"
+           aria-describedby="search-help" placeholder="Search records&hellip;" {% if active == "dashboard" %}required{% endif %}>
+    {% if active == "search" %}
+      <label class="assigned-filter"><input type="checkbox" name="assigned" value="me" {% if assigned %}checked{% endif %} aria-describedby="assignment-help"> Assigned to me</label>
+    {% endif %}
+    <button class="button primary" type="submit">Search</button>
+  </div>
+  <p id="search-help">Type part of a title, reference, description or evidence file text, then press Enter.</p>
+  {% if active == "search" %}
+    <p id="assignment-help">To see all your open records, check &ldquo;Assigned to me&rdquo; and search with the field blank.</p>
+  {% endif %}
+</form>
+{% if suggestions %}
+  <div class="search-suggestions">
+    <span>Search recent records</span>
+    {% for term in suggestions %}
+      <a href="{% url 'workspace_search' %}?q={{ term|urlencode:"" }}{% if assigned %}&amp;assigned=me{% endif %}">{{ term }}</a>
+    {% endfor %}
+  </div>
+{% endif %}

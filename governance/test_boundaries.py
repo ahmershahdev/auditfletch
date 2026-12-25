@@ -110,9 +110,27 @@ class BoundaryTests(TestCase):
             status="draft", owner=self.user, created_by=self.user)
         self.data = {"title": "New", "owner": self.user.pk, "description": "Annual control"}
 
+    def test_search_suggestions_follow_workspace_and_assignment(self):
+        other = Organization.objects.create(name="Other workspace")
+        for org, title, status in (
+            (self.org, "Annual review", "draft"),
+            (self.org, "Access & privacy", "draft"),
+            (self.org, "Archived work", "archived"),
+            (other, "Separate workspace", "draft"),
+        ):
+            Record.objects.create(organization=org, title=title, kind="controls", status=status,
+                                  owner=self.user, created_by=self.user)
+        overview = self.client.get(reverse("dashboard"))
+        self.assertEqual(overview.context["suggestions"], ["Archived work", "Access & privacy", "Annual review"])
+        assigned = self.client.get(reverse("workspace_search"), {"assigned": "me"})
+        self.assertEqual(assigned.context["suggestions"], ["Access & privacy", "Annual review"])
+        self.assertContains(assigned, "?q=Access%20%26%20privacy&amp;assigned=me")
+
     def test_search_assignment_and_record_edit(self):
         self.assertEqual(str(self.org), self.org.name)
-        self.assertNotContains(self.client.get(reverse("workspace_search")), "Annual review")
+        initial = self.client.get(reverse("workspace_search"))
+        self.assertEqual(initial.context["page"].paginator.count, 0)
+        self.assertContains(initial, 'aria-describedby="search-help"')
         self.assertContains(self.client.get(reverse("workspace_search"), {"assigned": "me"}), "Annual review")
         self.assertEqual(self.client.get(reverse("record_list", args=["evidence"]), {"q": "2026"}).status_code, 200)
         self.assertEqual(self.client.get(reverse("record_new", args=["missing"])).status_code, 404)

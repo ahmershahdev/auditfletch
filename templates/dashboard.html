@@ -4,7 +4,7 @@
 {% if reminders %}<section class="panel"><div class="panel-head"><h2>Due for your attention</h2></div>
 {% for reminder in reminders %}<a class="task" href="{% url 'record_detail' reminder.record.pk %}"><div><strong>{{ reminder.record.title }}</strong><small>{{ reminder.category }}{% if reminder.recipient_id != request.user.pk %} &middot; {{ reminder.recipient.username }}{% endif %} &middot; {{ reminder.due }}</small></div></a>{% endfor %}</section>{% endif %}
 <div class="page-heading overview-heading"><div><span class="eyebrow">Your workspace</span><h1>Overview<span class="brand-dot">.</span></h1><p>Review pending decisions and overdue work.</p></div><a class="button secondary" href="{% url 'workspace_search' %}?assigned=me">My assigned work ↗</a></div>
-<form class="workspace-query" method="get" action="{% url 'workspace_search' %}"><label class="sr-only" for="overview-search">Search workspace records</label><span aria-hidden="true">⌕</span><input type="search" id="overview-search" name="q" maxlength="120" placeholder="Search records…" required><button class="button primary" type="submit">Search</button></form>
+{% include "workspace_query.html" with field_id="overview-search" %}
 <div class="metric-grid">{% for label,value,caption,link in metrics %}<a class="metric" href="{{ link }}"><div class="metric-label">{{ label }} <span>↗</span></div><strong>{{ value }}</strong><small>{{ caption }}</small></a>{% endfor %}</div>
 <div class="dashboard-grid">
   <section class="panel"><div class="panel-head"><div><h2>Work in progress</h2><p>Recently updated open records</p></div></div>

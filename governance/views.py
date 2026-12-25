@@ -191,23 +191,37 @@ def scoped(request):
     return Record.objects.filter(organization=request.member.organization)
 
 
+def search_suggestions(records):
+    terms = []
+    for title, reference in records.values_list("title", "reference")[:6]:
+        term = reference if reference and not terms else title
+        term = term.strip()[:40].rstrip()
+        if term and term not in terms:
+            terms.append(term)
+        if len(terms) == 3:
+            break
+    return terms
+
+
 @workspace
 @require_safe
 def workspace_search(request):
     query = request.GET.get("q", "").strip()[:120]
     assigned = request.GET.get("assigned") == "me"
     results = scoped(request).select_related("owner")
+    if assigned:
+        results = results.filter(owner=request.user).exclude(status__in=["approved", "accepted", "closed", "mitigated", "archived"])
+    suggestions = search_suggestions(results)
     if query:
         results = results.filter(
             Q(title__icontains=query) | Q(reference__icontains=query)
             | Q(description__icontains=query) | Q(artifact__scan_state__in=readable_states(), artifact__extracted_text__icontains=query)
         )
-    if assigned:
-        results = results.filter(owner=request.user).exclude(status__in=["approved", "accepted", "closed", "mitigated", "archived"])
     if not query and not assigned:
         results = results.none()
     page = Paginator(results, 20).get_page(request.GET.get("page"))
-    return workspace_render(request, "search.html", active="search", query=query, assigned=assigned, page=page)
+    return workspace_render(request, "search.html", active="search", query=query, assigned=assigned,
+                            page=page, suggestions=suggestions)
 
 
 def lock_workspace(request):
@@ -251,6 +265,7 @@ def dashboard(request):
     activities = Event.objects.filter(organization=request.member.organization).select_related("actor", "record")[:6]
     return workspace_render(
         request, "dashboard.html", reminders=alerts(request.member)[:10], active="dashboard", metrics=metrics,
+        suggestions=search_suggestions(records),
         modules=modules, largest_module=largest_module, recent=pending.select_related("owner")[:6],
         overdue=overdue.select_related("owner")[:5], activities=activities,
     )
