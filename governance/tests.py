@@ -1,12 +1,15 @@
 import hashlib
 import re
 import time
+from datetime import timedelta
 from io import StringIO
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -290,7 +293,6 @@ class WorkflowTests(TestCase):
         self.assertFalse(Suspension.objects.exists())
 
     def test_scheduled_reviews_and_expiry(self):
-        from datetime import timedelta
         from .operations import maintain, alerts
         from .models import Reminder
         today = timezone.localdate()
@@ -363,6 +365,34 @@ class WorkflowTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertContains(self.client.get(reverse("record_detail", args=[item.pk])), "73%")
         self.assertTrue(all(verify_event(event) for event in Event.objects.all()))
+
+    def test_period_coverage_and_document_search_after_review(self):
+        from .rules import inputs
+
+        today = timezone.localdate()
+        control = self.create_record("controls", "Quarterly ledger")
+        request = self.create_record("requests", "Account sample", related=control.pk)
+        self.client.force_login(self.contributor.user)
+        item = self.create_record(
+            "evidence", "Reviewed population", related=request.pk, owner=self.contributor.user_id,
+            period_start=today, period_end=today,
+            upload=SimpleUploadedFile("accounts.csv", b"account,status\nFinOps42,approved\n"),
+        )
+        results = self.client.get(reverse("record_list", args=["evidence"]), {"q": "finops42"})
+        self.assertContains(results, item.title)
+
+        def covered(day):
+            records = Record.objects.filter(organization=self.org)
+            return next(row.covered for row in inputs(records, day) if row.pk == control.pk)
+
+        self.move(item, "review")
+        self.assertFalse(covered(today))
+        self.client.force_login(self.reviewer.user)
+        self.move(item, "accepted")
+        self.assertTrue(covered(today))
+        self.assertFalse(covered(today - timedelta(days=1)))
+        self.assertFalse(covered(today + timedelta(days=1)))
+        self.assertEqual(item.artifact.extracted_text, "account,status\nFinOps42,approved\n")
 
     def test_api_and_completeness_rules(self):
         control = self.create_record("controls", "Missing evidence")
@@ -455,6 +485,26 @@ class PublicTests(TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertIn("public", response.headers["Cache-Control"])
             self.assertEqual(self.client.get(path, headers={"If-None-Match": response.headers["ETag"]}).status_code, 304)
+
+    def test_public_indexes_link_only_to_listed_pages_and_discovery_files(self):
+        from .public import public_paths
+
+        public = set(public_paths())
+        indexes = {"/llms.txt", "/llms-full.txt", "/sitemap.xml"}
+        for path in indexes:
+            body = self.client.get(path).content.decode()
+            if path == "/sitemap.xml":
+                urls = ElementTree.fromstring(body).iterfind(".//{*}loc")
+                links = {urlsplit(item.text).path for item in urls}
+            else:
+                links = {urlsplit(link).path for link in re.findall(r"https?://[^\s)]+", body)}
+            self.assertIn("/", links)
+            self.assertIn("/guide/", links)
+            self.assertLessEqual(links, public | indexes)
+            if path != "/llms.txt":
+                self.assertLessEqual(public, links)
+        for path in public:
+            self.assertEqual(self.client.get(path).status_code, 200, path)
 
     def test_public_navigation_markup(self):
         page = self.client.get("/")
@@ -686,7 +736,6 @@ class IdentityTests(TestCase):
 
     @override_settings(REQUIRE_EMAIL_VERIFICATION=True, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
     def test_email_code_expiry_and_attempt_limit(self):
-        from datetime import timedelta
         from django.utils import timezone
         email = "expired@example.test"
         self.client.post(reverse("signup"), {"email": email, "organization": "Expiry", "password1": "Example-Strong-Password!73", "password2": "Example-Strong-Password!73", "accept_terms": "on"})

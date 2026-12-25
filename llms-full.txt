@@ -44,8 +44,6 @@ Record changes use version checks, transaction-protected workflow transitions an
 
 Auditfletch supports organizational governance tracking and evidence-based review. It provides a general-purpose workflow for teams managing their own control frameworks and requirements. A recorded approval represents the organization's review decision. Certification and regulatory assessment remain the responsibility of the relevant independent assessors and organization.
 
-For practical guidance, visit https://auditfletch.ahmershah.dev/guide/.
-
 ## Public information
 
 Platform: https://auditfletch.ahmershah.dev/platform/
