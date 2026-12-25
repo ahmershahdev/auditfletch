@@ -21,6 +21,7 @@ def instrument(path):
     )
 
 
+SEARCH = instrument("static/js/record-search.js")
 SOURCE = instrument("static/js/app.js")
 CHOICES = instrument("static/js/choices.js")
 
@@ -483,6 +484,90 @@ def check_choices(page):
     page.wait_for_function("!document.querySelector('.choice-panel:popover-open')")
 
 
+def check_record_search(page):
+    page.set_content("""
+        <form class="record-search" action="https://workspace.example.test/search/">
+          <label><input type="checkbox" name="assigned" value="me">Assigned to me</label>
+          <div class="search-anchor">
+            <input name="q" type="search">
+            <button type="button" class="suggestion-toggle" hidden>Suggestions</button>
+            <button type="submit">Search</button>
+            <div class="search-suggestions"><a href="?q=first">First</a><a href="?q=last">Last</a></div>
+          </div>
+        </form>
+        <button type="button">Outside</button>
+        <template id="search-progress"><div class="search-progress">Searching</div></template>
+    """)
+    page.add_script_tag(content=SEARCH)
+    field = page.locator("input[type=search]")
+    panel = page.locator(".search-suggestions")
+    toggle = page.locator(".suggestion-toggle")
+    assert panel.is_hidden()
+    field.click()
+    assert panel.is_visible()
+    field.press("ArrowUp")
+    assert page.locator("a:focus").inner_text() == "Last"
+    page.keyboard.press("ArrowDown")
+    assert field.evaluate("element => element === document.activeElement")
+    field.press("ArrowDown")
+    assert page.locator("a:focus").inner_text() == "First"
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press("Escape")
+    assert panel.is_hidden()
+    field.press("Escape")
+    toggle.click()
+    toggle.press("ArrowDown")
+    assert toggle.get_attribute("aria-expanded") == "true"
+    toggle.click()
+    assert panel.is_hidden()
+    field.focus()
+    field.press("Tab")
+    assert panel.is_visible()
+    page.locator("[name=assigned]").focus()
+    assert panel.is_hidden()
+    field.focus()
+    field.evaluate("node => node.blur()")
+    page.get_by_text("Outside", exact=True).click()
+    assert panel.is_hidden()
+
+    # Control completion order even when the browser has already cancelled a request.
+    page.evaluate("""() => {
+        window.requests = [];
+        window.fetch = (url, options) => new Promise((resolve, reject) => {
+            requests.push({url, signal: options.signal, resolve, reject});
+        });
+    }""")
+    field.fill("a")
+    field.fill("ac")
+    page.wait_for_function("requests.length === 1")
+    assert panel.inner_text() == "Searching"
+    field.fill("access")
+    page.wait_for_function("requests.length === 2")
+    assert page.evaluate("requests[0].signal.aborted")
+    page.evaluate("""() => {
+        requests[1].resolve(new Response('<a href="?q=access">Access</a>'));
+        requests[0].resolve(new Response('Old query'));
+    }""")
+    page.get_by_text("Access", exact=True).wait_for()
+    assert panel.inner_text() == "Access"
+    field.fill("missing")
+    page.wait_for_function("requests.length === 3")
+    field.fill("other")
+    page.wait_for_function("requests.length === 4")
+    page.evaluate("() => { requests[2].reject(new Error()); requests[3].resolve(new Response('', {status: 503})); }")
+    page.get_by_text("Suggestions unavailable.", exact=False).wait_for()
+    page.locator("[name=assigned]").check()
+    page.wait_for_function("requests.length === 5")
+    assert page.evaluate("new URL(requests[4].url).searchParams.get('assigned')") == "me"
+    page.evaluate("() => requests[4].resolve({ok: true, redirected: true})")
+    page.get_by_text("Suggestions unavailable.", exact=False).wait_for()
+    field.fill("retry")
+    page.wait_for_function("requests.length === 6")
+    page.evaluate("() => requests[5].reject(new Error())")
+    page.get_by_text("Suggestions unavailable.", exact=False).wait_for()
+
+
 def collect(page, counts):
     coverage = page.evaluate("Object.values(window.__coverage__)[0]")
     for metric in ("s", "f", "b"):
@@ -500,7 +585,10 @@ if __name__ == "__main__":
     with sync_playwright() as runner:
         browser = runner.chromium.launch()
         try:
-            for check in (check_forms, check_connection, check_navigation, check_workflow, check_recovery, check_preferences, check_choices):
+            for check in (
+                check_forms, check_connection, check_navigation, check_workflow,
+                check_recovery, check_preferences, check_choices, check_record_search,
+            ):
                 page = browser.new_page(viewport={"width": 390, "height": 850})
                 page.set_default_timeout(4500)
                 errors = []
@@ -512,6 +600,9 @@ if __name__ == "__main__":
                 print(check.__name__, "passed")
         finally:
             browser.close()
+    measured = {Path(entry[1]).resolve() for entry in totals}
+    expected = {path.resolve() for path in SCRIPT.parent.rglob("*.js")}
+    assert measured == expected, f"Script coverage mismatch: {measured ^ expected}"
     for key in ("s", "f", "b"):
         entries = [entry for entry in totals if entry[0] == key]
         print(key, len(entries), "missing", [entry[1:] for entry in entries if not totals[entry]])
