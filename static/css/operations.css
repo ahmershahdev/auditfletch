@@ -108,6 +108,11 @@
 .app-shell .panel, .app-shell .metric, .app-shell .workspace-query {
   border: 1px solid var(--work-border); border-radius: 15px; box-shadow: 0 3px 8px #05173504;
 }
+.filter-bar .search-field:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+.filter-bar .search-field input:focus { outline: none; box-shadow: none; }
 .app-shell .workspace-query:focus-within { outline: 2px solid var(--work-accent); outline-offset: 2px; }
 .app-shell .panel-head h2 { font-size: 21px; font-weight: 650; letter-spacing: -.043em; }
 .app-shell .page-heading h1 { font-family: var(--sans); font-weight: 565; letter-spacing: -.056em; }
