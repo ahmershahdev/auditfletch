@@ -2,16 +2,18 @@
 <script src="{% static 'js/record-search.js' %}" nonce="{{ csp_nonce }}" defer></script>
 <form class="record-search" role="search" method="get" action="{% url 'workspace_search' %}">
   <div class="search-guide">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-      <path d="m2 19 7-14 4 8 3-5 6 11H2Zm4-8 3 1 2-3"/>
-    </svg>
-    <strong>Search tips</strong>
-    <p id="search-help">Type a title, reference, description or evidence text to see suggestions.</p>
+    <strong>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9H9Zm1 4h4m-2-4v-6m-2-2 2 2 2-2"/>
+      </svg>
+      Search tips
+    </strong>
+    <p id="search-help">Search by title, reference (like <b>AC-01</b>), description or evidence text.</p>
   </div>
   {% if active == "search" %}
     <div class="assignment-row">
       <label class="assigned-filter"><input type="checkbox" name="assigned" value="me" {% if assigned %}checked{% endif %} aria-describedby="assignment-help"> Assigned to me</label>
-      <p id="assignment-help">Leave the search box blank to see all your open records.</p>
+      <p id="assignment-help">Leave the field blank to see all your open records.</p>
     </div>
   {% endif %}
   <div class="search-anchor">

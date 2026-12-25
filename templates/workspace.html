@@ -8,6 +8,11 @@
   </script>
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 {% endblock %}
+{% block page_styles %}
+  {% if active == "dashboard" or active == "search" %}
+    <link rel="stylesheet" href="{% static 'css/record-search.css' %}">
+  {% endif %}
+{% endblock %}
 {% block body %}
 <div class="app-shell">
   <aside class="sidebar" id="sidebar">
