@@ -1,6 +1,8 @@
+import csv
 import json
 import os
 from datetime import timedelta
+from io import StringIO
 from unittest.mock import patch
 
 from django.core.cache import cache
@@ -31,6 +33,49 @@ class OperationsTests(TestCase):
     def item(self, kind, title, **extra):
         return Record.objects.create(organization=self.org, kind=kind, title=title, created_by=self.user,
                                      owner=self.user, **extra)
+
+    def test_remediation_export_follows_current_assignment_and_closure(self):
+        from .operations import alerts
+
+        owner = create_member("control-owner@example.test", self.org, "owner")
+        observer = create_member("observer@example.test", self.org, "observer")
+        today = timezone.localdate()
+        control = self.item("controls", "Account review", status="approved", framework="Quarterly access")
+        self.item("controls", "Collect terminations", status="draft", framework=control.framework)
+        risk = self.item("risks", "Delayed approval", related=control, status="mitigating", likelihood=4, impact=4)
+        action = self.item("actions", "Inspect the backlog", status="in_progress", related=risk,
+                           due_date=today - timedelta(days=3))
+        report = self.client.get(reverse("reports"))
+        self.assertContains(report, "1 of 2 approved")
+        self.assertIn(action, report.context["aging"])
+        self.assertNotIn(risk, report.context["aging"])
+        self.assertContains(self.client.get(reverse("export"), {"template": "coverage"}), control.title)
+        maintain(self.org.pk)
+        self.assertEqual(alerts(self.admin).get().record, action)
+
+        def open_items():
+            response = self.client.get(reverse("export"), {"template": "remediation"})
+            self.assertEqual(response.status_code, 200)
+            return [row["Title"] for row in csv.DictReader(StringIO(response.content.decode()))]
+
+        self.client.force_login(owner.user)
+        self.assertEqual(open_items(), [])
+        action.owner = owner.user
+        action.save(update_fields=["owner"])
+        maintain(self.org.pk)
+        self.assertEqual(open_items(), [action.title])
+        self.assertEqual(alerts(owner).get().record, action)
+        self.assertEqual(alerts(self.admin).get().recipient, owner.user)
+
+        self.client.force_login(observer.user)
+        self.assertEqual(open_items(), [action.title])
+        self.assertFalse(alerts(observer).exists())
+        action.status = "closed"
+        action.save(update_fields=["status"])
+        self.assertEqual(open_items(), [])
+        self.assertFalse(alerts(owner).exists())
+        self.assertFalse(alerts(self.admin).exists())
+        self.assertNotIn(action, self.client.get(reverse("reports")).context["aging"])
 
     def test_manager_alerts_are_current_and_limited_to_their_workspace(self):
         from .operations import alerts
