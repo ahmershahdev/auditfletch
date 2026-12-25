@@ -46,6 +46,12 @@ def checks_v1(fact, date, threshold):
     }
 
 
+def checks_v2(fact, date, threshold):
+    checks = checks_v1(fact, date, threshold)
+    checks["Overdue work"] = not Record.is_finished(fact["kind"], fact["status"]) and "" < fact["due"] < date
+    return checks
+
+
 def describe(threshold):
     return {
         "Scheduled reviews": "Approved records due for another review.",
@@ -65,7 +71,7 @@ def evaluate(records, threshold=15):
     }
     day = today.isoformat()
     for record in inputs(records, today):
-        for key, matched in checks_v1(facts(record), day, threshold).items():
+        for key, matched in checks_v2(facts(record), day, threshold).items():
             if matched:
                 checks[key]["count"] += 1
                 if len(checks[key]["records"]) < 10:

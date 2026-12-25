@@ -34,6 +34,40 @@ class OperationsTests(TestCase):
         return Record.objects.create(organization=self.org, kind=kind, title=title, created_by=self.user,
                                      owner=self.user, **extra)
 
+    def test_replay_keeps_previous_deadline_rules(self):
+        from .management.commands.sandbox_report import capture, summarize
+
+        self.item("exceptions", "Rejected waiver", status="rejected",
+                  due_date=timezone.localdate() - timedelta(days=1))
+        receipt = capture(self.org)
+        self.assertEqual(receipt["schema"], 2)
+        self.assertEqual(receipt["results"]["Overdue work"], 0)
+        legacy = {**receipt, "schema": 1}
+        self.assertEqual(summarize(legacy)["Overdue work"], 1)
+
+    def test_open_work_matches_register_reports_and_reminders(self):
+        from .operations import alerts
+        from .rules import evaluate
+
+        yesterday = timezone.localdate() - timedelta(days=1)
+        policy = self.item("policies", "Old policy", status="archived", due_date=yesterday)
+        exception = self.item("exceptions", "Declined waiver", status="rejected", due_date=yesterday)
+        evidence = self.item("evidence", "Needs another review", status="rejected", due_date=yesterday)
+        self.assertFalse(policy.overdue)
+        self.assertFalse(exception.overdue)
+        self.assertTrue(evidence.overdue)
+        dashboard = self.client.get(reverse("dashboard")).context
+        self.assertEqual(list(dashboard["overdue"]), [evidence])
+        assigned = self.client.get(reverse("workspace_search"), {"assigned": "me"})
+        self.assertEqual(list(assigned.context["page"]), [evidence])
+        work = next(rule for rule in evaluate(Record.objects.all()) if rule["title"] == "Overdue work")
+        self.assertEqual(work["records"], [evidence])
+        maintain(self.org.pk)
+        self.assertEqual(alerts(self.admin).get().record, evidence)
+        evidence.status = "accepted"
+        evidence.save()
+        self.assertFalse(alerts(self.admin).exists())
+
     def test_remediation_export_follows_current_assignment_and_closure(self):
         from .operations import alerts
 

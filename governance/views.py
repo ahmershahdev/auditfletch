@@ -211,7 +211,7 @@ def workspace_search(request):
     assigned = request.GET.get("assigned") == "me"
     results = scoped(request).select_related("owner")
     if assigned:
-        results = results.filter(owner=request.user).exclude(status__in=["approved", "accepted", "closed", "mitigated", "archived"])
+        results = results.filter(owner=request.user).exclude(Record.finished_filter())
     if query:
         results = results.filter(
             Q(title__icontains=query) | Q(reference__icontains=query)
@@ -246,7 +246,7 @@ def workspace_error(request, heading, detail, status, record=None):
 @require_safe
 def dashboard(request):
     records = scoped(request)
-    finished = Q(status__in=["approved", "accepted", "closed", "mitigated", "archived"])
+    finished = Record.finished_filter()
     past_due = ~finished & Q(due_date__lt=timezone.localdate())
     summary = records.aggregate(
         **{kind: Count("id", filter=Q(kind=kind)) for kind in SECTIONS},

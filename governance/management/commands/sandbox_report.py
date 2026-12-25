@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from governance.forms import current_policy
 from governance.models import Event, Organization, Record
-from governance.rules import checks_v1, facts, inputs
+from governance.rules import checks_v1, checks_v2, facts, inputs
 from governance.workflows import verify_event
 
 
@@ -34,9 +34,11 @@ def history_anchor(org, stop=None):
 
 
 def summarize(report):
+    # Reproduce receipts captured before exceptions were excluded on rejection.
+    check = checks_v1 if report["schema"] == 1 else checks_v2
     totals = Counter()
     for group in report["groups"]:
-        for title, matched in checks_v1(group["input"], report["date"], report["threshold"]).items():
+        for title, matched in check(group["input"], report["date"], report["threshold"]).items():
             totals[title] += group["count"] * matched
     return dict(totals)
 
@@ -49,7 +51,7 @@ def capture(org):
         json.dumps(facts(record), sort_keys=True) for record in inputs(records, today)
     )
     report = {
-        "schema": 1, "organization": org.pk, "date": today.isoformat(),
+        "schema": 2, "organization": org.pk, "date": today.isoformat(),
         "revision": policy.revision, "threshold": policy.risk_threshold,
         "history": history_anchor(org),
         "groups": [{"input": json.loads(key), "count": grouped[key]} for key in sorted(grouped)],
@@ -64,7 +66,7 @@ def receive(org, filename):
         report = signing.loads(envelope["receipt"], salt=SALT)
     except (signing.BadSignature, KeyError, TypeError, ValueError) as exc:
         raise CommandError("Unreadable or unauthenticated report.") from exc
-    if report["schema"] != 1 or report["organization"] != org.pk:
+    if report["schema"] not in (1, 2) or report["organization"] != org.pk:
         raise CommandError("Wrong workspace or unsupported report format.")
     anchor = report["history"]
     if history_anchor(org, anchor["id"]) != anchor:
