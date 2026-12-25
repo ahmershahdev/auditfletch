@@ -17,6 +17,13 @@ Auditfletch is a self-hosted governance, risk and compliance workspace. Owners d
 
 [Local demo status and seven pending reviews](#local-demo-status)
 
+<p align="center">
+  <a href="https://ahmershah.dev/projects/auditfletch"><strong>Project page and screenshots</strong></a> &middot;
+  <a href="https://ahmershah.dev/projects/auditfletch/walkthrough-720.mp4">Watch the walkthrough (7:25)</a> &middot;
+  <a href="https://ahmershah.dev/blogs/auditfletch-one-file-two-workers">Engineering article (8 min)</a> &middot;
+  <a href="https://ahmershah.dev/blogs/auditfletch-case-study-closing-an-access-review">Case study (8 min)</a>
+</p>
+
 ## Product screenshots
 
 <table>

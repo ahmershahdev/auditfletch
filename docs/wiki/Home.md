@@ -17,6 +17,17 @@ Auditfletch is a self-hosted governance, risk and compliance workspace. Owners d
 
 [Local demo status and seven pending reviews](#local-demo-status)
 
+## Explore the project
+
+Start with a quarterly access review. The log lists both accounts, but who approved their permissions?
+
+| Resource | What to look for |
+|---|---|
+| [Project page and gallery](https://ahmershah.dev/projects/auditfletch) | Compare the control, request and finding across desktop and phone layouts. |
+| [Narrated walkthrough](https://ahmershah.dev/projects/auditfletch/walkthrough-720.mp4) | Follow the review and see the workspace block a premature closure. 7:25, MP4, synthetic narration. [English captions](https://ahmershah.dev/projects/auditfletch/walkthrough.vtt) |
+| [Engineering article](https://ahmershah.dev/blogs/auditfletch-one-file-two-workers) | Follow one evidence file through duplicate delivery, a worker interruption and recovery. 8 min read. |
+| [Case study](https://ahmershah.dev/blogs/auditfletch-case-study-closing-an-access-review) | See why a file with two reviewed accounts can leave the approval question open. 8 min read. |
+
 ## Product screenshots
 
 <table>
