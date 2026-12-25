@@ -2,6 +2,12 @@
 
 Scope: local application, loopback browser and synthetic Docker Compose project. No hosted release. The 100% gate covers application Python in auditfletch, governance and processor. The test files and generated migrations are omitted. Browser JavaScript, styles, templates, qualification scripts, shell commands and external software have separate functional checks. Coverage does not certify security or compliance.
 
+## Coverage gates
+
+Run the [application checks](../.github/workflows/application.yml) from the repository root. The coverage inventory checks every application Python file in the three packages above. The job omits migrations and tests. It fails on any missing measured statement or branch. Chromium also instruments every file under `static/js` with Istanbul. Adding an unmeasured script or missing any statement, function or branch outcome fails the interaction gate.
+
+The local regression run on the application from PR #41 measured 2,042 Python statements and 654 branch outcomes. The expanded browser check measured 589 statements, 89 functions and 290 branch outcomes. All measured paths ran. The new search scenario covers keyboard navigation, assignment filters, a superseded response, network errors, redirected requests and recovery. The separate Django browser suite verifies live-server behavior and reduced motion. Templates, inline code, styles, build tooling, operator scripts and the load driver remain outside these numerical gates.
+
 ## Local demo candidate
 
 The [application checks](https://github.com/ahmershahdev/auditfletch/actions/runs/51680818818) passed on `29d819e`. A clean checkout built the app and processor. The local image IDs start with `484cf954c59b` and `3a2e63a48eea` respectively. Both passed `pip check`. The installed Python packages, excluding pip, matched the [31 app](app.cdx.json) and [six processor](processor.cdx.json) inventory entries. The app migrated an empty database, seeded the demo, passed Django checks and reported no pending model changes with networking disabled at runtime.
