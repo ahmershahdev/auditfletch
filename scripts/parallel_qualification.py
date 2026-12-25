@@ -37,13 +37,18 @@ def qualify(people):
             barrier.wait(timeout=30)
             overview = client.get(reverse("dashboard"))
             assert overview.status_code == 200, ("dashboard", overview.status_code)
-            if member.role == "reviewer":
+            if member.role in {"reviewer", "observer"}:
                 assert client.get(reverse("record_new", args=["controls"])).status_code == 403
                 assert client.get(reverse("audit_export")).status_code == 200
-                return "reviewer"
-            kind = {"admin":"policies", "owner":"controls", "auditor":"audits", "contributor":"evidence"}[member.role]
+                return member.role
+            kind = {
+                "admin": "policies", "owner": "controls", "auditor": "audits",
+                "contributor": "evidence", "policy": "policies", "risk": "risks",
+            }[member.role]
             title = f"{prefix} {index} {kind}"
             data = {"title":title, "description":"Synthetic assessment", "owner":member.user_id}
+            if kind == "risks":
+                data.update(likelihood=2, impact=3, severity="medium")
             if kind == "evidence":
                 data.update(related=request.pk, upload=SimpleUploadedFile("source.txt", title.encode()))
             response = client.post(reverse("record_new", args=[kind]), data)
@@ -52,7 +57,8 @@ def qualify(people):
             assert client.get(reverse("record_detail",args=[item.pk])).status_code == 200
             if kind != "evidence":
                 response = client.post(reverse("transition",args=[item.pk]), {
-                    "version": item.version, "status":{"controls":"active","audits":"in_progress","policies":"review"}[kind],
+                    "version": item.version,
+                    "status": {"controls": "active", "audits": "in_progress", "policies": "review", "risks": "assessed"}[kind],
                 })
                 assert response.status_code == 302, (kind, response.status_code)
             assert item.event_set.count() == (1 if kind == "evidence" else 2)
@@ -72,5 +78,10 @@ def qualify(people):
 
 
 qualify(participants)
-more = [members.filter(role=m.role).exclude(pk=m.pk).first() for m in participants]
-qualify(participants + more)
+covered = {member.role for member in participants}
+remaining = [role for role in Membership.Role.values if role not in covered]
+extra = [members.filter(role=role).first() for role in remaining]
+extra.extend(members.filter(role=m.role).exclude(pk=m.pk).first() for m in participants[:2])
+if not all(extra) or len({m.pk for m in participants + extra}) != 10:
+    raise RuntimeError("Expected ten distinct synthetic participants covering all roles.")
+qualify(participants + extra)

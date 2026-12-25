@@ -187,13 +187,15 @@ python -m pytest -q scripts/browser_review.py
 
 | Local test | Result |
 | --- | --- |
-| SQLite and PostgreSQL | 74 tests and 21 subtests passed on each database |
-| Measured Python coverage | 1,919 statements and 602 branch outcomes exercised |
-| Instrumented browser script | 319 statements, 52 functions and 141 branch outcomes exercised |
-| Evidence batch | 499 clean files and one deliberately invalid document out of 500 |
-| Session soak | 25 authenticated sessions held for ten minutes, 2,898 HTTP requests, zero HTTP failures, p95 of 1.88 s |
+| Python suite on SQLite | 96 tests and 33 subtests passed. CI repeats the suite on PostgreSQL. |
+| Application coverage | 2,016 Python statements and 646 branches covered |
+| Instrumented JavaScript | 523 statements, 78 functions and 252 branch outcomes covered |
+| Browser workflows | Seven Chromium checks plus desktop and mobile runs on Chromium, Firefox and WebKit |
+| Concurrent roles | Five clients across five roles, then ten across all eight roles |
+| Evidence batch | 499 accepted files and one expected rejection out of 500 |
+| Session soak | 25 active sessions for ten minutes, 3,102 requests, zero HTTP failures, p95 of 222 ms |
 
-The original rapid login profiles from a shared IP exceeded the configured rate limit. The soak used staged sign-ins. The [qualification report](https://github.com/ahmershahdev/auditfletch/wiki/Qualification) records both results and the measurement scope. The [roadmap](https://github.com/ahmershahdev/auditfletch/wiki/Roadmap) tracks remaining sign-off, including independent review and user validation.
+The local demo limits sign-in submissions from one IP to ten per minute. In a burst of 25 attempts, ten sessions opened and 15 users received retry guidance. With all 25 sessions already signed in, the dashboard spike passed with a p95 of 1.44 seconds. The [qualification report](https://github.com/ahmershahdev/auditfletch/wiki/Qualification) records the revisions, earlier failures and how to repeat the tests. The [roadmap](https://github.com/ahmershahdev/auditfletch/wiki/Roadmap) tracks independent reviews and user validation.
 
 ## Project resources
 

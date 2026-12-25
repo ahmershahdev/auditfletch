@@ -8,7 +8,7 @@ Create a local .env from .env.example. Set DJANGO_SECRET_KEY, POSTGRES_PASSWORD 
 
 ## Account credentials
 
-New passwords use [Django?s Argon2id implementation](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/#using-argon2-with-django) with its standard parameters. A successful password check automatically upgrades an existing PBKDF2 entry. The first sign-in can therefore cost more than later sign-ins. Existing users can keep their passwords. An upgrade can invalidate an older session on another device.
+New passwords use [the Django Argon2id hasher](https://docs.djangoproject.com/en/5.2/topics/auth/passwords/#using-argon2-with-django) with its standard parameters. A successful password check automatically upgrades an existing PBKDF2 entry. The first sign-in can therefore cost more than later sign-ins. Existing users can keep their passwords. An upgrade can invalidate an older session on another device.
 
 Keep `argon2-cffi` and the pinned bindings installed on all processes that read accounts, including any previous build used for recovery. Test a new synthetic user and an existing user after rebuilding. On this version of Django, budget about 100 MiB per simultaneous Argon2 operation in addition to normal worker memory. Preserve the sign-in limits when sizing the local demo. The browser reports the wait and the API returns JSON with the same retry interval.
 
