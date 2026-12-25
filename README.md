@@ -195,7 +195,7 @@ python -m pytest -q scripts/browser_review.py
 | Evidence batch | 499 accepted files and one expected rejection out of 500 |
 | Session soak | 25 active sessions for ten minutes, 3,102 requests, zero HTTP failures, p95 of 222 ms |
 
-The local demo limits sign-in submissions from one IP to ten per minute. In a burst of 25 attempts, ten sessions opened and 15 users received retry guidance. With all 25 sessions already signed in, the dashboard spike passed with a p95 of 1.44 seconds. The [qualification report](docs/QUALIFICATION.md) records the revisions, earlier failures and how to repeat the tests. The [roadmap](docs/ROADMAP.md) tracks independent reviews and user validation.
+The local demo admits ten sign-ins per minute from one IP. In each 25-client burst, ten sessions opened and 15 clients received retry guidance. The latest staged spike passed at 1.43 seconds p95. Earlier spikes and sign-in bursts missed the four-second target. The [qualification report](docs/QUALIFICATION.md) records the revisions, earlier failures and how to repeat the tests. The [roadmap](docs/ROADMAP.md) links to [eight review records](docs/REVIEWS.md) with local evidence, reviewer roles and a decision form.
 
 ## Project resources
 

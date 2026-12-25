@@ -5,17 +5,23 @@ The release target is a loopback-only Compose demonstration. Use the [workspace 
 | Milestone | Evidence in this workspace | Remaining acceptance work |
 |---|---|---|
 | M1 | [Design research](DESIGN.md), [role and test traceability](ARCHITECTURE.md), migrations, fixtures, contract, CI and [local image identifiers](demo-build.json) | Local foundation checked. Reconfirm the immutable candidate before release. |
-| M2 | Email verification, TOTP, scoped invitations, session revocation, role enforcement, suspension appeals and isolated inspection | Complete independent account and worker control review |
-| M3 | [Control mapping, risk threshold and exception expiry](QUALIFICATION.md#workflow-acceptance), two policy cycles, dated approvals and attestations | Validate the review workflow with representative policy managers and reviewers. |
-| M4 | [500-file worker batch](QUALIFICATION.md), OCR, verified digests, retention, and a real ClamAV match on a harmless local fixture. | Qualify the release scanner’s production definitions and extended document corpus through the deployed inspection path. |
-| M5 | [Six-role audit](QUALIFICATION.md), blocked premature closure, reviewed proof, event signatures and a signed journal checkpoint. | Confirm checkpoint custody and retention with an independently controlled archive. |
-| M6 | Admin deadline alerts, owner notices, read-only observer export, signed sandbox receipt and post-restore retention gate. | Confirm sandbox delivery with the receiving team and run the restore gate under their backup policy. |
+| M2 | Email verification, TOTP, scoped invitations, session revocation, role enforcement, suspension appeals and isolated inspection | Record the independent decisions in [AR-01](REVIEWS.md#ar-01-account-and-worker-controls) |
+| M3 | [Control mapping, risk threshold and exception expiry](QUALIFICATION.md#workflow-acceptance), two policy cycles, dated approvals and attestations | Collect the policy manager and reviewer decisions in [PR-02](REVIEWS.md#pr-02-policy-owner-and-reviewer). |
+| M4 | [500-file worker batch](QUALIFICATION.md), OCR, verified digests, retention, and a real ClamAV match on a harmless local fixture. | Complete scanner definition acceptance with the operator in [EV-03](REVIEWS.md#ev-03-evidence-processing). |
+| M5 | [Six-role audit](QUALIFICATION.md), blocked premature closure, reviewed proof, event signatures and a signed journal checkpoint. | Record retention and checkpoint custody with the independent archive in [AC-04](REVIEWS.md#ac-04-archive-custody). |
+| M6 | Admin deadline alerts, owner notices, read-only observer export, signed sandbox receipt and post-restore retention gate. | Obtain receiver confirmation and repeat under their recovery policy in [RC-05](REVIEWS.md#rc-05-receiving-team-and-restore). |
 | M7 | [Mixed load and verified restore](QUALIFICATION.md#combined-workload-and-restore), review notes, scheduled reminders, 500-file batch and schema 1 replay | Both local checks passed. Repeat after changing worker limits or the inspection stack. |
-| M8 | [26 public accessibility observations](QUALIFICATION.md), responsive workspace, theme, keyboard, backup quarantine and scanner checks. | Finish manual accessibility and independent security, dependency, repository and image review. |
-| M9 | [Workflow checks](QUALIFICATION.md#workflow-acceptance), 25 staged sessions, eight roles in the ten-client run, retry guidance, keyboard recovery and a mixed worker run | Complete the outstanding device and browser failure matrix. The original spike assumes more sign-ins than the one-IP limit permits. |
-| M10 | [Clean checkout](QUALIFICATION.md), migration, seed, restore, SBOM comparison, guide, screenshots, diagrams and wiki sources | Local handoff uses reviewed main without a tag. Stable release approval depends on the outstanding reviews. |
+| M8 | [26 public accessibility observations](QUALIFICATION.md), responsive workspace, theme, keyboard, backup quarantine and scanner checks. | Record [assistive technology checks](REVIEWS.md#ax-06-accessibility-and-device-review) and [independent review](REVIEWS.md#op-07-operations-and-independent-review). |
+| M9 | [Workflow checks](QUALIFICATION.md#workflow-acceptance), 25 staged sessions, eight roles in the ten-client run, retry guidance, keyboard recovery and a mixed worker run | Complete physical-device observations and verify repeatable sign-in and spike latency. See [the local runs](QUALIFICATION.md#current-workspace-checks). |
+| M10 | [Clean checkout](QUALIFICATION.md), migration, seed, restore, SBOM comparison, guide, screenshots, diagrams and wiki sources | Record the [local acceptance decision](REVIEWS.md#lh-08-local-handoff). The owner requested a tag-free handoff. Release approval stays separate. |
 
 The [workflow results](QUALIFICATION.md#workflow-acceptance) connect the checked implementation items to repeatable scenarios. An independent review, receiver confirmation or separate archive requires evidence from its owner. The detailed criteria below preserve the original acceptance standards. See [verification](VERIFICATION.md) for previous checkpoints.
+
+## Review decisions
+
+Use the [acceptance register](REVIEWS.md) to review a specific commit and record the outcome.
+The register includes a decision form, reviewer roles and evidence links. Independent reviews
+require a decision from the designated role. The owner can record local acceptance separately.
 
 ## M1 - Product research, domain architecture and delivery foundation
 
