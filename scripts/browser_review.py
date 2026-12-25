@@ -8,7 +8,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 from datetime import timedelta
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
@@ -251,6 +251,15 @@ class BrowserReview(StaticLiveServerTestCase):
             for self.width, role in ((390, "owner"), (1440, "reviewer")):
                 page = self.login(browser, role)
                 field = page.locator("#overview-search")
+                dropdown = page.locator("#search-options")
+                self.assertTrue(dropdown.is_hidden())
+                field.focus()
+                self.assertTrue(dropdown.is_visible())
+                self.assertTrue(dropdown.locator("a").first.is_visible())
+                field.press("Escape")
+                self.assertTrue(dropdown.is_hidden())
+                page.locator(".suggestion-toggle").click()
+                self.assertTrue(dropdown.is_visible())
                 field.fill("no matching synthetic record")
                 page.get_by_text("No matches. Try a shorter phrase.").wait_for()
                 field.fill("lifecycle")
@@ -264,10 +273,14 @@ class BrowserReview(StaticLiveServerTestCase):
                 page.wait_for_url("**" + reverse("workspace_search") + "?q=*")
                 self.assertEqual(page.locator("#workspace-search").input_value(), title)
                 self.assertTrue(page.locator("a.task").first.is_visible())
+                page.locator("#workspace-search").click()
+                page.locator("#search-options a").first.wait_for()
+                page.locator("main h1").click()
+                self.assertTrue(dropdown.is_hidden())
                 page.locator(".assigned-filter input").check()
                 page.locator("#workspace-search").clear()
                 page.locator("#workspace-search").press("Enter")
-                page.wait_for_url("**assigned=me")
+                page.wait_for_url(lambda url: parse_qs(urlsplit(url).query).get("assigned") == ["me"])
                 self.assertTrue(page.locator("#assignment-help").is_visible())
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 page.context.close()
