@@ -12,6 +12,7 @@ The results below use synthetic data. Email used a local inbox and the verificat
 
 - SQLite exercised 2,016 application statements and 646 branch outcomes. The browser interaction gate exercised 526 statements, 79 functions and 254 branch outcomes across the instrumented scripts. See [CI](../.github/workflows/application.yml) for the PostgreSQL gate and exclusions.
 - Nine Chromium tests covered verification, a wrong recovery code followed by a successful reset and sign-in, two tabs editing one record, guest error recovery, accessibility, themes, a multi-role audit, risk decisions and an evidence review retry. The automated accessibility check found zero violations across 20 page and theme combinations. Manual assistive technology review remains open.
+- Each of the same nine journeys passed in Chromium, Firefox and WebKit across local runs and targeted reruns. Firefox kept animations in closed menus pending. The accessibility check now waits up to 15 seconds for fonts and visible finite animations. It passed in all three engines. WebKit sometimes measured the previous document during a redirect. The test now waits for navigation and checks the POST status. Evidence correction, audit closure and risk review passed on rerun in Firefox and WebKit. The WebKit guest recovery test stalled in combined runs and passed separately. These results cover desktop browser engines with simulated viewport sizes. A single uninterrupted WebKit run remains unconfirmed.
 - Chromium, Firefox and WebKit exercised a seeded local workspace at 390 and 1,440 CSS pixels. Each run opened settings, reports, team and three creation forms, advanced and attested to a control by keyboard and retained an unsent draft across a disconnect. The initial rerun used Django and SQLite during a Docker interruption. A later Compose rerun exposed a keyboard timing issue. The menu now follows its trigger through the last part of a focus scroll. The runner waits for the enhanced button and the next saved version before changing the status again.
 - The PostgreSQL barrier ran five clients across five roles, then ten clients across all eight roles. Writers created records and checked history and API results. Reviewers and observers exported the audit and received a 403 when creating controls. The clients used separate authenticated sessions. The load profiles below include password checks.
 
@@ -67,7 +68,22 @@ After the queue drained, a PostgreSQL custom-format dump restored into a new emp
 | M7 | A low-confidence result required a review note. Repeated maintenance produced one current reminder. The worker completed the mixed batches above. | `test_scan_outage_replay_and_acceptance`, `test_manager_alerts_are_current_and_limited_to_their_workspace` and the sandbox replay |
 | M10 | The full public guide and sitemap link to every public page. Both indexes reference only public paths and discovery files. The Markdown check resolved relative links and screenshot files in the repository. | `test_public_indexes_link_only_to_listed_pages_and_discovery_files` and [the wiki mapping](../scripts/publish-wiki.ps1) |
 
-Run the Django suite with `python -m pytest -q` and the nine Chromium journeys with `python -m pytest -q scripts/browser_review.py` after following the [setup instructions](../README.md). The load generator and inspection worker share an isolated stack. The browser tests use a separate test database. The automated journeys use synthetic roles. Representative user approval and independent custody remain separate acceptance decisions.
+Run the Django suite with `python -m pytest -q` and the nine Chromium journeys with `python -m pytest -q scripts/browser_review.py` after following the [setup instructions](../README.md). To repeat the browser suite in another engine, install its Playwright binary and set `REVIEW_BROWSER` to `firefox` or `webkit`. Chromium remains the CI default. Run one suite at a time when sharing a test database.
+
+For example, run these commands from the activated environment in PowerShell.
+
+```powershell
+python -m playwright install chromium firefox webkit
+$env:DJANGO_DEBUG = "1"
+foreach ($engine in "chromium", "firefox", "webkit") {
+    $env:REVIEW_BROWSER = $engine
+    python -m pytest -v scripts/browser_review.py
+    if ($LASTEXITCODE -ne 0) { throw "Review failed in $engine" }
+}
+Remove-Item Env:REVIEW_BROWSER
+```
+
+Use the [manual checklist](WORKFLOWS.md#final-local-review) to review the running demo. The load generator and inspection worker share an isolated stack. The browser tests use a separate test database. The automated journeys use synthetic roles. Representative user approval and independent custody remain separate acceptance decisions.
 
 ## Earlier measurements
 

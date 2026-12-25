@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 from io import BytesIO
 from pathlib import Path
@@ -22,6 +23,11 @@ from governance.identity import send_activation
 from governance.models import Decision, Event, EvidenceFile, Organization, Record, WorkspacePolicy
 from governance.tests import create_member
 from governance.workflows import record_event, verify_event
+
+
+ENGINE = os.environ.get("REVIEW_BROWSER", "chromium")
+if ENGINE not in {"chromium", "firefox", "webkit"}:
+    raise ValueError("REVIEW_BROWSER must be chromium, firefox or webkit")
 
 
 @override_settings(
@@ -78,10 +84,9 @@ class BrowserReview(StaticLiveServerTestCase):
         form = page.locator("form.transition-form")
         form.locator('[name=status]').select_option(target)
         form.locator('[name=note]').fill(note if note is not None else f"Reviewed the sample before moving to {target}.")
-        with page.expect_response(lambda res: res.request.method == "POST") as result:
+        with page.expect_navigation(), page.expect_response(lambda res: res.request.method == "POST") as result:
             form.locator('button[type=submit]').click()
         assert result.value.status == expected, (role, record.kind, target, result.value.status)
-        page.wait_for_load_state("load")
         assert page.evaluate("document.body.scrollWidth <= innerWidth"), (role, record.kind)
 
     @override_settings(
@@ -102,7 +107,7 @@ class BrowserReview(StaticLiveServerTestCase):
             {"success": True, "hostname": "127.0.0.1", "score": 0.9, "action": "verify_email"},
         ]
         fixtures = [BytesIO(json.dumps(body).encode()) for body in responses]
-        with sync_playwright() as runner, runner.chromium.launch() as browser, patch(
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser, patch(
             "governance.antibot.urlopen", side_effect=fixtures,
         ) as provider:
             page = browser.new_page(base_url=self.live_server_url, viewport={"width": 375, "height": 820})
@@ -165,7 +170,7 @@ class BrowserReview(StaticLiveServerTestCase):
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", RECAPTCHA_MODE="off")
     def test_recovery_retry_and_new_session(self):
-        with sync_playwright() as runner, runner.chromium.launch() as browser:
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             user = self.people["owner"]
             page = browser.new_page(base_url=self.live_server_url, viewport={"width": 390, "height": 860})
             page.goto(reverse("password_reset"))
@@ -196,7 +201,7 @@ class BrowserReview(StaticLiveServerTestCase):
 
     def test_mobile_conflict_and_keyboard_recovery(self):
         self.width = 390
-        with sync_playwright() as runner, runner.chromium.launch() as browser:
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             page = self.login(browser, "auditor")
             menu = page.get_by_role("button", name="Open navigation")
             menu.press("Enter")
@@ -224,7 +229,7 @@ class BrowserReview(StaticLiveServerTestCase):
         self.assertEqual(self.audit.status, "in_progress")
 
     def test_guest_error_recovery(self):
-        with sync_playwright() as runner, runner.chromium.launch() as browser:
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             page = browser.new_page(base_url=self.live_server_url, viewport={"width": 320, "height": 800})
             self.assertEqual(page.goto("/gudie/").status, 404)
             page.locator("main p a").press("Enter")
@@ -243,7 +248,7 @@ class BrowserReview(StaticLiveServerTestCase):
 
     def test_accessible_pages_and_forms(self):
         axe = (Path(__file__).resolve().parents[1] / "node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
-        with sync_playwright() as runner, runner.chromium.launch() as browser:
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             for width in (390, 1440):
                 self.width = width
                 guest = browser.new_page(base_url=self.live_server_url, viewport={"width": width, "height": 890})
@@ -261,13 +266,13 @@ class BrowserReview(StaticLiveServerTestCase):
                 page.context.close()
 
     def audit_page(self, page, axe):
-        page.evaluate("""async () => {
-            await document.fonts.ready;
-            // Capture the final text contrast after finite page entrances and theme changes.
-            const transitions = document.getAnimations().filter(animation =>
-                Number.isFinite(animation.effect.getComputedTiming().endTime));
-            await Promise.allSettled(transitions.map(animation => animation.finished));
-        }""")
+        # Firefox may keep animations in closed menus pending indefinitely.
+        page.wait_for_function("""() => document.fonts.status === "loaded" &&
+            !document.getAnimations().some(animation =>
+                animation.playState === "running" &&
+                Number.isFinite(animation.effect.getComputedTiming().endTime) &&
+                animation.effect.target?.checkVisibility())
+        """, timeout=15000)
         page.evaluate(axe)
         result = page.evaluate("""async () => {
             const report = await axe.run(document, {
@@ -279,7 +284,7 @@ class BrowserReview(StaticLiveServerTestCase):
         self.assertFalse(result, (urlsplit(page.url).path, self.width, result))
 
     def test_workspace_theme(self):
-        with sync_playwright() as runner, runner.chromium.launch() as browser:
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             self.width = 390
             page = self.login(browser, "reviewer")
             switch = page.get_by_role("switch", name="Dark mode")
@@ -316,16 +321,15 @@ class BrowserReview(StaticLiveServerTestCase):
         return Record(kind=kind, pk=UUID(urlsplit(page.url).path.strip("/").split("/")[-1]))
 
     def submit_form(self, page, expected=302):
-        with page.expect_response(lambda response: response.request.method == "POST") as sent:
+        with page.expect_navigation(), page.expect_response(lambda response: response.request.method == "POST") as sent:
             page.locator("form.record-form button[type=submit]").click()
         self.assertEqual(sent.value.status, expected)
-        page.wait_for_load_state("load")
 
     def test_risk_and_expiring_exception(self):
         self.width = 390
         for role in ("risk", "admin"):
             self.people[role] = create_member(f"review-{role}@example.test", self.org, role).user
-        with sync_playwright() as runner, runner.chromium.launch() as browser:
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             self.pages = {role: self.login(browser, role) for role in ("admin", "owner", "risk", "reviewer")}
             admin = self.pages["admin"]
             admin.goto(reverse("policy_settings"))
@@ -382,7 +386,7 @@ class BrowserReview(StaticLiveServerTestCase):
     def test_request_after_rejected_evidence(self):
         self.width = 1440
         control = self.policy.related
-        with sync_playwright() as runner, runner.chromium.launch() as browser:
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             self.pages = {role: self.login(browser, role) for role in ("owner", "contributor", "reviewer")}
             request = self.submit_record(self.pages["owner"], "requests", "Review period", related=control.pk)
             self.change("owner", request, "submitted", 409)
@@ -419,7 +423,7 @@ class BrowserReview(StaticLiveServerTestCase):
 
     def test_review(self):
         with sync_playwright() as runner:
-            with runner.chromium.launch() as browser:
+            with runner[ENGINE].launch() as browser:
                 self.width = 1440
                 self.pages = {role: self.login(browser, role) for role in self.people}
                 for width in (1440, 390):

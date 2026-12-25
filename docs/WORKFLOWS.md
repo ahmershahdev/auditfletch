@@ -2,6 +2,27 @@
 
 Use synthetic files in a disposable development workspace. The workspace contains one organization. Members can read that organization's records. Business roles control the actions available on those records. Departments organize accountability. They do not restrict who can see sensitive evidence.
 
+## Final local review
+
+Start at [the demo](http://127.0.0.1:8000/). Use the private account in
+`runtime/demo-account.txt` for the Django demo. The [setup guide](../README.md)
+lists separate credentials for Compose. Use a fresh synthetic record for each
+check so that you can identify your own changes in the history.
+
+| Check | What to try | Expected result |
+|---|---|---|
+| Navigation | Open [/gudie/](http://127.0.0.1:8000/gudie/) and [/33/](http://127.0.0.1:8000/33/). Follow the guide suggestion on the first page. | Both URLs return the custom 404 page. The suggestion opens the guide. |
+| Keyboard and motion | Switch themes, reload, then use Tab, Enter, arrows and Escape on a workspace dropdown. Repeat at a narrow width with reduced motion. | The theme persists. Focus stays visible and Escape cancels the pending choice. |
+| Conflicting changes | Open a new control in two tabs. Advance its status in the first, then submit the old version in the second. | The second tab offers a return to the current record. History shows only one status change. |
+| Reconnect | Type a title in a new form. Take the browser offline and reconnect without reloading. | The page reports the connection change and keeps the title. |
+| Approval | Follow [Approve and schedule](#approve-and-schedule) with a policy manager and a separate reviewer. Approve twice, returning the policy to review between cycles. | Each approval has its own history entry. The owner can attest to each approved version. |
+| Evidence | Follow [Collect and close](#collect-and-close) with closure proof required. Attempt closure before and after linking accepted evidence. | The first attempt is blocked. The successful decision appears in history and the export. |
+
+For any failure, record the revision, role, browser, window width, steps and
+observed result. Keep passwords, verification codes and private documents out
+of the report. This review covers the local demo. [Release evidence](QUALIFICATION.md)
+tracks separate operational and independent checks.
+
 ## Set up a review
 
 1. As administrator, open **Workspace rules**. Enter one department path per line, such as "Operations / Finance". Each ancestor becomes a choice. Add one control framework per line. An empty list allows free text. The version number advances on publication.
