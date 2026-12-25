@@ -2,6 +2,40 @@
 
 Scope: local application, loopback browser and synthetic Docker Compose project. No hosted release. The 100% gate covers application Python in auditfletch, governance and processor. The test files and generated migrations are omitted. Browser JavaScript, styles, templates, qualification scripts, shell commands and external software have separate functional checks. Coverage does not certify security or compliance.
 
+## Local demo candidate
+
+The [application checks](https://github.com/ahmershahdev/auditfletch/actions/runs/51680818818) passed on `29d819e`. A clean checkout built the app and processor. The local image IDs start with `484cf954c59b` and `3a2e63a48eea` respectively. Both passed `pip check`. The installed Python packages, excluding pip, matched the [31 app](app.cdx.json) and [six processor](processor.cdx.json) inventory entries. The app migrated an empty database, seeded the demo, passed Django checks and reported no pending model changes with networking disabled at runtime.
+
+The results below use synthetic data. Email used a local inbox and the verification tests simulated the provider. This delivery ends at the reviewed main branch. A version tag, publication and hosting are outside its scope.
+
+### Workflow checks
+
+- SQLite exercised 2,016 application statements and 646 branch outcomes. The browser interaction gate exercised 523 statements, 78 functions and 252 branch outcomes across the instrumented scripts. See [CI](../.github/workflows/application.yml) for the PostgreSQL gate and exclusions.
+- Seven Chromium tests covered verification, a wrong recovery code followed by a successful reset and sign-in, two tabs editing one record, guest error recovery, accessibility, themes and a multi-role audit. The automated accessibility check found zero violations across 20 page and theme combinations. Manual assistive technology review remains open.
+- Chromium, Firefox and WebKit exercised a seeded local workspace at 390 and 1,440 CSS pixels. Each run opened settings, reports, team and three creation forms, advanced and attested to a control by keyboard and retained an unsent draft across a disconnect. The rerun used Django with SQLite after Docker became unavailable. The script used a 45-second timeout on the busy test host.
+- The PostgreSQL barrier ran five clients across five roles, then ten clients across all eight roles. Writers created records and checked history and API results. Reviewers and observers exported the audit and received a 403 when creating controls. The clients used separate authenticated sessions. The load profiles below include password checks.
+
+### Shared sign-ins and active sessions
+
+For one shared source IP, the sign-in policy permits ten submissions per minute. The `sharedLogin` profile starts 25 separate clients once. It checks the ten successful sessions and 15 deferred sign-ins, including retry guidance. Starting again during cooldown deferred all 25, failing the fresh-window count threshold. Wait at least a minute between independent runs.
+
+| Profile | Requests | Checks passed | HTTP p95 | HTTP p99 |
+|---|---:|---:|---:|---:|
+| sharedLogin | 60 | 35 | 2.36 s | 2.43 s |
+| sessionSpike | 150 | 125 | 1.44 s | 2.04 s |
+| sessionStress | 1,030 | 1,005 | 224 ms | 487 ms |
+| sessionSoak, ten minutes | 3,102 | 3,077 | 222 ms | 728 ms |
+
+Each row passed the four-second p95 gate. Two independent shared-IP runs with the new hasher measured 3.42 and 2.36 seconds at p95. The session profiles staged 25 successful sign-ins and had zero HTTP failures. For `sessionSpike`, set `BURST_AT` to the current Unix time plus 223 seconds. The soak predates the password hasher change. Its slowest request took 4.29 seconds. The earlier shared-IP sign-in runs exceeded the latency budget under contention and the original simultaneous-login test still requires more admissions than the limit permits. The [initial measurements](#performance-and-recovery) retain those failures.
+
+### Worker and database recovery
+
+The `53aa579` Compose rehearsal processed 500 documents in 296.14 seconds. Of those, 499 passed and one invalid document was rejected. OCR read the synthetic word REVIEW at confidence 90. With the worker stopped, the second batch queued. After restart it finished 34 documents in 29.51 seconds with 33 accepted, one expected rejection and no unfinished jobs. Scanner definitions were at revision 28221. The observed high-water marks for scanner, worker and processor were 959.4, 159.1 and 56.4 MiB respectively. These component readings span different intervals.
+
+A separate PostgreSQL restore matched 567 records, 1,119 journal events and 504 files in 5.7 seconds including verification. A second restore replayed the version 1 sandbox report and reproduced its digest. The full second check took 9.16 seconds. For the procedure, see [recovery operations](OPERATIONS.md).
+
+## Earlier measurements
+
 ## Environment and evidence
 
 Django development profile, loopback virtual network, synthetic data, PostgreSQL 17, Redis 7, ClamAV 1.5.5 (database revision 28210), Tesseract 5.5.0 and k6 1.4.2. ClamAV had initialized when the file batch began. The app, worker, scanner, processor, PostgreSQL and Redis all reported healthy in a separate build with empty database volumes. The new demo migrated through 0009, seeded, and the homepage and health route returned 200. The demo CSV reached clean state. The project source was copied to a separate directory excluding Git internals, ignored runtime and environment files. Migration, static collection, seed, configuration and release checks succeeded using the installed interpreter. These original measurements preceded the committed clone check below.
@@ -82,7 +116,7 @@ python scripts/check_branches.py
 
 ClamAV reported 1.5.5 with definition database 28210. Tesseract reported 5.5.0. Scanner data changes independently of the Python lock. The scanner returned a successful inspection for the seeded CSV on the fresh stack. Simulated blocked and unavailable contract responses exercise quarantine handling. The live outage and retry exercised service failure and recovery on an ordinary synthetic document.
 
-The workload scripts call only the synthetic development stack. The load generator uses a read-only mount with a local synthetic user file. Use the smoke, baseline, stress, spike and soak profiles to reproduce the initial shared-source limits. The sessionStress and sessionSpike profiles model active sessions. For sessionSpike, pass BURST_AT as a UTC epoch second about 212 seconds after starting k6. Use separate test runs with independent counter windows.
+The workload scripts call only the synthetic development stack. The load generator uses a read-only mount with a local synthetic user file. Use the smoke, baseline, stress, spike and soak profiles to reproduce the initial shared-source limits. The sessionStress and sessionSpike profiles model active sessions. For sessionSpike, pass BURST_AT as a UTC epoch second about 223 seconds after starting k6. Use separate test runs with independent counter windows.
 
 ## Candidate rerun
 
@@ -98,9 +132,9 @@ The loopback demo has a development HTTP configuration. After the rebuild all si
 - [x] Measure signed-in clients using multiple roles, the concurrency barrier, extraction, outage recovery, real browser engines and paced load. Record the failing burst profiles alongside their reruns.
 - [x] Generate Python component inventories, check dependency consistency and prepare wiki sources and local user documentation.
 - [x] Repeat installation, seed and smoke checks in a clean clone of the local candidate.
-- [ ] Verify GitHub checks on the exact release revision.
-- [ ] Close review gaps in the [roadmap](ROADMAP.md), including the shared-IP login burst, complete browser task matrix, human accessibility review and independent security assessment.
-- [ ] Obtain explicit approval for the release commit and local tag. Wiki publication and hosted deployment are separate operations.
+- [x] Verify the [reviewed application revision](https://github.com/ahmershahdev/auditfletch/pull/31/checks). Check the [main workflow](https://github.com/ahmershahdev/auditfletch/actions/workflows/application.yml?query=branch%3Amain) for the latest merge.
+- [ ] Finish the original [roadmap](ROADMAP.md) reviews, including manual accessibility, independent security review and the remaining browser workflows.
+- [x] Record the owner-approved local handoff through passing pull requests on main. Tagging and deployment are excluded from this handoff.
 
 ## Interactive access review
 

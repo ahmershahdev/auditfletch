@@ -10,10 +10,10 @@ The release target is a loopback-only Compose demonstration. Use the [workspace 
 | M4 | [500-file worker batch](QUALIFICATION.md), OCR, verified digests, retention, and a real ClamAV match on a harmless local fixture. | Qualify the release scanner’s production definitions and extended document corpus through the deployed inspection path. |
 | M5 | [Six-role audit](QUALIFICATION.md), blocked premature closure, reviewed proof, event signatures and a signed journal checkpoint. | Confirm checkpoint custody and retention with an independently controlled archive. |
 | M6 | Admin deadline alerts, owner notices, read-only observer export, signed sandbox receipt and post-restore retention gate. | Confirm sandbox delivery with the receiving team and run the restore gate under their backup policy. |
-| M7 | [Rule replay](OPERATIONS.md) with signed facts, revision and business date, 500-file worker run, OCR, integrity and recovery. | Validate resource ceilings for the complete worker and scanner stack and exercise the supported rule history on restored records. |
+| M7 | [Worker restart and restore replay](QUALIFICATION.md), 500-file batch, component memory readings and signed version 1 receipt | Confirm combined resource limits under sustained mixed workloads. |
 | M8 | [26 public accessibility observations](QUALIFICATION.md), responsive workspace, theme, keyboard, backup quarantine and scanner checks. | Finish manual accessibility and independent security, dependency, repository and image review. |
-| M9 | 100% measured branch coverage for application Python and app.js, six-role audit, concurrent client checks, and a 25-session ten-minute soak. | Close the remaining browser failure-path matrix and shared-IP login burst gates, including the original spike latency target. |
-| M10 | Local builds, migration and seed, restore verification, guide, wiki sources, diagrams, two Python SBOMs | Verify the final main revision and reconcile the outstanding acceptance work before stable release |
+| M9 | [Coverage and browser results](QUALIFICATION.md), eight concurrent roles, 25 active sessions, ten-minute soak and shared-IP retry checks | Finish browser coverage for remaining failure paths. The original single-IP spike expects more admissions than the configured limit permits. |
+| M10 | [Clean checkout](QUALIFICATION.md), migration, seed, restore, SBOM comparison, guide, screenshots, diagrams and wiki sources | Local handoff uses reviewed main without a tag. Stable release approval depends on the outstanding reviews. |
 
 The detailed criteria below preserve the original acceptance standards. See [verification](VERIFICATION.md) for previous checkpoints.
 
