@@ -246,6 +246,28 @@ class BrowserReview(StaticLiveServerTestCase):
             page.get_by_role("link", name="Return to sign in").press("Enter")
             page.locator("input[name=username]").wait_for()
 
+    def test_search_progress_and_superseded_query(self):
+        self.width = 390
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
+            page = self.login(browser, "owner")
+            field = page.locator("#overview-search")
+            stalled = []
+            page.route("**/workspace/search/?q=slow&suggest=1", lambda route: stalled.append(route))
+            with page.expect_request("**/workspace/search/?q=slow&suggest=1"):
+                field.fill("slow")
+            progress = page.locator("#search-options .search-progress")
+            self.assertTrue(progress.is_visible())
+            self.assertTrue(progress.locator("svg").is_visible())
+            page.emulate_media(reduced_motion="reduce")
+            self.assertFalse(progress.evaluate("node => node.getAnimations({subtree:true}).length"))
+            field.fill("lifecycle")
+            match = page.locator("#search-options a").first
+            match.wait_for()
+            self.assertTrue(progress.is_hidden())
+            stalled[0].fulfill(body="Stale result")
+            self.assertIn("lifecycle", match.inner_text().lower())
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
     def test_search_guidance(self):
         with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             for self.width, role in ((390, "owner"), (1440, "reviewer")):

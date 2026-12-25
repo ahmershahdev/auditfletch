@@ -32,6 +32,18 @@
       </button>
       <button class="button primary" type="submit">Search</button>
     </div>
+    <template id="search-progress">
+      <div class="search-progress" role="status">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 8h18M4 15h24M4 22h15M4 29h21" stroke="#588ab9" stroke-width="1.5"/>
+          <g>
+            <circle cx="16" cy="15" r="9" fill="#154778"/>
+            <path d="m23 22 7 7M12 15h8m-8-4h4"/>
+          </g>
+        </svg>
+        Searching records&hellip;
+      </div>
+    </template>
     <div class="search-suggestions" id="search-options" aria-live="polite" aria-atomic="true">
       {% include "search_suggestions.html" %}
     </div>
