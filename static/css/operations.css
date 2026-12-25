@@ -110,30 +110,49 @@
 }
 .app-shell .workspace-query:focus-within { outline: 2px solid var(--work-accent); outline-offset: 2px; }
 .record-search {
+  --ice-ink: #102e56;
+  --ice-muted: #395476;
+  --ice-accent: #1454b7;
+  --ice-edge: #82b6ef;
+  --ice-line: #bdd8f7;
+  --ice-tint: #e2efff;
+  --ice-base: #f2f8ff;
+  --ice-focus: #135fd2;
+  padding: 16px 18px 18px;
   margin-bottom: 22px;
-  padding: 17px 20px 20px;
-  color: #e0efff;
-  background: linear-gradient(100deg, #0c2246 12%, #123865 67%, #14528a);
-  border-radius: 17px;
-  box-shadow: inset 0 1px 0 #b2ddff33, 0 5px 14px #06183410;
+  background: linear-gradient(105deg, var(--ice-base), var(--ice-tint));
+  border: 1px solid var(--ice-edge);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 #ffffff35, 0 4px 12px #08255108;
+}
+[data-theme="dark"] .record-search {
+  --ice-ink: #f3f8ff;
+  --ice-muted: #c2d9f6;
+  --ice-accent: #9edbff;
+  --ice-edge: #4279ac;
+  --ice-line: #30547b;
+  --ice-tint: #173963;
+  --ice-base: #0c213f;
+  --ice-focus: #80dcff;
 }
 .search-guide, .assignment-row {
   display: flex;
   align-items: center;
   gap: 10px;
+  color: var(--ice-muted);
   font-size: 13px;
   line-height: 1.5;
 }
-.search-guide { margin-bottom: 13px; }
-.search-guide svg { flex: none; color: #9adfff; }
-.search-guide strong { color: white; white-space: nowrap; font-size: 14px; }
+.search-guide { margin-bottom: 14px; }
+.search-guide svg { flex: none; color: var(--ice-accent); }
+.search-guide strong { color: var(--ice-accent); white-space: nowrap; font-size: 14px; }
 .search-guide p, .assignment-row p { margin: 0; color: inherit; }
-.search-guide p { padding-left: 12px; border-left: 1px solid #9bd2fa66; }
+.search-guide p { padding-left: 13px; border-left: 1px solid var(--ice-edge); }
 .assignment-row { margin: -3px 0 12px; gap: 16px; }
-.assignment-row .assigned-filter { color: white; font-size: 13px; font-weight: 600; margin: 0; }
+.assignment-row .assigned-filter { color: var(--ice-ink); font-size: 13px; font-weight: 600; margin: 0; }
 .search-anchor { position: relative; }
 .record-search .workspace-query { margin: 0; color: var(--primary); background: var(--surface); }
-.app-shell .record-search .workspace-query:focus-within { outline-color: #8ad6ff; outline-offset: 3px; }
+.app-shell .record-search .workspace-query:focus-within { outline-color: var(--ice-focus); outline-offset: 3px; }
 .record-search .workspace-query > input { color: var(--text); padding-inline: 4px; }
 .suggestion-toggle {
   display: inline-flex;
@@ -141,26 +160,27 @@
   align-items: center;
   min-height: 40px;
   padding: 6px 10px;
-  border: 0;
+  border: 1px solid var(--ice-line);
   border-radius: 9px;
-  background: transparent;
-  color: var(--primary);
+  background: var(--ice-base);
+  color: var(--ice-accent);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 .suggestion-toggle[hidden], .search-suggestions[hidden] { display: none; }
 .suggestion-toggle:hover, .suggestion-toggle[aria-expanded=true] {
-  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  background: var(--ice-tint);
+  border-color: var(--ice-edge);
 }
 .suggestion-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
 .search-suggestions {
-  color: #dceaff;
-  background: #10294d;
-  border: 1px solid #406088;
+  overflow: hidden;
+  color: var(--ice-muted);
+  background: var(--surface);
+  border: 1px solid var(--ice-edge);
   border-radius: 14px;
-  padding: 8px;
-  margin-top: 9px;
+  margin-top: 10px;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -170,32 +190,55 @@
   z-index: 12;
   max-height: min(300px, 46dvh);
   overflow-y: auto;
-  box-shadow: 0 14px 32px #03122b38;
+  box-shadow: 0 14px 30px #031d4630, 0 3px 7px #031d4612;
 }
-.search-suggestions :is(strong, span) { display: block; padding: 5px 12px; }
-.search-suggestions strong { color: #a7cdff; font-size: 12px; font-weight: 600; letter-spacing: .035em; }
+.search-suggestions strong {
+  display: block;
+  padding: 11px 16px;
+  color: var(--ice-accent);
+  background: url("../brand/search-ridge.svg") right bottom / 175px auto no-repeat,
+              linear-gradient(105deg, var(--ice-base), var(--ice-tint));
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1px solid var(--ice-line);
+  font-size: 13px;
+  font-weight: 650;
+}
+.search-suggestions span { display: block; padding: 10px 16px; }
+.search-suggestions span + span { padding-top: 0; }
 .search-suggestions a {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 46px;
-  padding: 10px 12px;
-  color: #f5faff;
+  min-height: 50px;
+  padding: 10px 16px;
+  color: var(--ice-ink);
   font-weight: 550;
   overflow-wrap: anywhere;
-  border-radius: 8px;
 }
+.search-suggestions a + a { border-top: 1px solid var(--ice-line); }
 .search-suggestions a::before {
   content: "";
   flex: none;
-  width: 16px;
-  height: 16px;
-  background: #9dd8ff;
+  width: 18px;
+  height: 18px;
+  background: var(--ice-accent);
   mask: url("../brand/search-record.svg") center / contain no-repeat;
 }
-.search-suggestions a::after { content: "\2197"; margin-left: auto; color: #9dd8ff; }
-.search-suggestions a:is(:hover, :focus-visible) { background: #204879; }
-.search-suggestions a:focus-visible { outline: 2px solid #90dcff; outline-offset: -2px; }
+.search-suggestions a::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: auto 4px;
+  border: solid var(--ice-accent);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.search-suggestions a:is(:hover, :focus-visible) {
+  background: var(--ice-tint);
+  box-shadow: inset 3px 0 var(--ice-focus);
+}
+.search-suggestions a:focus-visible { outline: 2px solid var(--ice-focus); outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) {
   .suggestion-toggle svg { transition: transform .18s ease; }
   .has-dropdown .search-suggestions { animation: suggest-in .16s ease-out; }
@@ -211,6 +254,7 @@
   .suggestion-toggle span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .record-search .workspace-query .button { min-height: 40px; padding: 7px 11px; }
   .has-dropdown .search-suggestions { inset-inline: -6px; }
+  .search-suggestions strong { background-size: 108px auto, cover; }
 }
 .app-shell .panel-head h2 { font-size: 21px; font-weight: 650; letter-spacing: -.043em; }
 .app-shell .page-heading h1 { font-family: var(--sans); font-weight: 565; letter-spacing: -.056em; }

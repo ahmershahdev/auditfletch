@@ -6,12 +6,12 @@
       <path d="m2 19 7-14 4 8 3-5 6 11H2Zm4-8 3 1 2-3"/>
     </svg>
     <strong>Search tips</strong>
-    <p id="search-help">Type a title, reference, description or evidence text to see suggestions.</p>
+    <p id="search-help">Search by title, reference, description or text in an evidence file.</p>
   </div>
   {% if active == "search" %}
     <div class="assignment-row">
       <label class="assigned-filter"><input type="checkbox" name="assigned" value="me" {% if assigned %}checked{% endif %} aria-describedby="assignment-help"> Assigned to me</label>
-      <p id="assignment-help">Leave the search box blank to see all your open records.</p>
+      <p id="assignment-help">Search with a blank field to see all your open records.</p>
     </div>
   {% endif %}
   <div class="search-anchor">
