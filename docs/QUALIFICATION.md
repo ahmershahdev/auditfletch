@@ -4,6 +4,44 @@ Scope: local application, loopback browser and synthetic Docker Compose project.
 
 The [acceptance register](REVIEWS.md) tracks the individual reviewer decisions and local handoff.
 
+## Handoff recheck
+
+On 26 December 2026 (UTC+05:00) the owner [accepted a supervised local demo](REVIEWS.md#lh-08-local-handoff)
+of [`b4d14b2`](https://github.com/ahmershahdev/auditfletch/commit/b4d14b2c4eae524c02aee19c45abed7c7a70e21a) and deferred seven reviews. Both GitHub workflows passed
+on that commit, including the [application job](https://github.com/ahmershahdev/auditfletch/actions/runs/51847710511).
+The tree matched the clean checkout of `e9de881` used for the image builds.
+The offline check matched the installed 31 app and six processor packages against
+the inventories, applied migrations to an empty database and seeded 14 records.
+
+A fresh, isolated loopback Compose project on that checkout passed Django's system
+and migration drift checks. The [five-client and ten-client exercises](../scripts/parallel_qualification.py)
+took 2.07 and 3.36 seconds respectively. The ten clients covered eight roles.
+The [role exercise](../scripts/review_qualification.py) passed 72 register checks
+and 24 export comparisons and verified two approval cycles.
+
+### Shared sign-in under host load
+
+The default three-worker, two-thread service ran the existing `sharedLogin` profile
+with 25 synthetic clients from one IP. Ten opened sessions and 15 received retry
+guidance. All 60 HTTP requests returned expected statuses and all 35 checks passed.
+The four-second p95 gate failed. k6 exited with status 99.
+
+| Median | p95 | p99 | Maximum | Host CPU before | Host CPU during |
+|---:|---:|---:|---:|---:|---:|
+| 2,384 ms | 4,527 ms | 4,569 ms | 4,581 ms | 84.0% | 97.7% |
+
+Windows sampled total processor utilization once per second. The preceding
+30 seconds yielded 29 samples. Eight samples covered the 8.02-second trial.
+Host utilization includes the other programs on that machine. The measurements
+cannot attribute the delay to a single process.
+
+The follow-up required a 75-second cooldown and at least 15 samples
+averaging below 25% CPU in the preceding 18 seconds.
+The host never met both conditions during the observation period.
+The [operations reviewer](REVIEWS.md#op-07-operations-and-independent-review)
+owns the quiet-host retest before any performance commitment. Retain the same
+sign-in rules, admission counts and latency budget.
+
 ## Coverage gates
 
 Run the [application checks](../.github/workflows/application.yml) from the repository root. The coverage inventory checks every application Python file in the three packages above. The job omits migrations and tests. It fails on any missing measured statement or branch. Chromium also instruments every file under `static/js` with Istanbul. Adding an unmeasured script or missing any statement, function or branch outcome fails the interaction gate.

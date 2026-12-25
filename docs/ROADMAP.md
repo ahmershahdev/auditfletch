@@ -13,11 +13,15 @@ The release target is a loopback-only Compose demonstration. Use the [workspace 
 | M7 | [Mixed load and verified restore](QUALIFICATION.md#combined-workload-and-restore), review notes, scheduled reminders, 500-file batch and schema 1 replay | Both local checks passed. Repeat after changing worker limits or the inspection stack. |
 | M8 | [26 public accessibility observations](QUALIFICATION.md), responsive workspace, theme, keyboard, backup quarantine and scanner checks. | Record [assistive technology checks](REVIEWS.md#ax-06-accessibility-and-device-review) and [independent review](REVIEWS.md#op-07-operations-and-independent-review). |
 | M9 | [Workflow checks](QUALIFICATION.md#workflow-acceptance), 25 staged sessions, eight roles in the ten-client run, retry guidance, keyboard recovery and a mixed worker run | Record physical-device results and review the timing misses. The last three sign-in bursts and two staged spikes passed. [Retest details](QUALIFICATION.md#latency-repeats). |
-| M10 | [Clean checkout](QUALIFICATION.md), migration, seed, restore, SBOM comparison, guide, screenshots, diagrams and wiki sources | Record the [local acceptance decision](REVIEWS.md#lh-08-local-handoff). The owner requested a tag-free handoff. Release approval stays separate. |
+| M10 | [Clean checkout](QUALIFICATION.md), migration, seed, restore, SBOM comparison, guide, screenshots, diagrams and wiki sources | [Owner accepted the supervised local demo](REVIEWS.md#lh-08-local-handoff) at `b4d14b2`. The seven designated reviews remain open for full milestone sign-off. |
 
 The [workflow results](QUALIFICATION.md#workflow-acceptance) connect the checked implementation items to repeatable scenarios. An independent review, receiver confirmation or separate archive requires evidence from its owner. The detailed criteria below preserve the original acceptance standards. See [verification](VERIFICATION.md) for previous checkpoints.
 
 ## Review decisions
+
+The owner accepted a supervised loopback demo on 26 December 2026. See the
+[handoff record](REVIEWS.md#lh-08-local-handoff) for the tested commit and deferrals.
+The original exit criteria below still apply to full acceptance.
 
 The [technical decisions](REVIEWS.md#technical-decisions) cover all eight records. [PR #46](https://github.com/ahmershahdev/auditfletch/pull/46) fixed skip navigation and verified duplicate worker delivery.
 
