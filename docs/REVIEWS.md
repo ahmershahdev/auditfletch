@@ -21,6 +21,14 @@ The repository copy lives at `docs/REVIEWS.md`. Each ID links to its record belo
 Store restricted evidence with its custodian and put the approved receipt identifier in
 the decision entry. The [wiki copy](https://github.com/ahmershahdev/auditfletch/wiki/Reviews) is read-only by convention.
 
+## Technical decisions
+
+Codex assessed the local Compose demonstration on 26 December 2026 (UTC+05:00).
+The baseline was `5c854e7`. The [acceptance retest](QUALIFICATION.md#acceptance-retest)
+identifies the changes and measurements made against that baseline.
+These decisions describe the scope supported by the tests. The designated people
+record their decisions in the matching entries below.
+
 ## Local working copies
 
 For an offline review, save a copy of the applicable section and decision form under
@@ -49,7 +57,13 @@ for every applicable check. An author cannot sign their own independent review.
 
 ## AR-01 Account and worker controls
 
-**Pending.** M2. An independent application reviewer and worker operator own this review.
+**Reviewer decision pending.** M2. An independent application reviewer and worker operator own this review.
+
+**Accept for a supervised demo.** The role exercise covered eight roles across nine sections.
+During the processor outage all four files waited for retry.
+After restart and dispatch of the due retries, three passed and the malformed JSON was rejected.
+The duplicate-delivery test also held the first inspection open and observed one signed outcome.
+The operator still needs to witness the outage and confirm the account flows with the independent reviewer.
 
 - Reconcile the [roles](ARCHITECTURE.md) with a seeded administrator, owner,
   contributor, reviewer and observer. Check the sign-in, session change,
@@ -66,7 +80,13 @@ email and challenge responses.
 
 ## PR-02 Policy owner and reviewer
 
-**Pending.** M3. A policy manager and a different reviewer each record a decision.
+**Reviewer decision pending.** M3. A policy manager and a different reviewer each record a decision.
+
+**Accept the synthetic workflow.** A manager could submit a policy but could not approve it.
+A separate fixture account approved each version, and repeating the attestation left one entry per version.
+The deadline advanced by 30 days.
+I would demonstrate both cycles.
+A policy manager and reviewer still need to judge the wording, deadlines and division of responsibilities in their own workflow.
 
 Follow [Approve and schedule](WORKFLOWS.md#approve-and-schedule). Create a policy
 with a 30-day review period. Request review, approve with the second account,
@@ -79,7 +99,12 @@ cycles. These accounts are fixtures. The two participant decisions are pending.
 
 ## EV-03 Evidence processing
 
-**Pending.** M4. The scanner operator and evidence reviewer own this review.
+**Reviewer decision pending.** M4. The scanner operator and evidence reviewer own this review.
+
+**Limit use to fixtures.** The 500-file batch produced 499 clean results and one expected format error.
+All 18 extra extraction and digest checks passed after the queue drained.
+The earlier timeout matters when a second batch arrives behind a full queue.
+I would keep the lab on synthetic files until the operator identifies the approved definition source and the reviewer checks representative layouts.
 
 Record the candidate image IDs and definition version, source, age and update
 decision. Follow the [extended corpus](QUALIFICATION.md#extended-document-checks)
@@ -92,7 +117,12 @@ checks 18 extra samples across all five supported formats.
 
 ## AC-04 Archive custody
 
-**Pending.** M5. A custodian outside the application administrator's control owns this record.
+**Reviewer decision pending.** M5. A custodian outside the application administrator's control owns this record.
+
+**Hold custody acceptance.** The restore matched 1,235 events and 569 artifact digests.
+One operator controlled both copies.
+I cannot establish that a separate custodian retained the same checkpoint.
+The custodian needs to retrieve it independently, compare the range and issue a dated receipt with the retention period.
 
 Record the journal range, checkpoint identifier, source revision and archive
 receipt ID. Retrieve the checkpoint from separate storage, confirm the retention
@@ -104,7 +134,14 @@ and 569 artifacts. One operator controlled both databases.
 
 ## RC-05 Receiving team and restore
 
-**Pending.** M6. The receiving team and recovery operator each record an outcome.
+**Reviewer decision pending.** M6. The receiving team and recovery operator each record an outcome.
+
+**Accept the local restore drill.** In the smaller retest, 53 records, 64 events and three artifacts matched after a 5.4-second recovery drill.
+The same signed receipt verified on both copies.
+The trial had no purged files.
+The earlier 630-record drill took 18 seconds.
+I would repeat the drill with the receiving team before using that time as a recovery commitment.
+They need to confirm the totals and retention outcome under their own policy.
 
 Use the [local receipt and restore procedure](OPERATIONS.md) with a synthetic
 organization. Compare delivered totals with the receiver's observation.
@@ -118,7 +155,13 @@ backup policy and receipt confirmation are pending.
 
 ## AX-06 Accessibility and device review
 
-**Pending.** M8 and M9. A keyboard and assistive technology reviewer owns this review.
+**Reviewer decision pending.** M8 and M9. A keyboard and assistive technology reviewer owns this review.
+
+**Accept the keyboard retest only.** At 320 CSS pixels, activating the skip link left keyboard focus outside the main landmark.
+The corrected target receives focus.
+The search field exposes its help text, and Escape returns focus from a suggestion.
+The browser engine checks cover reflow and keyboard recovery.
+A physical device and a screen reader are still needed to evaluate announcements and touch interaction.
 
 On each supported physical device, record OS, browser, assistive technology,
 input method, zoom and theme. Review the [workspace checklist](WORKFLOWS.md#final-local-review)
@@ -132,7 +175,12 @@ keyboard and recovery checks. The widths simulate desktop and phone layouts.
 
 ## OP-07 Operations and independent review
 
-**Pending.** M8. An independent reviewer and the service operator own this record.
+**Reviewer decision pending.** M8. An independent reviewer and the service operator own this record.
+
+**Request changes.** The clean build matched both package inventories, and the restore check preserved the journal and file digests.
+Two of seven sign-in bursts exceeded four seconds at p95. The final three passed on the original configuration.
+I would retain the current admission policy and repeat the workload in an isolated window with measured host utilization before promising a response time.
+The independent reviewer still owns the operational assessment.
 
 Compare the [operating procedure](OPERATIONS.md), [engineering notes](SECURITY-ENGINEERING.md)
 and [build inventory](ARCHITECTURE.md) with the proposed candidate. Keep dependency,
@@ -142,7 +190,12 @@ restricted evidence. Record any remediation, regression results and the recovery
 
 ## LH-08 Local handoff
 
-**Pending.** M10. The project owner makes the local acceptance decision.
+**Reviewer decision pending.** M10. The project owner makes the local acceptance decision.
+
+**Hold final acceptance.** The local build, synthetic journeys and restore are suitable for a supervised walkthrough.
+I would defer final handoff until the owner has reviewed the timing misses, the device results and the evidence held outside the project.
+Record the tested revision and any agreed deferral explicitly.
+The scope is a local demo without a tag or public deployment.
 
 Confirm the tested commit, CI checks, migration and seed, local stack, restored
 data counts and [performance results](QUALIFICATION.md). Review every outstanding
