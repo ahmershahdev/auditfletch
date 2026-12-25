@@ -17,7 +17,7 @@ from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from governance.identity import send_activation
 from governance.models import Decision, Event, EvidenceFile, Organization, Record, WorkspacePolicy
@@ -306,6 +306,39 @@ class BrowserReview(StaticLiveServerTestCase):
                 self.assertTrue(page.locator("#assignment-help").is_visible())
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 page.context.close()
+
+    def test_search_keyboard_at_reflow_width(self):
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
+            self.width = 320
+            page = self.login(browser, "owner")
+            page.emulate_media(reduced_motion="reduce")
+            skip = page.get_by_role("link", name="Skip to main content")
+            if ENGINE == "webkit":
+                skip.focus()
+            else:
+                page.keyboard.press("Tab")
+            expect(skip).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.get_by_role("main")).to_be_focused()
+
+            field = page.get_by_role("searchbox", name="Search workspace records")
+            panel = page.locator("#search-options")
+            toggle = page.locator(".suggestion-toggle")
+            expect(field).to_have_accessible_description(re.compile("Search by title"))
+            expect(panel).to_have_attribute("aria-live", "polite")
+            field.fill("Missing reflow fixture")
+            expect(panel).to_contain_text("No matches.")
+            expect(toggle).to_have_attribute("aria-expanded", "true")
+            field.fill("Account lifecycle")
+            result = panel.get_by_role("link", name="Account lifecycle", exact=True)
+            expect(result).to_be_visible()
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            field.press("ArrowDown")
+            expect(result).to_be_focused()
+            page.keyboard.press("Escape")
+            expect(field).to_be_focused()
+            expect(panel).to_be_hidden()
+            expect(toggle).to_have_attribute("aria-expanded", "false")
 
     def test_accessible_pages_and_forms(self):
         axe = (Path(__file__).resolve().parents[1] / "node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
