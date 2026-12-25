@@ -74,6 +74,35 @@ After the queue drained, a PostgreSQL custom-format dump restored into a new emp
 3. Set `SAMPLE_COUNT` on the app process running `python manage.py shell` with [the producer](../scripts/inspection_qualification.py) as standard input. The worker consumes the jobs asynchronously. Poll `docker compose stats --no-stream` about every seven seconds until both processes finish. Save only aggregate counters. Check the four-second p95 threshold, all successful checks, expected file counts, container limits and restart counts.
 4. Follow [the restore procedure](OPERATIONS.md) with the same synthetic keys in an isolated database. Run [the restore gate](../scripts/verify_restore.py) on both sides, then use `sandbox_report --verify` with the original receipt.
 
+## Browser and role checks
+
+Use the [synthetic setup](#reproduce-on-synthetic-data) with an empty disposable Compose project.
+After loading the qualification users, run the role check inside the app container.
+
+```sh
+docker compose exec -T app python manage.py shell --verbosity 0 < scripts/review_qualification.py
+```
+
+In PowerShell, use `Get-Content -Raw scripts/review_qualification.py | docker compose exec -T app python manage.py shell --verbosity 0`.
+
+The script uses development test sessions, checks each role against the workflow table and
+rolls back its database writes. Use the demo fixture alone for the browser run. It requires
+the seeded AC-01 control. Set `BROWSERS` to a comma-separated subset to isolate a failure.
+
+| Check | Expected observation |
+|---|---|
+| Eight roles by nine sections | 72 lists and corresponding creation forms follow the role matrix. |
+| CSV and API | Each role gets the expected workspace total and three exports match its permitted rows. |
+| Policy manager and reviewer | Two review cycles, separate approvals, scheduled deadlines and one attestation per version after a duplicate submission. |
+| Interrupted suggestions | The request fails locally, the field keeps its text, an empty search result explains the next step and keyboard selection works again. |
+| Conflicting decisions | The first update increments the version once, the older tab receives HTTP 409 and the return link loads the saved version. |
+| Offline draft | The connectivity indicator changes, reconnection succeeds and the draft text survives. |
+
+The isolated rerun passed the role and report checks and both approval cycles. The
+extended browser script passed on Chromium, Firefox and WebKit at 390 and 1,440 CSS
+pixels. These six runs used synthetic data and one browser at a time. Compare the
+[role matrix](ARCHITECTURE.md) with the [review guide](WORKFLOWS.md) for manual acceptance.
+
 ## Workflow acceptance
 
 | Milestone | What the checks exercised | Repeat with |
