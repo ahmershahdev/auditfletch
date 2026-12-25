@@ -66,18 +66,7 @@ function alpineSelect(select, index) {
     // Finish focus scrolling before anchoring the panel to the trigger.
     button.scrollIntoView({block: "nearest", behavior: "instant"});
     const bounds = button.getBoundingClientRect();
-    panel.dataset.anchorY = bounds.top;
-    const gap = 9;
-    const below = innerHeight - bounds.bottom - gap;
-    const above = bounds.top - gap;
-    const up = below < 230 && above > below;
-    const width = Math.min(Math.max(236, bounds.width), innerWidth - 24);
-    panel.style.width = `${width}px`;
-    panel.style.left = `${Math.min(Math.max(12, bounds.left), innerWidth - width - 12)}px`;
-    panel.style.maxHeight = `${Math.min(320, (up ? above : below) - 12)}px`;
-    panel.style.top = up ? "auto" : `${bounds.bottom + gap}px`;
-    panel.style.bottom = up ? `${innerHeight - bounds.top + gap}px` : "auto";
-    panel.classList.toggle("above", up);
+    positionChoice(panel, bounds);
     panel.showPopover();
     button.setAttribute("aria-expanded", "true");
     cursor = select.selectedIndex;
@@ -158,16 +147,36 @@ function alpineSelect(select, index) {
   sync();
 }
 
+function positionChoice(panel, bounds) {
+  const gap = 9;
+  const below = innerHeight - bounds.bottom - gap;
+  const above = bounds.top - gap;
+  const up = below < 230 && above > below;
+  const width = Math.min(Math.max(236, bounds.width), innerWidth - 24);
+  panel.style.width = `${width}px`;
+  panel.style.left = `${Math.min(Math.max(12, bounds.left), innerWidth - width - 12)}px`;
+  panel.style.maxHeight = `${Math.min(320, (up ? above : below) - 12)}px`;
+  panel.style.top = up ? "auto" : `${bounds.bottom + gap}px`;
+  panel.style.bottom = up ? `${innerHeight - bounds.top + gap}px` : "auto";
+  panel.classList.toggle("above", up);
+}
+
 if (HTMLElement.prototype.showPopover) {
   document.querySelectorAll("form select:not([multiple]):not([size]):has(option:checked)").forEach(alpineSelect);
-  function closeChoices(event) {
+  function updateChoices(event) {
     const panel = document.querySelector(".choice-panel:popover-open");
     if (!panel || (event.target !== window && panel.parentElement.contains(event.target))) return;
-    // A queued focus scroll can arrive after opening without moving the anchor.
-    if (event.type === "scroll" && panel.previousElementSibling.getBoundingClientRect().top === Number(panel.dataset.anchorY)) return;
+    // Focus can keep scrolling after Enter opens the menu. Follow the trigger while it is visible.
+    if (event.type === "scroll") {
+      const bounds = panel.previousElementSibling.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < innerHeight) {
+        positionChoice(panel, bounds);
+        return;
+      }
+    }
     panel.hidePopover();
   }
-  window.addEventListener("resize", closeChoices);
-  document.addEventListener("scroll", closeChoices, true);
-  document.addEventListener("pointerdown", closeChoices);
+  window.addEventListener("resize", updateChoices);
+  document.addEventListener("scroll", updateChoices, true);
+  document.addEventListener("pointerdown", updateChoices);
 }
