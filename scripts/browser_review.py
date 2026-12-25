@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 from datetime import timedelta
 from urllib.parse import urlsplit
+from uuid import UUID
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core import mail
@@ -71,12 +72,12 @@ class BrowserReview(StaticLiveServerTestCase):
         page.wait_for_url("**" + reverse("dashboard"))
         return page
 
-    def change(self, role, record, target, expected=302):
+    def change(self, role, record, target, expected=302, note=None):
         page = self.pages[role]
         page.goto(reverse("record_detail", args=[record.pk]))
         form = page.locator("form.transition-form")
         form.locator('[name=status]').select_option(target)
-        form.locator('[name=note]').fill(f"Reviewed the sample before moving to {target}.")
+        form.locator('[name=note]').fill(note if note is not None else f"Reviewed the sample before moving to {target}.")
         with page.expect_response(lambda res: res.request.method == "POST") as result:
             form.locator('button[type=submit]').click()
         assert result.value.status == expected, (role, record.kind, target, result.value.status)
@@ -296,6 +297,125 @@ class BrowserReview(StaticLiveServerTestCase):
             self.assertEqual(switch.get_attribute("aria-checked"), "false")
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             page.close()
+
+    def submit_record(self, page, kind, title, **values):
+        page.goto(reverse("record_new", args=[kind]))
+        form = page.locator("form.record-form")
+        form.locator("[name=title]").fill(title)
+        for key, value in values.items():
+            field = form.locator(f"[name={key}]")
+            if field.evaluate("element => element.tagName === 'SELECT'"):
+                field.select_option(str(value))
+            else:
+                field.fill(str(value))
+        self.submit_form(page)
+        return self.opened_record(page, kind)
+
+    def opened_record(self, page, kind):
+        page.wait_for_url("**/workspace/record/*/")
+        return Record(kind=kind, pk=UUID(urlsplit(page.url).path.strip("/").split("/")[-1]))
+
+    def submit_form(self, page, expected=302):
+        with page.expect_response(lambda response: response.request.method == "POST") as sent:
+            page.locator("form.record-form button[type=submit]").click()
+        self.assertEqual(sent.value.status, expected)
+        page.wait_for_load_state("load")
+
+    def test_risk_and_expiring_exception(self):
+        self.width = 390
+        for role in ("risk", "admin"):
+            self.people[role] = create_member(f"review-{role}@example.test", self.org, role).user
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            self.pages = {role: self.login(browser, role) for role in ("admin", "owner", "risk", "reviewer")}
+            admin = self.pages["admin"]
+            admin.goto(reverse("policy_settings"))
+            admin.locator("[name=departments]").fill("Operations / Finance")
+            admin.locator("[name=frameworks]").fill("Quarterly review")
+            admin.locator("[name=risk_threshold]").fill("12")
+            self.submit_form(admin)
+            admin.get_by_text("Published revision 2.", exact=False).first.wait_for()
+
+            control = self.submit_record(
+                self.pages["owner"], "controls", "Close the ledger",
+                department="Operations / Finance", framework="Quarterly review",
+            )
+            self.change("owner", control, "active")
+            risk = self.pages["risk"]
+            exposure = self.submit_record(
+                risk, "risks", "Late reconciliation", related=control.pk,
+                department="Operations / Finance", likelihood=3, impact=4,
+            )
+            self.change("risk", exposure, "assessed")
+            risk.goto(reverse("reports"))
+            exposure_link = risk.locator(".rules-grid").get_by_role("link", name=re.compile("Late reconciliation"))
+            exposure_link.click()
+            risk.wait_for_url("**" + reverse("record_detail", args=[exposure.pk]))
+
+            risk.goto(reverse("record_new", args=["exceptions"]))
+            risk.locator("[name=title]").fill("Temporary manual check")
+            risk.locator("[name=related]").select_option(str(exposure.pk))
+            risk.locator("textarea[name=description]").fill("Two people reconcile the ledger during the migration.")
+            today = timezone.localdate()
+            risk.locator("[name=due_date]").fill(today.isoformat())
+            self.submit_form(risk, 200)
+            risk.get_by_text("Choose a future expiry date.").wait_for()
+            expiry = today + timedelta(days=30)
+            risk.locator("[name=due_date]").fill(expiry.isoformat())
+            self.submit_form(risk)
+            waiver = self.opened_record(risk, "exceptions")
+            self.change("risk", waiver, "review")
+            self.change("reviewer", waiver, "approved")
+            self.change("reviewer", exposure, "accepted", expected=409, note="")
+            self.pages["reviewer"].get_by_text("Document the reason for accepting this risk.").wait_for()
+            self.change("reviewer", exposure, "accepted", note="Daily dual review covers the migration window.")
+            risk.goto(reverse("reports"))
+            self.assertEqual(exposure_link.count(), 0)
+
+        exposure.refresh_from_db()
+        self.assertEqual(exposure.risk_score, 12)
+        self.assertEqual(exposure.related, control)
+        self.assertEqual(exposure.decision_set.get(action="accepted").actor, self.people["reviewer"])
+        waiver = Record.objects.get(organization=self.org, kind="exceptions")
+        self.assertEqual(waiver.related, exposure)
+        self.assertEqual(waiver.decision_set.get(action="approved").expires, expiry)
+
+    def test_request_after_rejected_evidence(self):
+        self.width = 1440
+        control = self.policy.related
+        with sync_playwright() as runner, runner.chromium.launch() as browser:
+            self.pages = {role: self.login(browser, role) for role in ("owner", "contributor", "reviewer")}
+            request = self.submit_record(self.pages["owner"], "requests", "Review period", related=control.pk)
+            self.change("owner", request, "submitted", 409)
+            page = self.pages["contributor"]
+            page.goto(reverse("record_new", args=["evidence"]) + f"?related={request.pk}")
+            self.assertEqual(page.locator("[name=related]").input_value(), str(request.pk))
+            page.locator("[name=title]").fill("Reconciled accounts")
+            today = timezone.localdate()
+            page.locator("[name=period_start]").fill(today.isoformat())
+            page.locator("[name=period_end]").fill((today - timedelta(days=1)).isoformat())
+            upload = page.locator("[name=upload]")
+            file = {"name": "review.csv", "mimeType": "text/csv", "buffer": b"account,access\nservice,reviewed\n"}
+            upload.set_input_files(file)
+            self.submit_form(page, 200)
+            page.get_by_text("Enter both dates in chronological order.").wait_for()
+            page.locator("[name=period_end]").fill(today.isoformat())
+            upload.set_input_files(file)
+            self.submit_form(page)
+            evidence = self.opened_record(page, "evidence")
+            self.change("owner", request, "submitted")
+            self.change("contributor", evidence, "review")
+            self.change("reviewer", evidence, "rejected")
+            self.change("reviewer", request, "accepted", 409)
+            self.change("reviewer", evidence, "review", note="Owner confirmed the correct sampling period.")
+            self.change("reviewer", evidence, "accepted")
+            self.change("reviewer", request, "accepted")
+            self.change("reviewer", request, "closed")
+
+        self.assertEqual(request.decision_set.get(action="closed").actor, self.people["reviewer"])
+        proof = request.children.get()
+        self.assertEqual(proof.artifact.sha256, hashlib.sha256(file["buffer"]).hexdigest())
+        self.assertEqual(list(proof.decision_set.order_by("version").values_list("action", flat=True)),
+                         ["rejected", "accepted"])
 
     def test_review(self):
         with sync_playwright() as runner:
