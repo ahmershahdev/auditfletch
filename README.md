@@ -187,10 +187,10 @@ python -m pytest -q scripts/browser_review.py
 
 | Local test | Result |
 | --- | --- |
-| Python suite on SQLite | 96 tests and 33 subtests passed. CI repeats the suite on PostgreSQL. |
+| Python suite on SQLite | 99 tests and 33 subtests passed. CI repeats the suite on PostgreSQL. |
 | Application coverage | 2,016 Python statements and 646 branches covered |
-| Instrumented JavaScript | 523 statements, 78 functions and 252 branch outcomes covered |
-| Browser workflows | Seven Chromium checks plus desktop and mobile runs on Chromium, Firefox and WebKit |
+| Instrumented JavaScript | 526 statements, 79 functions and 254 branch outcomes covered |
+| Browser workflows | Nine Chromium checks plus desktop and mobile runs on Chromium, Firefox and WebKit |
 | Concurrent roles | Five clients across five roles, then ten across all eight roles |
 | Evidence batch | 499 accepted files and one expected rejection out of 500 |
 | Session soak | 25 active sessions for ten minutes, 3,102 requests, zero HTTP failures, p95 of 222 ms |
