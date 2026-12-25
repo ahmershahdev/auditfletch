@@ -15,6 +15,8 @@
 
 Auditfletch is a self-hosted governance, risk and compliance workspace. Owners document controls, contributors submit evidence, and reviewers decide whether the evidence covers the review period. An auditor can follow the same record chain to a finding, corrective action and sign-off.
 
+[Local demo status and seven pending reviews](#local-demo-status)
+
 ## Product screenshots
 
 <table>
@@ -185,19 +187,33 @@ python scripts/browser_interactions.py
 python -m pytest -q scripts/browser_review.py
 ```
 
-| Local test | Result |
+| Verification | Result |
 | --- | --- |
-| Python suite on SQLite | 99 tests and 33 subtests passed. CI repeats the suite on PostgreSQL. |
-| Application coverage | 2,016 Python statements and 646 branches covered |
-| Instrumented JavaScript | 526 statements, 79 functions and 254 branch outcomes covered |
-| Browser workflows | Nine Chromium checks plus desktop and mobile runs on Chromium, Firefox and WebKit |
+| [CI tests](https://github.com/ahmershahdev/auditfletch/actions/runs/51850068133) | 104 Python tests, 33 subtests and 12 Chromium journeys passed. |
+| Python application coverage | All 2,042 measured statements and 654 branch outcomes covered. |
+| Instrumented browser JavaScript | All 589 statements, 89 functions and 290 branch outcomes covered. |
+| Responsive workflows | Keyboard and recovery checks passed in Chromium, Firefox and WebKit at phone and desktop widths. |
 | Concurrent roles | Five clients across five roles, then ten across all eight roles |
 | Evidence batch | 499 accepted files and one expected rejection out of 500 |
 | Session soak | 25 active sessions for ten minutes, 3,102 requests, zero HTTP failures, p95 of 222 ms |
 
-The project owner [accepted the supervised local demo](docs/REVIEWS.md#lh-08-local-handoff) at `b4d14b2`. Seven reviews remain with their designated owners.
+## Local demo status
 
-Each 25-client sign-in burst admitted ten sessions and deferred 15 with retry guidance. The [handoff retest](docs/QUALIFICATION.md#handoff-recheck) took 4.53 seconds at p95 under heavy host load, above the four-second target. The [earlier trials](docs/QUALIFICATION.md#latency-repeats) include all seven bursts and three staged spikes.
+The project owner accepted the supervised local demo under [LH-08](docs/REVIEWS.md#lh-08-local-handoff) at [`b4d14b2`](https://github.com/ahmershahdev/auditfletch/commit/b4d14b2c4eae524c02aee19c45abed7c7a70e21a). Run it on the local machine with synthetic data. Seven decisions remain with the reviewers below before full roadmap sign-off.
+
+**Sign-in performance needs a retest.** Three of eight 25-client bursts exceeded the four-second target. During the [latest run](docs/QUALIFICATION.md#handoff-recheck), p95 reached 4.53 seconds while host CPU averaged 97.7%. All 35 functional checks passed. Ten clients signed in and 15 received retry guidance. The [earlier trials](docs/QUALIFICATION.md#latency-repeats) include all seven previous bursts and three staged spikes.
+
+| Record | Responsible roles | What to verify |
+|---|---|---|
+| [AR-01](docs/REVIEWS.md#ar-01-account-and-worker-controls) | Independent application reviewer and worker operator | Verify account permissions, session changes and recovery after the inspection service stops. |
+| [PR-02](docs/REVIEWS.md#pr-02-policy-owner-and-reviewer) | Policy manager and a separate reviewer | Check two approval cycles, due dates and one attestation per approved version. |
+| [EV-03](docs/REVIEWS.md#ev-03-evidence-processing) | Scanner operator and evidence reviewer | Approve the definition set and compare extracted text and digests with representative samples. |
+| [AC-04](docs/REVIEWS.md#ac-04-archive-custody) | Independent archive custodian | Retrieve the checkpoint from separate storage, compare the restored journal and issue a dated retention receipt. |
+| [RC-05](docs/REVIEWS.md#rc-05-receiving-team-and-restore) | Receiving team and recovery operator | Confirm delivery totals, duplicate handling and recovery under the receiver?s retention policy. |
+| [AX-06](docs/REVIEWS.md#ax-06-accessibility-and-device-review) | Accessibility reviewer | Observe keyboard, touch and screen reader behavior on physical devices, including search and error recovery. |
+| [OP-07](docs/REVIEWS.md#op-07-operations-and-independent-review) | Service operator and independent reviewer | Repeat the sign-in test on a quiet host, investigate any further misses and record the operational assessment. |
+
+Reviewers can use the [decision form](docs/REVIEWS.md#decision-form) to record the tested revision, observations, decision and retest. Keep restricted evidence with its custodian and include the approved reference in the register.
 
 ## Project resources
 
