@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Event as ThreadEvent
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
@@ -794,3 +794,54 @@ class ConcurrencyTests(TransactionTestCase):
         record.refresh_from_db()
         self.assertEqual(record.version, 2)
         self.assertEqual(record.event_set.count(), 1)
+
+
+    def test_duplicate_worker_delivery_during_inspection(self):
+        from .inspection import process_one
+
+        org = Organization.objects.create(name="Inspection queue")
+        actor = create_member("worker@example.test", org).user
+        record = Record.objects.create(
+            organization=org, kind="evidence", title="Quarterly review", status="submitted",
+            created_by=actor, owner=actor,
+        )
+        data = b"Quarterly review"
+        item = EvidenceFile.objects.create(
+            record=record, filename="review.txt", content=data, size=len(data),
+            sha256=hashlib.sha256(data).hexdigest(), scan_state="queued", extracted_text="",
+        )
+        started = ThreadEvent()
+        resume = ThreadEvent()
+
+        def inspect(artifact):
+            started.set()
+            self.assertTrue(resume.wait(timeout=15))
+            return {"scan_state": "clean", "extracted_text": "Quarterly review"}
+
+        def first_delivery():
+            try:
+                process_one(item.pk)
+            finally:
+                connections["default"].close()
+
+        with patch("governance.inspection.inspect_content", side_effect=inspect) as processor:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                first = pool.submit(first_delivery)
+                try:
+                    self.assertTrue(started.wait(timeout=10))
+                    process_one(item.pk)
+                    item.refresh_from_db()
+                    self.assertEqual(item.scan_state, "scanning")
+                    self.assertEqual(item.extracted_text, "")
+                    self.assertFalse(Event.objects.filter(organization=org).exists())
+                finally:
+                    resume.set()
+                first.result(timeout=10)
+            processor.assert_called_once()
+
+        item.refresh_from_db()
+        self.assertEqual((item.scan_state, item.attempts, item.retry_at), ("clean", 1, None))
+        self.assertEqual(item.extracted_text, "Quarterly review")
+        event = Event.objects.get(organization=org, action="Evidence scan")
+        self.assertEqual(event.snapshot["record"], str(record.pk))
+        self.assertTrue(verify_event(event))
