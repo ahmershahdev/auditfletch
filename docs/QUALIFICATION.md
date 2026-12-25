@@ -12,9 +12,20 @@ The results below use synthetic data. Email used a local inbox and the verificat
 
 - SQLite exercised 2,016 application statements and 646 branch outcomes. The browser interaction gate exercised 526 statements, 79 functions and 254 branch outcomes across the instrumented scripts. See [CI](../.github/workflows/application.yml) for the PostgreSQL gate and exclusions.
 - Nine Chromium tests covered verification, a wrong recovery code followed by a successful reset and sign-in, two tabs editing one record, guest error recovery, accessibility, themes, a multi-role audit, risk decisions and an evidence review retry. The automated accessibility check found zero violations across 20 page and theme combinations. Manual assistive technology review remains open.
-- Each of the same nine journeys passed in Chromium, Firefox and WebKit across local runs and targeted reruns. Firefox kept animations in closed menus pending. The accessibility check now waits up to 15 seconds for fonts and visible finite animations. It passed in all three engines. WebKit sometimes measured the previous document during a redirect. The test now waits for navigation and checks the POST status. Evidence correction, audit closure and risk review passed on rerun in Firefox and WebKit. The WebKit guest recovery test stalled in combined runs and passed separately. These results cover desktop browser engines with simulated viewport sizes. A single uninterrupted WebKit run remains unconfirmed.
 - Chromium, Firefox and WebKit exercised a seeded local workspace at 390 and 1,440 CSS pixels. Each run opened settings, reports, team and three creation forms, advanced and attested to a control by keyboard and retained an unsent draft across a disconnect. The initial rerun used Django and SQLite during a Docker interruption. A later Compose rerun exposed a keyboard timing issue. The menu now follows its trigger through the last part of a focus scroll. The runner waits for the enhanced button and the next saved version before changing the status again.
 - The PostgreSQL barrier ran five clients across five roles, then ten clients across all eight roles. Writers created records and checked history and API results. Reviewers and observers exported the audit and received a 403 when creating controls. The clients used separate authenticated sessions. The load profiles below include password checks.
+
+### Browser reruns
+
+The review suite exercised nine journeys per engine. The local runs used synthetic users and SQLite. The [Chromium CI run](https://github.com/ahmershahdev/auditfletch/actions/runs/51797025204) used PostgreSQL. These are desktop engines with simulated viewport sizes.
+
+| Engine | Result | Observations |
+|---|---|---|
+| Chromium | 9 of 9 in CI | The default engine also passed the local suite. |
+| WebKit | 9 of 9 in one local run, 210.47 seconds | Guest recovery stalled during earlier parallel runs. It passed separately and in the full rerun. |
+| Firefox | 8 of 9 together, then 1 of 1 on retry | The six-role audit hit the 15-second navigation timeout loading the login page. It passed in isolation with the same timeout. |
+
+Firefox kept animations in closed menus pending. The accessibility test now waits up to 15 seconds for fonts and visible finite animations. It passed on all three engines. WebKit sometimes measured the previous page during a form redirect. The test now waits for navigation and checks the original POST status. Evidence correction, audit closure and risk review passed in both Firefox and WebKit.
 
 ### Shared sign-ins and active sessions
 
