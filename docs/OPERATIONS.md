@@ -111,6 +111,8 @@ A policy manager who owns an approved policy can send it for review again. The a
 
 The worker creates one in-app reminder for the owner for a given record, date and category. Administrators see current reminders across their own workspace, with the responsible account shown for delegated work. Other members see only their own reminders. The dashboard hides reminders after reassignment, date changes or completion. The next maintenance run creates the reminder for a new owner when needed.
 
+A rejected exception ends the request. It drops out of open assignments and overdue counts. Rejected evidence can return to review, so it stays on the owner's list and triggers a reminder once overdue. Archived policies leave the overdue list. Approved exceptions and recurring reviews have separate expiry and review reminders.
+
 ## Local report delivery and replay
 
 Use the operator command on a synthetic workspace, with the workspace ID from the demo fixture. These example commands use ID 1. Use an unused filename inside a restricted directory and keep the SHA-256 printed by the first command separately. The receiving folder represents the local integration sandbox. It represents a single organization and refuses to replace an existing delivery.
@@ -119,6 +121,8 @@ Use the operator command on a synthetic workspace, with the workspace ID from th
 python manage.py sandbox_report 1 runtime/review-01.json
 python manage.py sandbox_report 1 runtime/review-01.json --verify
 ```
+
+New receipts use schema 2. The verifier replays schema 1 receipts with the original overdue calculation, including rejected exceptions past their due date. Schema 2 excludes those exceptions. Use the updated verifier for both versions.
 
 The JSON consumer can read the result counts directly. The signed receipt contains a grouped set of decision inputs, the evidence coverage flag, local date, rule revision, risk threshold and saved journal head. Its contents are readable and may reveal internal compliance details. Keep it private. The receiving process verifies the signature, checks that the recorded journal prefix is still present and replays version 1 against the original facts. Later edits or a newly published threshold do not change historical outcomes. A changed result, different workspace, unrecognized version, damaged receipt or truncated journal stops verification. Preserve the original signing key or its trusted fallback with the restore environment.
 

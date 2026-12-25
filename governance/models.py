@@ -89,9 +89,22 @@ class Record(models.Model):
     def risk_score(self):
         return self.likelihood * self.impact
 
+    # Rejected evidence can return to review. A rejected exception ends its workflow.
+    FINISHED_STATUSES = ("approved", "accepted", "closed", "mitigated", "archived", "complete")
+
+    @classmethod
+    def finished_filter(cls, prefix=""):
+        return models.Q(**{f"{prefix}status__in": cls.FINISHED_STATUSES}) | models.Q(
+            **{f"{prefix}kind": "exceptions", f"{prefix}status": "rejected"}
+        )
+
+    @classmethod
+    def is_finished(cls, kind, status):
+        return status in cls.FINISHED_STATUSES or (kind == "exceptions" and status == "rejected")
+
     @property
     def overdue(self):
-        return bool(self.due_date and self.due_date < timezone.localdate() and self.status not in {"approved", "closed", "accepted", "complete", "mitigated"})
+        return bool(self.due_date and self.due_date < timezone.localdate() and not self.is_finished(self.kind, self.status))
 
     @property
     def status_label(self):

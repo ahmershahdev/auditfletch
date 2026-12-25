@@ -57,7 +57,7 @@ def maintain(organization_id):
         org = Organization.objects.select_for_update().get(pk=organization_id)
         policy = current_policy(org)
         records = Record.objects.filter(organization=org)
-        overdue = records.exclude(status__in=DECISIONS).filter(due_date__lt=today)
+        overdue = records.exclude(Record.finished_filter()).filter(due_date__lt=today)
         recurring = records.filter(status="approved", review_days__isnull=False, due_date__lte=today)
         expired = records.filter(kind="exceptions", status="approved", due_date__lte=today)
         reminders = []
@@ -98,5 +98,5 @@ def alerts(member):
         notices = notices.filter(recipient=member.user)
     return notices.filter(
         Q(record__status="approved", category__in=["Review due", "Exception expired"])
-        | (Q(category="Overdue") & ~Q(record__status__in=DECISIONS))
+        | (Q(category="Overdue") & ~Record.finished_filter("record__"))
     ).select_related("record", "recipient").order_by("due", "pk")
