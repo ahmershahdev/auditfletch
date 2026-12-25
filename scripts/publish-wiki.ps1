@@ -20,6 +20,7 @@ $mapping = [ordered]@{
     'docs/QUALITY.md' = 'Quality.md'
     'docs/OPERATIONS.md' = 'Operations.md'
     'docs/WORKFLOWS.md' = 'Workflows.md'
+    'docs/REVIEWS.md' = 'Reviews.md'
     'docs/QUALIFICATION.md' = 'Qualification.md'
     'docs/VERIFICATION.md' = 'Verification.md'
 }

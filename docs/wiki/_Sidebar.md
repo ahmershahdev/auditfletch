@@ -19,6 +19,7 @@
 - [Roadmap](https://github.com/ahmershahdev/auditfletch/wiki/Roadmap)
 - [Test matrix](https://github.com/ahmershahdev/auditfletch/wiki/Quality)
 - [Qualification](https://github.com/ahmershahdev/auditfletch/wiki/Qualification)
+- [Acceptance reviews](https://github.com/ahmershahdev/auditfletch/wiki/Reviews)
 - [Verification history](https://github.com/ahmershahdev/auditfletch/wiki/Verification)
 - [Releases](https://github.com/ahmershahdev/auditfletch/releases)
 - [Packages](https://github.com/ahmershahdev/auditfletch/packages)

@@ -2,11 +2,64 @@
 
 Scope: local application, loopback browser and synthetic Docker Compose project. No hosted release. The 100% gate covers application Python in auditfletch, governance and processor. The test files and generated migrations are omitted. Browser JavaScript, styles, templates, qualification scripts, shell commands and external software have separate functional checks. Coverage does not certify security or compliance.
 
+The [acceptance register](REVIEWS.md) tracks the individual reviewer decisions and local handoff.
+
 ## Coverage gates
 
 Run the [application checks](../.github/workflows/application.yml) from the repository root. The coverage inventory checks every application Python file in the three packages above. The job omits migrations and tests. It fails on any missing measured statement or branch. Chromium also instruments every file under `static/js` with Istanbul. Adding an unmeasured script or missing any statement, function or branch outcome fails the interaction gate.
 
 The local regression run on the application from PR #41 measured 2,042 Python statements and 654 branch outcomes. The expanded browser check measured 589 statements, 89 functions and 290 branch outcomes. All measured paths ran. The new search scenario covers keyboard navigation, assignment filters, a superseded response, network errors, redirected requests and recovery. The separate Django browser suite verifies live-server behavior and reduced motion. Templates, inline code, styles, build tooling, operator scripts and the load driver remain outside these numerical gates.
+
+## Current workspace checks
+
+The [clean checkout](https://github.com/ahmershahdev/auditfletch/commit/9db7a1f81ca6e2cd0e57b353711b15877ca09945) at `9db7a1f` built both Docker images.
+The app image `23e68288dfea` and processor image `b831c1f929bb`
+passed `pip check`. Their installed packages excluding pip matched all 31 app and
+six processor SBOM entries. Django checks, migrations, schema drift detection
+and a 14-record seed passed with networking disabled.
+
+### Local load measurements
+
+The isolated Compose stack used synthetic accounts and a local scanner snapshot.
+The [k6 driver](../scripts/workspace_load.js) requires HTTP p95 below 4,000 ms.
+All nine runs had zero HTTP failures and zero failed functional checks.
+The shared sign-in attempts each opened ten sessions and deferred 15 with retry
+guidance. Each session profile authenticated 25 clients before the timed workload.
+Allow a full minute between sign-in bursts and repeat under comparable host load.
+
+| Profile in run order within each group | Requests | Passed checks | Median ms | p95 ms | p99 ms | Latency gate |
+|---|---:|---:|---:|---:|---:|---|
+| smoke | 6 | 5 | 200 | 683 | 764 | Pass |
+| baseline | 86 | 77 | 156 | 1600 | 3437 | Pass |
+| sharedLogin (first) | 60 | 35 | 1938 | 7413 | 7463 | Miss |
+| sharedLogin (second) | 60 | 35 | 4361 | 11076 | 11228 | Miss |
+| sharedLogin (third) | 60 | 35 | 788 | 3440 | 3495 | Pass |
+| sessionStress | 994 | 969 | 236 | 1129 | 2018 | Pass |
+| sessionSpike (first) | 158 | 133 | 263 | 4466 | 5677 | Miss |
+| sessionSpike (second) | 150 | 125 | 122 | 1433 | 1845 | Pass |
+| sessionSoak | 3054 | 3029 | 126 | 486 | 883 | Pass |
+
+Shared sign-in and spike latency varied across runs. A passing repeat leaves
+repeatability open for [operations review](REVIEWS.md#op-07-operations-and-independent-review).
+The ten-minute soak overlapped a 500-document batch. The worker finished in
+272.52 seconds (1.835 files/s), with 499 clean results, one expected invalid JSON
+and a 90% OCR confidence score on the image. Across 48 samples the largest observed
+memory readings in MiB were 321.1 for the app, 177.2 for the worker, 45.8 for the
+processor, 948.7 for the scanner, 4.93 for Redis and 67.91 for PostgreSQL.
+Sampling can miss short peaks.
+
+### Recovery evidence
+
+Stopping the isolated processor moved four synthetic files to retry. After
+restarting it and dispatching due work, all four finished on attempt two.
+Three were clean and the deliberately malformed JSON was invalid.
+See [extended document checks](#extended-document-checks) for the separate queue timeout.
+
+A PostgreSQL dump restored into a separate empty database in the same local
+stack. Source verification, dump, restore and rechecking took 18.0 seconds.
+Both copies matched on 630 records, 1,235 events, 569 artifact digests and
+zero purged files. Replaying the local sandbox receipt reproduced its totals
+and digest. Independent custody and receiver confirmation remain pending.
 
 ## Local demo candidate
 
