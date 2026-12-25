@@ -250,7 +250,14 @@ class BrowserReview(StaticLiveServerTestCase):
         with sync_playwright() as runner, runner[ENGINE].launch() as browser:
             for self.width, role in ((390, "owner"), (1440, "reviewer")):
                 page = self.login(browser, role)
-                term = page.locator(".search-suggestions a").first
+                field = page.locator("#overview-search")
+                field.fill("no matching synthetic record")
+                page.get_by_text("No matches. Try a shorter phrase.").wait_for()
+                field.fill("lifecycle")
+                term = page.locator(".search-suggestions a[href]").first
+                term.wait_for()
+                field.press("ArrowDown")
+                self.assertTrue(term.evaluate("link => link === document.activeElement"))
                 title = term.inner_text()
                 self.assertTrue(page.locator("#search-help").is_visible())
                 term.press("Enter")

@@ -191,10 +191,11 @@ def scoped(request):
     return Record.objects.filter(organization=request.member.organization)
 
 
-def search_suggestions(records):
+def search_suggestions(records, query=""):
     terms = []
     for title, reference in records.values_list("title", "reference")[:6]:
-        term = reference if reference and not terms else title
+        use_reference = reference and (query.casefold() in reference.casefold() if query else not terms)
+        term = reference if use_reference else title
         term = term.strip()[:40].rstrip()
         if term and term not in terms:
             terms.append(term)
@@ -211,12 +212,16 @@ def workspace_search(request):
     results = scoped(request).select_related("owner")
     if assigned:
         results = results.filter(owner=request.user).exclude(status__in=["approved", "accepted", "closed", "mitigated", "archived"])
-    suggestions = search_suggestions(results)
     if query:
         results = results.filter(
             Q(title__icontains=query) | Q(reference__icontains=query)
             | Q(description__icontains=query) | Q(artifact__scan_state__in=readable_states(), artifact__extracted_text__icontains=query)
         )
+    suggestions = search_suggestions(results, query)
+    if request.GET.get("suggest") == "1":
+        return render(request, "search_suggestions.html", {
+            "suggestions": suggestions, "query": query, "assigned": assigned,
+        })
     if not query and not assigned:
         results = results.none()
     page = Paginator(results, 20).get_page(request.GET.get("page"))

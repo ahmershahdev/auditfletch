@@ -1,3 +1,5 @@
+{% load static %}
+<script src="{% static 'js/record-search.js' %}" nonce="{{ csp_nonce }}" defer></script>
 <form class="record-search" role="search" method="get" action="{% url 'workspace_search' %}">
   <div class="workspace-query">
     <label class="sr-only" for="{{ field_id }}">Search workspace records</label>
@@ -11,16 +13,18 @@
     {% endif %}
     <button class="button primary" type="submit">Search</button>
   </div>
-  <p id="search-help">Type part of a title, reference, description or evidence file text, then press Enter.</p>
-  {% if active == "search" %}
-    <p id="assignment-help">To see all your open records, check &ldquo;Assigned to me&rdquo; and search with the field blank.</p>
-  {% endif %}
-</form>
-{% if suggestions %}
-  <div class="search-suggestions">
-    <span>Search recent records</span>
-    {% for term in suggestions %}
-      <a href="{% url 'workspace_search' %}?q={{ term|urlencode:"" }}{% if assigned %}&amp;assigned=me{% endif %}">{{ term }}</a>
-    {% endfor %}
+  <div class="search-guide">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9ZM10 21h4M12 17v-6"/>
+    </svg>
+    <div>
+      <p id="search-help"><strong>Search tips</strong> Use part of a title, reference, description or text from an evidence file.</p>
+      {% if active == "search" %}
+        <p id="assignment-help">For all your open records, select &ldquo;Assigned to me&rdquo; and search with the box empty.</p>
+      {% endif %}
+    </div>
   </div>
-{% endif %}
+</form>
+<div class="search-suggestions" aria-live="polite" aria-atomic="true">
+  {% include "search_suggestions.html" %}
+</div>

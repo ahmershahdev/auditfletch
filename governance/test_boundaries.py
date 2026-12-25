@@ -126,6 +126,20 @@ class BoundaryTests(TestCase):
         self.assertEqual(assigned.context["suggestions"], ["Access & privacy", "Annual review"])
         self.assertContains(assigned, "?q=Access%20%26%20privacy&amp;assigned=me")
 
+    def test_live_suggestions_by_reference_and_title(self):
+        self.control.reference = "RT-22"
+        self.control.save()
+        search = reverse("workspace_search")
+        self.assertContains(self.client.get(search, {"suggest": "1", "q": "rt-2"}), ">RT-22</a>")
+        self.assertContains(self.client.get(search, {"suggest": "1", "q": "rev"}), ">Annual review</a>")
+        self.assertContains(self.client.get(search, {"suggest": "1", "q": "unrelated"}), "No matches")
+        self.control.status = "archived"
+        self.control.save()
+        self.assertContains(self.client.get(search, {"suggest": "1", "assigned": "me"}), "Search all workspace")
+        Record.objects.filter(organization=self.org).delete()
+        self.assertContains(self.client.get(reverse("dashboard")), "Example searches")
+        self.assertContains(self.client.get(search), "Example searches")
+
     def test_search_assignment_and_record_edit(self):
         self.assertEqual(str(self.org), self.org.name)
         initial = self.client.get(reverse("workspace_search"))
