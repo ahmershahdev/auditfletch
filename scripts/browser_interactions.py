@@ -468,6 +468,17 @@ def check_choices(page):
     page.evaluate("window.dispatchEvent(new Event('scroll'))")
     page.evaluate("document.dispatchEvent(new Event('scroll'))")
     assert target.get_attribute("aria-expanded") == "true"
+    # A second focus scroll can move the trigger slightly after Enter opens the popup.
+    page.evaluate("window.scrollBy({top: -2, behavior: 'instant'})")
+    page.wait_for_function("""() => {
+        const panel = document.querySelector(".choice-panel:popover-open");
+        if (!panel) return false;
+        const trigger = panel.previousElementSibling.getBoundingClientRect();
+        const list = panel.getBoundingClientRect();
+        return Math.abs(trigger.top - list.bottom - 9) < 1;
+    }""")
+    assert target.get_attribute("aria-expanded") == "true"
+    assert target.evaluate("button => document.activeElement === button")
     page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
     page.wait_for_function("!document.querySelector('.choice-panel:popover-open')")
 

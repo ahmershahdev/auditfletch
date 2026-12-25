@@ -10,9 +10,9 @@ The results below use synthetic data. Email used a local inbox and the verificat
 
 ### Workflow checks
 
-- SQLite exercised 2,016 application statements and 646 branch outcomes. The browser interaction gate exercised 523 statements, 78 functions and 252 branch outcomes across the instrumented scripts. See [CI](../.github/workflows/application.yml) for the PostgreSQL gate and exclusions.
-- Seven Chromium tests covered verification, a wrong recovery code followed by a successful reset and sign-in, two tabs editing one record, guest error recovery, accessibility, themes and a multi-role audit. The automated accessibility check found zero violations across 20 page and theme combinations. Manual assistive technology review remains open.
-- Chromium, Firefox and WebKit exercised a seeded local workspace at 390 and 1,440 CSS pixels. Each run opened settings, reports, team and three creation forms, advanced and attested to a control by keyboard and retained an unsent draft across a disconnect. The rerun used Django with SQLite after Docker became unavailable. The script used a 45-second timeout on the busy test host.
+- SQLite exercised 2,016 application statements and 646 branch outcomes. The browser interaction gate exercised 526 statements, 79 functions and 254 branch outcomes across the instrumented scripts. See [CI](../.github/workflows/application.yml) for the PostgreSQL gate and exclusions.
+- Nine Chromium tests covered verification, a wrong recovery code followed by a successful reset and sign-in, two tabs editing one record, guest error recovery, accessibility, themes, a multi-role audit, risk decisions and an evidence review retry. The automated accessibility check found zero violations across 20 page and theme combinations. Manual assistive technology review remains open.
+- Chromium, Firefox and WebKit exercised a seeded local workspace at 390 and 1,440 CSS pixels. Each run opened settings, reports, team and three creation forms, advanced and attested to a control by keyboard and retained an unsent draft across a disconnect. The initial rerun used Django and SQLite during a Docker interruption. A later Compose rerun exposed a keyboard timing issue. The menu now follows its trigger through the last part of a focus scroll. The runner waits for the enhanced button and the next saved version before changing the status again.
 - The PostgreSQL barrier ran five clients across five roles, then ten clients across all eight roles. Writers created records and checked history and API results. Reviewers and observers exported the audit and received a 403 when creating controls. The clients used separate authenticated sessions. The load profiles below include password checks.
 
 ### Shared sign-ins and active sessions
@@ -33,6 +33,41 @@ Each row passed the four-second p95 gate. Two independent shared-IP runs with th
 The `53aa579` Compose rehearsal processed 500 documents in 296.14 seconds. Of those, 499 passed and one invalid document was rejected. OCR read the synthetic word REVIEW at confidence 90. With the worker stopped, the second batch queued. After restart it finished 34 documents in 29.51 seconds with 33 accepted, one expected rejection and no unfinished jobs. Scanner definitions were at revision 28221. The observed high-water marks for scanner, worker and processor were 959.4, 159.1 and 56.4 MiB respectively. These component readings span different intervals.
 
 A separate PostgreSQL restore matched 567 records, 1,119 journal events and 504 files in 5.7 seconds including verification. A second restore replayed the version 1 sandbox report and reproduced its digest. The full second check took 9.16 seconds. For the procedure, see [recovery operations](OPERATIONS.md).
+
+## Combined workload and restore
+
+The disposable Compose project ran PostgreSQL, Redis, the app, Celery, ClamAV and the processor on a four-CPU Docker engine with 7.70 GiB available. The app and worker used the [candidate image](#local-demo-candidate). The synthetic database retained earlier fixtures. Each count of processed files refers to a new batch. The scanner used a read-only local definition volume. All files, identities and workspaces were synthetic.
+
+| Concurrent workload | Requests | HTTP errors | HTTP p95 | Batch time | Clean / invalid |
+|---|---:|---:|---:|---:|---:|
+| Ramp to 5 and then 10 clients with 126 files | 90 | 0 | 1.13 s | 66.64 s | 125 / 1 |
+| Staged 25 sessions with 420 files | 1,002 | 0 | 1.01 s | 257.79 s | 419 / 1 |
+
+The second run measured 195 ms at p50, 1.73 s at p99 and 2.91 s at maximum. It passed 977 k6 checks, completed 2.77 requests per second and processed 1.63 files per second. Each batch included a CSV, valid and invalid JSON, a synthetic OCR image and plain text. Both read the word REVIEW at confidence 90 and drained without pending jobs. The invalid document in each batch was expected.
+
+For the second run, the highest simultaneous memory sample across the six containers was 1,590 MiB. The scanner peaked at 948.8 MiB against a 3 GiB limit, the worker at 181.5 MiB against 768 MiB and the processor at 65.69 MiB against 512 MiB. The app, database and Redis reached 337.3, 70.28 and 12.27 MiB respectively. None restarted or reported an out-of-memory event. These are 52 Docker stats samples. Shorter peaks between readings are possible. The scanner and worker limits apply per container. Other services shared the host. These observations apply to this machine and the synthetic workload.
+
+After the queue drained, a PostgreSQL custom-format dump restored into a new empty database. The source and restored databases agreed on 1,192 records, 2,338 journal events and 1,086 artifacts. The restore verifier checked event order, signatures and file digests. The sandbox receiver replayed all six results using the archived revision and reproduced the receipt digest. Capture, backup, restore and comparison took 61.15 seconds in total.
+
+### Repeat the mixed run
+
+1. Follow the [synthetic data setup](#reproduce-on-synthetic-data) below. Keep k6 on the internal Compose network. Wait for healthy app, database and scanner services. Seed the worker account documented in the batch script and provide the OCR image. Use the same 25 synthetic accounts for each k6 profile.
+2. Start k6 with `-e PROFILE=baseline` and the 126-file batch together. For the second run use `-e PROFILE=sessionStress`. Submit 420 files 90 seconds after starting that run. For p50, use the median in the k6 summary. Keep the one-minute cooldown between profiles.
+3. Set `SAMPLE_COUNT` on the app process running `python manage.py shell` with [the producer](../scripts/inspection_qualification.py) as standard input. The worker consumes the jobs asynchronously. Poll `docker compose stats --no-stream` about every seven seconds until both processes finish. Save only aggregate counters. Check the four-second p95 threshold, all successful checks, expected file counts, container limits and restart counts.
+4. Follow [the restore procedure](OPERATIONS.md) with the same synthetic keys in an isolated database. Run [the restore gate](../scripts/verify_restore.py) on both sides, then use `sandbox_report --verify` with the original receipt.
+
+## Workflow acceptance
+
+| Milestone | What the checks exercised | Repeat with |
+|---|---|---|
+| M3 | An administrator published a framework, department path and threshold of 12. A risk manager linked a risk scored 3 for likelihood and 4 for impact to the control. The risk appeared at the threshold. Separate policy owners and reviewers completed two cycles. | `test_risk_and_expiring_exception` and `test_two_policy_cycles_keep_review_and_attestations_distinct` |
+| M4 | The browser corrected a reversed date range, linked the upload to its request and verified rejection, a second review and final closure. Only accepted evidence covered the control on its one valid day. The contributor found a second document using text in its CSV. | `test_request_after_rejected_evidence` and `test_period_coverage_and_document_search_after_review` |
+| M5 | A reviewer approved a dated exception and documented risk acceptance. The audit required a completed checklist and sample notes. The closure workflow verified the accepted attachment before clearing the finding. | `test_review`, `test_audit_checklist_and_risk_note` and the mobile risk journey |
+| M6 | A reassigned overdue action moved to its new owner's CSV and reminders. The manager saw the current assignee. A read-only observer could export open work. Closure removed the action from reminders, the open export and issue aging. | `test_remediation_export_follows_current_assignment_and_closure` |
+| M7 | A low-confidence result required a review note. Repeated maintenance produced one current reminder. The worker completed the mixed batches above. | `test_scan_outage_replay_and_acceptance`, `test_manager_alerts_are_current_and_limited_to_their_workspace` and the sandbox replay |
+| M10 | The full public guide and sitemap link to every public page. Both indexes reference only public paths and discovery files. The Markdown check resolved relative links and screenshot files in the repository. | `test_public_indexes_link_only_to_listed_pages_and_discovery_files` and [the wiki mapping](../scripts/publish-wiki.ps1) |
+
+Run the Django suite with `python -m pytest -q` and the nine Chromium journeys with `python -m pytest -q scripts/browser_review.py` after following the [setup instructions](../README.md). The load generator and inspection worker share an isolated stack. The browser tests use a separate test database. The automated journeys use synthetic roles. Representative user approval and independent custody remain separate acceptance decisions.
 
 ## Earlier measurements
 

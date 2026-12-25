@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from time import time_ns
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 base = f"http://127.0.0.1:{int(os.environ.get('QUALIFICATION_PORT', '8000'))}"
 runtime = Path(__file__).resolve().parents[1] / "runtime"
@@ -49,9 +49,12 @@ def verify(engine, width, email, password):
         page.locator("#next-status").wait_for()
         for target in ("active", "review", "approved"):
             form = page.locator("form.transition-form")
-            choice = form.get_by_role("combobox")
-            choice.press("Enter")
-            assert choice.get_attribute("aria-expanded") == "true"
+            # The native select exposes the same role until the enhanced trigger takes over.
+            choice = form.locator('button[role="combobox"]')
+            choice.focus()
+            expect(choice).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(choice).to_have_attribute("aria-expanded", "true")
             label = form.locator(f'#next-status option[value="{target}"]').text_content()
             choice.press("Home")
             for _ in range(form.get_by_role("option").count()):
@@ -62,10 +65,13 @@ def verify(engine, width, email, password):
                 choice.press("ArrowDown")
             choice.press("Enter")
             assert form.locator("#next-status").input_value() == target
+            version = form.locator('input[name="version"]')
+            current = int(version.input_value())
             with page.expect_response(lambda response: response.request.method == "POST") as sent:
                 form.locator("button[type=submit]").click()
             assert sent.value.status == 302, (engine.name, width, target, sent.value.status)
-            page.wait_for_load_state("load")
+            # A redirect to this same URL can leave the previous document in the load state.
+            expect(version).to_have_value(str(current + 1))
         page.locator("form[action$='/attest/'] button").click()
         page.get_by_text("Attested", exact=False).first.wait_for()
         page.goto("/workspace/controls/new/")

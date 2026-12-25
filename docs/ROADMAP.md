@@ -6,16 +6,16 @@ The release target is a loopback-only Compose demonstration. Use the [workspace 
 |---|---|---|
 | M1 | [Design research](DESIGN.md), [role and test traceability](ARCHITECTURE.md), migrations, fixtures, contract, CI and [local image identifiers](demo-build.json) | Local foundation checked. Reconfirm the immutable candidate before release. |
 | M2 | Email verification, TOTP, scoped invitations, session revocation, role enforcement, suspension appeals and isolated inspection | Complete independent account and worker control review |
-| M3 | Policy owners can request a fresh review of an approved version. Two cycles, dated approvals, recurring reviews and attestations were exercised with separate actors. | Validate the workflow with representative policy managers and reviewers. |
+| M3 | [Control mapping, risk threshold and exception expiry](QUALIFICATION.md#workflow-acceptance), two policy cycles, dated approvals and attestations | Validate the review workflow with representative policy managers and reviewers. |
 | M4 | [500-file worker batch](QUALIFICATION.md), OCR, verified digests, retention, and a real ClamAV match on a harmless local fixture. | Qualify the release scanner’s production definitions and extended document corpus through the deployed inspection path. |
 | M5 | [Six-role audit](QUALIFICATION.md), blocked premature closure, reviewed proof, event signatures and a signed journal checkpoint. | Confirm checkpoint custody and retention with an independently controlled archive. |
 | M6 | Admin deadline alerts, owner notices, read-only observer export, signed sandbox receipt and post-restore retention gate. | Confirm sandbox delivery with the receiving team and run the restore gate under their backup policy. |
-| M7 | [Worker restart and restore replay](QUALIFICATION.md), 500-file batch, component memory readings and signed version 1 receipt | Confirm combined resource limits under sustained mixed workloads. |
+| M7 | [Mixed load and verified restore](QUALIFICATION.md#combined-workload-and-restore), review notes, scheduled reminders, 500-file batch and schema 1 replay | Both local checks passed. Repeat after changing worker limits or the inspection stack. |
 | M8 | [26 public accessibility observations](QUALIFICATION.md), responsive workspace, theme, keyboard, backup quarantine and scanner checks. | Finish manual accessibility and independent security, dependency, repository and image review. |
-| M9 | [Coverage and browser results](QUALIFICATION.md), eight concurrent roles, 25 active sessions, ten-minute soak and shared-IP retry checks | Finish browser coverage for remaining failure paths. The original single-IP spike expects more admissions than the configured limit permits. |
+| M9 | [Workflow checks](QUALIFICATION.md#workflow-acceptance), 25 staged sessions, eight roles in the ten-client run, retry guidance, keyboard recovery and a mixed worker run | Complete the outstanding device and browser failure matrix. The original spike assumes more sign-ins than the one-IP limit permits. |
 | M10 | [Clean checkout](QUALIFICATION.md), migration, seed, restore, SBOM comparison, guide, screenshots, diagrams and wiki sources | Local handoff uses reviewed main without a tag. Stable release approval depends on the outstanding reviews. |
 
-The detailed criteria below preserve the original acceptance standards. See [verification](VERIFICATION.md) for previous checkpoints.
+The [workflow results](QUALIFICATION.md#workflow-acceptance) connect the checked implementation items to repeatable scenarios. An independent review, receiver confirmation or separate archive requires evidence from its owner. The detailed criteria below preserve the original acceptance standards. See [verification](VERIFICATION.md) for previous checkpoints.
 
 ## M1 - Product research, domain architecture and delivery foundation
 
@@ -34,35 +34,35 @@ The detailed criteria below preserve the original acceptance standards. See [ver
 ## M3 - Control framework and policy registry
 
 - [ ] Organization/department structures, configurable control frameworks, policy versioning, scoped ownership, attestations and review cycles.
-- [ ] Risk register, likelihood/impact rubric, control mapping, remediation actions, due dates and policy editor.
+- [x] Risk register, likelihood/impact rubric, control mapping, remediation actions, due dates and policy editor.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M4 - Evidence collection and document processing
 
 - [ ] Evidence requests, secure file quarantine, OCR/text extraction worker, metadata and provenance, evidence hashes/versioning.
-- [ ] Typed rules check evidence completeness, link evidence/control/period, review/accept/reject, safe extraction and document search.
+- [x] Typed rules check evidence completeness, link evidence/control/period, review/accept/reject, safe extraction and document search.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M5 - Audit and remediation lifecycle
 
-- [ ] Audit scope, plan, checklist, assignment, sampling workflow, findings, severity, review and signed approval.
+- [x] Audit scope, plan, checklist, assignment, sampling workflow, findings, severity, review and signed approval.
 - [ ] Remediation action tracking, exception and risk acceptance workflow, closure evidence, overdue notifications and immutable history.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M6 - Reporting and team operations
 
-- [ ] Dashboards, framework coverage, evidence expiry, issue aging, role-scoped export, report templates and auditor read-only modes.
+- [x] Dashboards, framework coverage, evidence expiry, issue aging, role-scoped export, report templates and auditor read-only modes.
 - [ ] Configurable workflow approvals, external integration sandbox, retention, audit logging, manager review and secure notifications.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
 ## M7 - Python document/rule automation and integrity
 
-- [ ] OCR and structured field extraction with confidence/manual review, versioned rules, duplicate detection and deterministic workflow scheduling.
-- [ ] File corruption and malicious content tests, permission-aware search, evidence chain integrity, large batch processing and recovery.
+- [x] OCR and structured field extraction with confidence/manual review, versioned rules, duplicate detection and deterministic workflow scheduling.
+- [x] File corruption and malicious content tests, permission-aware search, evidence chain integrity, large batch processing and recovery.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
 
@@ -83,6 +83,6 @@ The detailed criteria below preserve the original acceptance standards. See [ver
 ## M10 - Release validation, portfolio documentation and wiki
 
 - [ ] Reproduce clean clone build and seed, run full CI/coverage, E2E and 5/10-user scenarios, load/stress, security, data integrity and stack-specific evaluation. Fix release blockers and retest. Publish measured reports, reproducible commands, limitations, SBOM, local Docker demo and release tag. Hosted deployment optional.
-- [ ] Create original logo, actual architecture/ERD and stack diagrams (Mermaid), accurate setup, demo, API/user guides, model cards where appropriate, real screenshot grid (2x2 or 3x3) with alt text and aligned formatting. Update accurate public llms.txt/llms-full.txt and GitHub wiki/sidebar. Verify links and real evidence.
+- [x] Create original logo, actual architecture/ERD and stack diagrams (Mermaid), accurate setup, demo, API/user guides, model cards where appropriate, real screenshot grid (2x2 or 3x3) with alt text and aligned formatting. Update accurate public llms.txt/llms-full.txt and GitHub wiki/sidebar. Verify links and real evidence.
 
 **Exit criteria:** Both workstreams meet acceptance, required checks pass, risks and actual verification are documented. Update tests and final evidence before closing the milestone.
