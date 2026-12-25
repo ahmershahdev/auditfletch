@@ -2,6 +2,8 @@ const searchForm = document.querySelector(".record-search");
 const suggestions = document.querySelector(".search-suggestions");
 const searchField = searchForm.elements.q;
 const toggleSuggestions = searchForm.querySelector(".suggestion-toggle");
+const searchProgress = document.getElementById("search-progress");
+const typingDelay = 90;
 let pendingSearch;
 let delay;
 
@@ -43,10 +45,13 @@ function suggestRecords() {
   const params = new URLSearchParams(new FormData(searchForm));
   params.set("q", searchField.value.trim());
   setOpen(true);
-  suggestions.textContent = "Finding records...";
+  if (!suggestions.querySelector(".search-progress")) {
+    suggestions.replaceChildren(searchProgress.content.cloneNode(true));
+  }
   pendingSearch = new AbortController();
   params.set("suggest", "1");
-  delay = setTimeout(() => updateSuggestions(params, pendingSearch.signal), 240);
+  const { signal } = pendingSearch;
+  delay = setTimeout(() => updateSuggestions(params, signal), typingDelay);
 }
 
 searchForm.addEventListener("input", suggestRecords);

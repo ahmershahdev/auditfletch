@@ -84,6 +84,26 @@
   overflow-y: auto;
   box-shadow: 0 16px 32px #02152c45, 0 3px 8px #02152c25;
 }
+.search-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 20px;
+  color: #f0f8ff;
+  font-weight: 600;
+  background: url("../brand/search-ridge.svg") right bottom / min(36%, 200px) auto no-repeat,
+              linear-gradient(105deg, var(--ice-navy), #103e6c);
+}
+.search-progress svg { flex: none; color: var(--ice-bright); }
+@media (prefers-reduced-motion: no-preference) {
+  .search-progress g { animation: search-scan 1.2s ease-in-out infinite; }
+  @keyframes search-scan {
+    0%, 100% { transform: translate(-3px, 0); }
+    40% { transform: translate(4px, -2px); }
+    75% { transform: translate(1px, 4px); }
+  }
+}
 .search-suggestions strong {
   display: block;
   padding: 13px 17px;
