@@ -10,6 +10,44 @@ base = f"http://127.0.0.1:{int(os.environ.get('QUALIFICATION_PORT', '8000'))}"
 runtime = Path(__file__).resolve().parents[1] / "runtime"
 
 
+def verify_search_recovery(page):
+    field = page.locator(".workspace-query input[type=search]")
+    options = page.locator("#search-options")
+    endpoint = "**/workspace/search/?*"
+    page.route(endpoint, lambda route: route.abort("failed"))
+    try:
+        field.fill("temporary failure")
+        options.get_by_text("Suggestions unavailable.", exact=False).wait_for()
+        assert field.input_value() == "temporary failure"
+    finally:
+        page.unroute(endpoint)
+
+    field.fill("absent-qualification-record-" + str(time_ns()))
+    options.get_by_text("No matches.", exact=False).wait_for()
+    field.fill("AC-01")
+    link = options.get_by_role("link", name="AC-01", exact=True)
+    link.wait_for()
+    field.press("ArrowDown")
+    expect(link).to_be_focused()
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/workspace/search/?q=AC-01")
+    page.locator("a.task").first.wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto("/workspace/")
+
+
+def verify_conflict(page, second, stale_version):
+    form = second.locator("form.transition-form")
+    assert int(form.locator('input[name="version"]').input_value()) == stale_version
+    with second.expect_response(lambda response: response.request.method == "POST") as sent:
+        form.locator("button[type=submit]").click()
+    assert sent.value.status == 409
+    second.get_by_role("link", name="Return to record").press("Enter")
+    second.wait_for_url(page.url)
+    expect(form.locator('input[name="version"]')).to_have_value(str(stale_version + 1))
+    second.close()
+
+
 def verify(engine, width, email, password):
     browser = engine.launch()
     print(engine.name, width, "started", flush=True)
@@ -26,6 +64,7 @@ def verify(engine, width, email, password):
         page.locator("form button[type=submit]").last.click()
         page.wait_for_url("**/workspace/")
         page.screenshot(path=runtime / f"{engine.name}-{width}-overview.png")
+        verify_search_recovery(page)
         for route in ("settings", "reports", "team", "controls/new", "audits/new", "exceptions/new"):
             response = page.goto(f"/workspace/{route}/")
             print(route, response.status, flush=True)
@@ -47,6 +86,8 @@ def verify(engine, width, email, password):
         page.locator("input[name=title]").fill(title)
         page.locator("form.record-form button[type=submit]").click()
         page.locator("#next-status").wait_for()
+        second = context.new_page()
+        second.goto(page.url)
         for target in ("active", "review", "approved"):
             form = page.locator("form.transition-form")
             # The native select exposes the same role until the enhanced trigger takes over.
@@ -72,6 +113,8 @@ def verify(engine, width, email, password):
             assert sent.value.status == 302, (engine.name, width, target, sent.value.status)
             # A redirect to this same URL can leave the previous document in the load state.
             expect(version).to_have_value(str(current + 1))
+            if target == "active":
+                verify_conflict(page, second, current)
         page.locator("form[action$='/attest/'] button").click()
         page.get_by_text("Attested", exact=False).first.wait_for()
         page.goto("/workspace/controls/new/")
