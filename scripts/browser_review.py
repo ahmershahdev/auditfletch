@@ -246,6 +246,32 @@ class BrowserReview(StaticLiveServerTestCase):
             page.get_by_role("link", name="Return to sign in").press("Enter")
             page.locator("input[name=username]").wait_for()
 
+    def test_search_guidance(self):
+        with sync_playwright() as runner, runner[ENGINE].launch() as browser:
+            for self.width, role in ((390, "owner"), (1440, "reviewer")):
+                page = self.login(browser, role)
+                field = page.locator("#overview-search")
+                field.fill("no matching synthetic record")
+                page.get_by_text("No matches. Try a shorter phrase.").wait_for()
+                field.fill("lifecycle")
+                term = page.locator(".search-suggestions a[href]").first
+                term.wait_for()
+                field.press("ArrowDown")
+                self.assertTrue(term.evaluate("link => link === document.activeElement"))
+                title = term.inner_text()
+                self.assertTrue(page.locator("#search-help").is_visible())
+                term.press("Enter")
+                page.wait_for_url("**" + reverse("workspace_search") + "?q=*")
+                self.assertEqual(page.locator("#workspace-search").input_value(), title)
+                self.assertTrue(page.locator("a.task").first.is_visible())
+                page.locator(".assigned-filter input").check()
+                page.locator("#workspace-search").clear()
+                page.locator("#workspace-search").press("Enter")
+                page.wait_for_url("**assigned=me")
+                self.assertTrue(page.locator("#assignment-help").is_visible())
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                page.context.close()
+
     def test_accessible_pages_and_forms(self):
         axe = (Path(__file__).resolve().parents[1] / "node_modules/axe-core/axe.min.js").read_text(encoding="utf-8")
         with sync_playwright() as runner, runner[ENGINE].launch() as browser:
@@ -257,7 +283,7 @@ class BrowserReview(StaticLiveServerTestCase):
                     self.audit_page(guest, axe)
                 guest.close()
                 page = self.login(browser, "owner")
-                for path in (reverse("dashboard"), reverse("reports"), reverse("record_new", args=["controls"])):
+                for path in (reverse("dashboard"), reverse("workspace_search"), reverse("reports"), reverse("record_new", args=["controls"])):
                     page.goto(path)
                     self.audit_page(page, axe)
                 page.emulate_media(reduced_motion="reduce")

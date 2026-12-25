@@ -109,6 +109,59 @@
   border: 1px solid var(--work-border); border-radius: 15px; box-shadow: 0 3px 8px #05173504;
 }
 .app-shell .workspace-query:focus-within { outline: 2px solid var(--work-accent); outline-offset: 2px; }
+.record-search {
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--surface));
+  border-radius: 16px 16px 0 0;
+  border-bottom: 0;
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  padding: 12px 14px 0;
+}
+.record-search .workspace-query { margin: 0; }
+.record-search svg { color: var(--primary); flex: none; }
+.search-guide, .search-suggestions {
+  display: flex;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.search-guide { padding: 12px 3px; }
+.search-guide svg { margin-top: 1px; }
+.search-guide p { margin: 0; }
+.search-guide strong { color: var(--primary); margin-right: 6px; }
+.search-suggestions {
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 16px;
+  margin-bottom: 22px;
+  background: var(--surface);
+  border: 1px solid var(--work-border);
+  border-radius: 0 0 16px 16px;
+}
+.search-suggestions strong { color: var(--text); }
+.search-suggestions a {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--surface));
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.search-suggestions a:not([href]) { opacity: .65; }
+.search-suggestions a::after { content: " \2197"; }
+.search-suggestions a:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+@media (max-width: 640px) {
+  .record-search { padding: 9px 9px 0; }
+  .record-search .workspace-query { flex-wrap: wrap; gap: 6px; }
+  .record-search .assigned-filter { order: 1; width: 100%; min-height: 36px; margin: 0; }
+  .record-search .workspace-query > input { font-size: 16px; padding-inline: 3px; }
+  .search-suggestions { gap: 6px; padding: 10px 12px; }
+  .search-suggestions strong { width: 100%; }
+}
 .app-shell .panel-head h2 { font-size: 21px; font-weight: 650; letter-spacing: -.043em; }
 .app-shell .page-heading h1 { font-family: var(--sans); font-weight: 565; letter-spacing: -.056em; }
 .overview-heading {

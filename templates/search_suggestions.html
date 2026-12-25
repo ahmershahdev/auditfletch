@@ -1,0 +1,14 @@
+  {% if suggestions %}
+    <strong>{% if query %}Matching records{% else %}Suggestions{% endif %}</strong>
+    {% for term in suggestions %}
+      <a href="{% url 'workspace_search' %}?q={{ term|urlencode:"" }}{% if assigned %}&amp;assigned=me{% endif %}">{{ term }}</a>
+    {% endfor %}
+  {% elif query %}
+    <span>No matches. Try a shorter phrase.</span>
+  {% elif assigned %}
+    <a href="{% url 'workspace_search' %}">Search all workspace records</a>
+  {% else %}
+    <strong>Example searches</strong>
+    <span>Access review &middot; AC-01 &middot; Retention policy</span>
+    <span>Suggestions appear as you add records.</span>
+  {% endif %}
